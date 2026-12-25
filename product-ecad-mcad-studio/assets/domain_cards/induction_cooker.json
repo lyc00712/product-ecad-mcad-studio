@@ -1,0 +1,433 @@
+{
+  "schema_version": "1.0.0",
+  "domain_id": "induction_cooker",
+  "display_name": "Countertop Single-Zone Induction Cooker (家用单灶台式电磁炉)",
+  "standard_reference_envelope_mm": {
+    "width_x": 280.0,
+    "depth_y": 350.0,
+    "height_z": 62.0,
+    "glass_thickness_mm": 4.0,
+    "coil_outer_diameter_mm": 180.0,
+    "coil_inner_diameter_mm": 54.0,
+    "main_pcb_mm": {
+      "x": 190.0,
+      "y": 135.0,
+      "z": 1.6
+    },
+    "ui_pcb_mm": {
+      "x": 170.0,
+      "y": 36.0,
+      "z": 1.6
+    },
+    "fan_mm": {
+      "x": 105.0,
+      "y": 105.0,
+      "z": 20.0
+    }
+  },
+  "electrical_baseline": {
+    "mains_input": "220-240V AC 50/60Hz",
+    "rated_power_w": 2100,
+    "resonant_topology": "Single-ended quasi-resonant IGBT inverter",
+    "operating_frequency_khz": [
+      20,
+      30
+    ],
+    "peak_collector_voltage_v": 1100,
+    "auxiliary_rails_v": [
+      18.0,
+      5.0
+    ]
+  },
+  "physics_misconceptions": [
+    {
+      "id": "magnet_vs_ferrite",
+      "wrong_claim": "Permanent magnets / NdFeB / high-flux permanent magnet under the coil (强磁铁/钕铁硼/高磁通永磁体)",
+      "correct_engineering": "Radial soft-magnetic Mn-Zn ferrite flux-concentrator bars (软磁铁氧体导磁磁条, 6-8 radial bars)",
+      "reason": "Induction heating relies on a 20-30 kHz alternating magnetic field inducing eddy currents in ferromagnetic cookware. Soft Mn-Zn ferrite guides high-frequency AC flux upward and shields the main PCB below. NdFeB permanent magnets lose magnetization under heat (80-150 C) and cause eddy-current losses instead of guiding AC flux."
+    },
+    {
+      "id": "ordinary_plastic_coil_holder",
+      "wrong_claim": "Ordinary ABS/PLA plastic coil bracket (普通塑料线盘支架)",
+      "correct_engineering": "High-temperature glass-filled PBT (PBT-GF30) or phenolic/Bakelite holder (耐高温 PBT 或电木支架, UL94 V-0, HDT > 180 C)",
+      "reason": "Cookware heat conducts downward through the 4 mm ceramic glass panel; coil copper and ferrite routinely reach 120-160 C, deforming standard ABS/PLA."
+    },
+    {
+      "id": "resistive_heater",
+      "wrong_claim": "Heating wire / resistive element (电热丝发热)",
+      "correct_engineering": "Multi-strand insulated Litz wire excitation coil (多股漆包利兹线励磁线圈) driven at 20-30 kHz",
+      "reason": "Litz wire mitigates high-frequency skin effect and proximity losses; heat is generated directly inside the ferromagnetic pan base via eddy currents."
+    },
+    {
+      "id": "metal_bottom_chassis",
+      "wrong_claim": "Solid steel/aluminum enclosure directly under the excitation coil",
+      "correct_engineering": "Flame-retardant PP/ABS non-metallic lower chassis (阻燃 PP/ABS 底壳) with ferrite shielding and >= 18 mm coil-to-PCB clearance",
+      "reason": "Stray alternating flux beneath the coil induces unwanted eddy currents and heating in conductive metal panels."
+    }
+  ],
+  "subsystems": [
+    {
+      "id": "ceramic_top_panel",
+      "name": "Microcrystalline Ceramic Glass Panel (微晶玻璃面板)",
+      "required": true,
+      "part_domain": "mechanical",
+      "components": [
+        {
+          "category": "ceramic_glass_panel",
+          "name": "Black Microcrystalline Glass Plate",
+          "typical_spec": "280x350x4 mm, thermal shock >= 700 C, silk-screened heating ring & touch icons",
+          "bbox_local_mm": {
+            "x": 280.0,
+            "y": 350.0,
+            "z": 4.0
+          }
+        },
+        {
+          "category": "silicone_gasket",
+          "name": "High-Temp Perimeter Silicone Seal",
+          "typical_spec": "Food/appliance grade silicone seal ring preventing liquid ingress",
+          "bbox_local_mm": {
+            "x": 276.0,
+            "y": 346.0,
+            "z": 2.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "magnetic_excitation",
+      "name": "Excitation Coil & Magnetic Circuit (励磁线盘与导磁组件)",
+      "required": true,
+      "part_domain": "electromechanical",
+      "components": [
+        {
+          "category": "coil",
+          "name": "Litz Copper Excitation Coil",
+          "typical_spec": "OD 180 mm, ID 54 mm, ~85-105 uH, multi-strand enameled copper Litz wire",
+          "bbox_local_mm": {
+            "x": 180.0,
+            "y": 180.0,
+            "z": 7.0
+          }
+        },
+        {
+          "category": "ferrite_bar",
+          "name": "Mn-Zn Ferrite Flux-Concentrator Bars (x8)",
+          "typical_spec": "8 radial soft-ferrite bars, 46x12x6 mm each, mounted in underside slots of coil tray",
+          "bbox_local_mm": {
+            "x": 46.0,
+            "y": 12.0,
+            "z": 6.0
+          }
+        },
+        {
+          "category": "coil_holder",
+          "name": "High-Temp PBT/Bakelite Coil Tray",
+          "typical_spec": "OD 192 mm, PBT-GF30 / Bakelite UL94 V-0 with 3-4 standoff feet and radial ferrite slots",
+          "bbox_local_mm": {
+            "x": 192.0,
+            "y": 192.0,
+            "z": 16.0
+          }
+        },
+        {
+          "category": "ntc_sensor",
+          "name": "Center Pan-Bottom NTC Thermistor Assembly",
+          "typical_spec": "100kOhm @ 25 C glass-bead NTC in silicone cup with preload spring pressing against glass underside",
+          "bbox_local_mm": {
+            "x": 16.0,
+            "y": 16.0,
+            "z": 14.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "emi_and_ac_input",
+      "name": "AC Mains Input & EMI Filter (交流输入与 EMI 滤波)",
+      "required": true,
+      "part_domain": "electronic",
+      "components": [
+        {
+          "category": "fuse",
+          "name": "Mains Fuse 15A / 250VAC",
+          "typical_spec": "Ceramic tube fuse 5x20 mm or 6x30 mm, 15A 250V slow-blow",
+          "bbox_local_mm": {
+            "x": 22.0,
+            "y": 8.0,
+            "z": 9.0
+          }
+        },
+        {
+          "category": "varistor",
+          "name": "Surge Protection Varistor (MOV)",
+          "typical_spec": "14D471K or 14D561K, radial disc",
+          "bbox_local_mm": {
+            "x": 15.0,
+            "y": 6.0,
+            "z": 17.0
+          }
+        },
+        {
+          "category": "capacitor_x2",
+          "name": "X2 Safety Film Capacitor",
+          "typical_spec": "2.0 uF / 275VAC MKP-X2, pitch 27.5 mm",
+          "bbox_local_mm": {
+            "x": 31.0,
+            "y": 14.0,
+            "z": 22.0
+          }
+        },
+        {
+          "category": "common_mode_choke",
+          "name": "Common-Mode EMI Choke",
+          "typical_spec": "Toroidal or UU-core bifilar choke, >= 12A continuous",
+          "bbox_local_mm": {
+            "x": 26.0,
+            "y": 22.0,
+            "z": 24.0
+          }
+        },
+        {
+          "category": "current_transformer",
+          "name": "AC Current Transformer (CT)",
+          "typical_spec": "1:1000 sensing transformer for input power feedback",
+          "bbox_local_mm": {
+            "x": 18.0,
+            "y": 14.0,
+            "z": 19.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "rectifier_and_dc_bus",
+      "name": "Bridge Rectifier & DC-Link Filter (整流桥与直流母线滤波)",
+      "required": true,
+      "part_domain": "electronic",
+      "components": [
+        {
+          "category": "bridge_rectifier",
+          "name": "25A/1000V Bridge Rectifier (GBU2510)",
+          "typical_spec": "GBU-4 / KBJ2510, mounted directly to extruded aluminum heatsink with thermal pad",
+          "bbox_local_mm": {
+            "x": 22.0,
+            "y": 4.2,
+            "z": 18.6
+          }
+        },
+        {
+          "category": "dc_choke",
+          "name": "DC Bus Filter Choke Inductor",
+          "typical_spec": "High-current powdered-iron or ferrite bar choke, 60-100 uH, 15A",
+          "bbox_local_mm": {
+            "x": 28.0,
+            "y": 16.0,
+            "z": 22.0
+          }
+        },
+        {
+          "category": "capacitor_mkp_filter",
+          "name": "DC-Link MKP Film Filter Capacitor",
+          "typical_spec": "5.0 uF / 400V DC (275VAC), polypropylene box cap",
+          "bbox_local_mm": {
+            "x": 36.0,
+            "y": 18.0,
+            "z": 26.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "resonant_inverter_and_drive",
+      "name": "IGBT Quasi-Resonant Inverter & Gate Drive (谐振电容、IGBT 逆变与驱动)",
+      "required": true,
+      "part_domain": "electronic",
+      "components": [
+        {
+          "category": "capacitor_mkp_resonant",
+          "name": "Resonant MKP High-Voltage Capacitor",
+          "typical_spec": "0.27-0.33 uF / 1200V DC (BM/MKP-X2-HV), high dV/dt rating",
+          "bbox_local_mm": {
+            "x": 32.0,
+            "y": 15.0,
+            "z": 24.0
+          }
+        },
+        {
+          "category": "igbt",
+          "name": "1200V-1350V Power IGBT (TO-247)",
+          "typical_spec": "e.g. IHW20N135R5 / FGA25N120ANTD, TO-247-3 mounted to heatsink with insulating thermal pad",
+          "bbox_local_mm": {
+            "x": 15.9,
+            "y": 5.0,
+            "z": 21.0
+          }
+        },
+        {
+          "category": "gate_driver",
+          "name": "18V Totem-Pole Gate Driver Stage",
+          "typical_spec": "Complementary S8050/S8550 or dedicated gate-driver IC + 10-22 Ohm gate resistor + 18V Zener clamp",
+          "bbox_local_mm": {
+            "x": 14.0,
+            "y": 10.0,
+            "z": 6.0
+          }
+        },
+        {
+          "category": "ntc_igbt",
+          "name": "IGBT Heatsink Temperature NTC",
+          "typical_spec": "100kOhm NTC bolted near IGBT tab for over-temperature shutdown",
+          "bbox_local_mm": {
+            "x": 8.0,
+            "y": 6.0,
+            "z": 6.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "auxiliary_power_supply",
+      "name": "Auxiliary Low-Voltage SMPS (+18V / +5V 辅助电源)",
+      "required": true,
+      "part_domain": "electronic",
+      "components": [
+        {
+          "category": "smps_ic",
+          "name": "Offline Buck/Flyback Converter IC",
+          "typical_spec": "DIP-7 / SOP-8 (e.g. VIPer12A / LNK306 / OB2222) generating +18V and regulated +5V",
+          "bbox_local_mm": {
+            "x": 9.8,
+            "y": 6.4,
+            "z": 5.0
+          }
+        },
+        {
+          "category": "aux_transformer",
+          "name": "EE16 Auxiliary SMPS Transformer / Inductor",
+          "typical_spec": "EE16 vertical bobbin transformer, 18V / 5V outputs",
+          "bbox_local_mm": {
+            "x": 16.5,
+            "y": 14.0,
+            "z": 16.0
+          }
+        },
+        {
+          "category": "electrolytic_cap",
+          "name": "Auxiliary Electrolytic Capacitors (HV bulk + 18V/5V filter)",
+          "typical_spec": "10uF/450V + 470uF/25V + 220uF/16V, 105 C rated, placed >= 15 mm away from heatsink",
+          "bbox_local_mm": {
+            "x": 10.0,
+            "y": 10.0,
+            "z": 16.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "control_and_protection",
+      "name": "Main MCU, Pan Detection & Protection (主控 MCU、检锅、过零与保护)",
+      "required": true,
+      "part_domain": "electronic",
+      "components": [
+        {
+          "category": "mcu",
+          "name": "Induction Cooker Main MCU",
+          "typical_spec": "SOP-20 / DIP-20 / LQFP-32 with PWM, ADC, PPG, and built-in comparator channels",
+          "bbox_local_mm": {
+            "x": 13.0,
+            "y": 10.4,
+            "z": 2.8
+          }
+        },
+        {
+          "category": "comparator",
+          "name": "Quad Comparator (LM339) for Pan-Detect / Zero-Cross / Surge Protection",
+          "typical_spec": "SOIC-14 / DIP-14 handling synchronous zero-crossing, pan pulse counting, and over-voltage lock",
+          "bbox_local_mm": {
+            "x": 19.0,
+            "y": 7.5,
+            "z": 4.2
+          }
+        },
+        {
+          "category": "buzzer",
+          "name": "Piezo / Magnetic Buzzer",
+          "typical_spec": "12 mm diameter, 5V drive, audio feedback for UI & fault alarms",
+          "bbox_local_mm": {
+            "x": 12.0,
+            "y": 12.0,
+            "z": 9.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "thermal_management",
+      "name": "Thermal & Airflow Subsystem (散热片、散热风扇与风道)",
+      "required": true,
+      "part_domain": "electromechanical",
+      "components": [
+        {
+          "category": "heatsink",
+          "name": "Extruded Finned Aluminum Heatsink",
+          "typical_spec": "AL6063 extruded heatsink ~105x38x28 mm carrying IGBT + Bridge Rectifier aligned with fan airflow",
+          "bbox_local_mm": {
+            "x": 105.0,
+            "y": 38.0,
+            "z": 28.0
+          }
+        },
+        {
+          "category": "fan",
+          "name": "18V DC Brushless Cooling Fan",
+          "typical_spec": "105x105x20 mm frameless or square axial fan drawing cool air from bottom intake grille across heatsink",
+          "bbox_local_mm": {
+            "x": 105.0,
+            "y": 105.0,
+            "z": 20.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "ui_and_harness",
+      "name": "Front Control UI Board & Interconnect Harness (按键显示板与线束)",
+      "required": true,
+      "part_domain": "electromechanical",
+      "components": [
+        {
+          "category": "ui_board",
+          "name": "Capacitive Touch / Tactile Key & 4-Digit LED Display PCB",
+          "typical_spec": "170x36x1.6 mm front UI daughterboard with 4-digit 7-seg LED + touch springs/buttons + ribbon connector",
+          "bbox_local_mm": {
+            "x": 170.0,
+            "y": 36.0,
+            "z": 11.0
+          }
+        },
+        {
+          "category": "coil_terminals",
+          "name": "Heavy-Duty Coil Screw Terminals (M4 Brass Posts)",
+          "typical_spec": "2x high-current screw terminals connecting Litz coil leads to main PCB",
+          "bbox_local_mm": {
+            "x": 12.0,
+            "y": 12.0,
+            "z": 12.0
+          }
+        }
+      ]
+    }
+  ],
+  "physics_constraints": {
+    "min_component_clearance_mm": 1.5,
+    "max_pcb_seating_gap_mm": 0.5,
+    "hv_clearance_mm": 3.0,
+    "hv_creepage_mm": 6.4,
+    "hv_to_lv_keepout_mm": 6.0,
+    "electrolytic_to_heatsink_min_mm": 15.0,
+    "coil_to_pcb_min_z_mm": 16.0,
+    "harness_min_bend_radius_mm": 10.0,
+    "airflow_channel_min_height_mm": 12.0
+  }
+}

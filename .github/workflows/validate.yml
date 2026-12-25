@@ -1,0 +1,28 @@
+name: Validate Agent Skill
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install validator dependencies
+        run: python -m pip install --upgrade pip pyyaml jsonschema
+
+      - name: Validate Agent Skills Open Specification compliance
+        run: python -B dev_tests/validate_skill.py
+
+      - name: Run unit, stackup physics, and live PartReel API tests
+        run: python -B dev_tests/test_scripts.py

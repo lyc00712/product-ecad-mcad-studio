@@ -1,0 +1,433 @@
+#!/usr/bin/env python3
+"""Pure-Python 3D physical stackup, KiCad coordinate mapping, and clearance checker.
+
+All dimensions are in millimeters (mm) in a right-handed Z-up coordinate system.
+Checks:
+  1. KiCad 2D -> 3D Z-up coordinate transform (y_3d = -y_kicad, top/bottom orientation)
+  2. 3D bounding-box interference / collision
+  3. PCB surface seating gap & board penetration
+  4. Minimum inter-component air gap (excluding allowed mating/thermal contacts)
+  5. Thermal contact (requires_heatsink) and electrolytic-to-heat-source separation
+  6. HV-to-LV electrical keep-out clearance and coil-to-PCB magnetic Z-clearance
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+
+def kicad_to_3d_box(
+    pcb: Dict[str, Any],
+    kicad_pos_mm: List[float],
+    bbox_mm: List[float],
+    side: str = "top",
+    kicad_rot_deg: float = 0.0,
+) -> Dict[str, Any]:
+    """Map a KiCad board-local component (X right, Y down) into 3D Z-up world AABB (mm)."""
+    pcx, pcy, pcz = [float(v) for v in pcb["center_mm"]]
+    pt = float(pcb["size_mm"][2])
+    xk, yk = float(kicad_pos_mm[0]), float(kicad_pos_mm[1])
+    bx, by, bz = float(bbox_mm[0]), float(bbox_mm[1]), float(bbox_mm[2])
+
+    # Rotate XY footprint by kicad_rot_deg for conservative AABB
+    rad = math.radians(kicad_rot_deg)
+    c, s = abs(math.cos(rad)), abs(math.sin(rad))
+    eff_x = bx * c + by * s
+    eff_y = bx * s + by * c
+
+    x_3d = pcx + xk
+    y_3d = pcy - yk  # MANDATORY KiCad Y-down -> 3D Y-up flip
+
+    side_l = side.strip().lower()
+    if side_l == "top":
+        z_min = pcz + pt / 2.0
+        z_max = z_min + bz
+        rot_x_deg = 0.0
+        rot_z_deg = kicad_rot_deg
+    elif side_l == "bottom":
+        z_max = pcz - pt / 2.0
+        z_min = z_max - bz
+        rot_x_deg = 180.0
+        rot_z_deg = -kicad_rot_deg
+    else:
+        raise ValueError(f"Unsupported PCB side '{side}' (must be 'top' or 'bottom')")
+
+    return {
+        "min_mm": [round(x_3d - eff_x / 2.0, 4), round(y_3d - eff_y / 2.0, 4), round(z_min, 4)],
+        "max_mm": [round(x_3d + eff_x / 2.0, 4), round(y_3d + eff_y / 2.0, 4), round(z_max, 4)],
+        "center_3d_mm": [round(x_3d, 4), round(y_3d, 4), round((z_min + z_max) / 2.0, 4)],
+        "rot_3d_deg": [rot_x_deg, 0.0, rot_z_deg],
+    }
+
+
+def resolve_component_aabb(comp: Dict[str, Any], pcb_map: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    if "min_mm" in comp and "max_mm" in comp:
+        mn = [float(v) for v in comp["min_mm"]]
+        mx = [float(v) for v in comp["max_mm"]]
+        return {
+            "min_mm": mn,
+            "max_mm": mx,
+            "center_3d_mm": [round((mn[i] + mx[i]) / 2.0, 4) for i in range(3)],
+            "rot_3d_deg": list(comp.get("rot_3d_deg") or [0.0, 0.0, 0.0]),
+        }
+
+    bbox = [float(v) for v in comp["bbox_mm"]]
+    if "kicad_pos_mm" in comp:
+        pcb_name = str(comp.get("pcb_name") or next(iter(pcb_map)))
+        if pcb_name not in pcb_map:
+            raise ValueError(f"Component '{comp['name']}' references unknown PCB '{pcb_name}'")
+        return kicad_to_3d_box(
+            pcb=pcb_map[pcb_name],
+            kicad_pos_mm=comp["kicad_pos_mm"],
+            bbox_mm=bbox,
+            side=str(comp.get("side", "top")),
+            kicad_rot_deg=float(comp.get("kicad_rot_deg", 0.0)),
+        )
+
+    pos = [float(v) for v in comp["pos_mm"]]
+    origin = str(comp.get("origin", "bottom_center")).lower()
+    if origin == "centroid":
+        mn = [pos[0] - bbox[0] / 2.0, pos[1] - bbox[1] / 2.0, pos[2] - bbox[2] / 2.0]
+        mx = [pos[0] + bbox[0] / 2.0, pos[1] + bbox[1] / 2.0, pos[2] + bbox[2] / 2.0]
+    else:  # bottom_center (default)
+        mn = [pos[0] - bbox[0] / 2.0, pos[1] - bbox[1] / 2.0, pos[2]]
+        mx = [pos[0] + bbox[0] / 2.0, pos[1] + bbox[1] / 2.0, pos[2] + bbox[2]]
+    return {
+        "min_mm": [round(v, 4) for v in mn],
+        "max_mm": [round(v, 4) for v in mx],
+        "center_3d_mm": [round((mn[i] + mx[i]) / 2.0, 4) for i in range(3)],
+        "rot_3d_deg": list(comp.get("rot_3d_deg") or [0.0, 0.0, 0.0]),
+    }
+
+
+def aabb_gap_and_overlap(a_min: List[float], a_max: List[float], b_min: List[float], b_max: List[float]) -> Tuple[float, List[float]]:
+    """Return (euclidean_surface_distance_mm, [overlap_x, overlap_y, overlap_z]).
+
+    If boxes penetrate on all 3 axes, distance is 0.0 and all 3 overlap values are > 0.
+    """
+    gaps = []
+    overlaps = []
+    for i in range(3):
+        ov = min(a_max[i], b_max[i]) - max(a_min[i], b_min[i])
+        overlaps.append(ov)
+        gaps.append(max(0.0, -ov))
+    dist = math.sqrt(gaps[0] ** 2 + gaps[1] ** 2 + gaps[2] ** 2)
+    return dist, overlaps
+
+
+def check_assembly(
+    assembly: Dict[str, Any],
+    min_clearance_mm: float = 1.5,
+    max_seating_gap_mm: float = 0.5,
+    hv_to_lv_keepout_mm: float = 6.0,
+    electrolytic_to_heatsink_min_mm: float = 15.0,
+    coil_to_pcb_min_z_mm: float = 16.0,
+    interference_tol_mm: float = 0.05,
+) -> Dict[str, Any]:
+    rules = assembly.get("rules") or {}
+    min_clearance_mm = float(rules.get("min_clearance_mm", min_clearance_mm))
+    max_seating_gap_mm = float(rules.get("max_seating_gap_mm", max_seating_gap_mm))
+    hv_to_lv_keepout_mm = float(rules.get("hv_to_lv_keepout_mm", hv_to_lv_keepout_mm))
+    electrolytic_to_heatsink_min_mm = float(rules.get("electrolytic_to_heatsink_min_mm", electrolytic_to_heatsink_min_mm))
+    coil_to_pcb_min_z_mm = float(rules.get("coil_to_pcb_min_z_mm", coil_to_pcb_min_z_mm))
+
+    pcbs_in = assembly.get("pcbs") or ([] if "pcb" not in assembly else [assembly["pcb"]])
+    pcb_map: Dict[str, Dict[str, Any]] = {}
+    for p in pcbs_in:
+        pname = str(p.get("name", "Main_PCB"))
+        c = [float(v) for v in p["center_mm"]]
+        s = [float(v) for v in p["size_mm"]]
+        pcb_copy = dict(p)
+        pcb_copy["name"] = pname
+        pcb_copy["min_mm"] = [c[0] - s[0] / 2.0, c[1] - s[1] / 2.0, c[2] - s[2] / 2.0]
+        pcb_copy["max_mm"] = [c[0] + s[0] / 2.0, c[1] + s[1] / 2.0, c[2] + s[2] / 2.0]
+        pcb_map[pname] = pcb_copy
+
+    resolved: List[Dict[str, Any]] = []
+    for comp in assembly.get("components") or []:
+        box = resolve_component_aabb(comp, pcb_map)
+        item = dict(comp)
+        item.update(box)
+        resolved.append(item)
+
+    errors: List[Dict[str, Any]] = []
+    warnings: List[Dict[str, Any]] = []
+
+    # 1. Enclosure inner cavity bounds check
+    cavity = assembly.get("enclosure_inner_mm")
+    if isinstance(cavity, dict) and "min_mm" in cavity and "max_mm" in cavity:
+        cmin = [float(v) for v in cavity["min_mm"]]
+        cmax = [float(v) for v in cavity["max_mm"]]
+        for item in resolved:
+            if item.get("ignore_cavity"):
+                continue
+            for axis_idx, axis_name in enumerate(["X", "Y", "Z"]):
+                if item["min_mm"][axis_idx] < cmin[axis_idx] - interference_tol_mm:
+                    errors.append(
+                        {
+                            "type": "enclosure_overflow",
+                            "parts": [item["name"]],
+                            "detail": f"{item['name']} exceeds inner cavity -{axis_name} bound ({item['min_mm'][axis_idx]} < {cmin[axis_idx]} mm)",
+                        }
+                    )
+                if item["max_mm"][axis_idx] > cmax[axis_idx] + interference_tol_mm:
+                    errors.append(
+                        {
+                            "type": "enclosure_overflow",
+                            "parts": [item["name"]],
+                            "detail": f"{item['name']} exceeds inner cavity +{axis_name} bound ({item['max_mm'][axis_idx]} > {cmax[axis_idx]} mm)",
+                        }
+                    )
+
+    # 2. PCB surface seating check
+    for item in resolved:
+        mount = str(item.get("mount_surface", "pcb" if "kicad_pos_mm" in item else "chassis")).lower()
+        if mount != "pcb" or not pcb_map:
+            continue
+        pcb_name = str(item.get("pcb_name") or next(iter(pcb_map)))
+        pcb = pcb_map[pcb_name]
+        side = str(item.get("side", "top")).lower()
+        pcb_z_top = pcb["max_mm"][2]
+        pcb_z_bot = pcb["min_mm"][2]
+
+        if side == "top":
+            gap = item["min_mm"][2] - pcb_z_top
+            if gap < -interference_tol_mm:
+                errors.append(
+                    {
+                        "type": "pcb_penetration",
+                        "parts": [item["name"], pcb_name],
+                        "gap_mm": round(gap, 4),
+                        "detail": f"Top-side {item['name']} penetrates into {pcb_name} by {abs(gap):.3f} mm",
+                    }
+                )
+            elif gap > max_seating_gap_mm:
+                errors.append(
+                    {
+                        "type": "pcb_floating",
+                        "parts": [item["name"], pcb_name],
+                        "gap_mm": round(gap, 4),
+                        "detail": f"Top-side {item['name']} floats {gap:.3f} mm above {pcb_name} (max {max_seating_gap_mm} mm)",
+                    }
+                )
+        elif side == "bottom":
+            gap = pcb_z_bot - item["max_mm"][2]
+            if gap < -interference_tol_mm:
+                errors.append(
+                    {
+                        "type": "pcb_penetration",
+                        "parts": [item["name"], pcb_name],
+                        "gap_mm": round(gap, 4),
+                        "detail": f"Bottom-side {item['name']} penetrates into {pcb_name} by {abs(gap):.3f} mm",
+                    }
+                )
+            elif gap > max_seating_gap_mm:
+                errors.append(
+                    {
+                        "type": "pcb_floating",
+                        "parts": [item["name"], pcb_name],
+                        "gap_mm": round(gap, 4),
+                        "detail": f"Bottom-side {item['name']} floats {gap:.3f} mm below {pcb_name} (max {max_seating_gap_mm} mm)",
+                    }
+                )
+
+    # 3. Pairwise interference, clearance, HV/LV separation, and thermal keep-out
+    for i in range(len(resolved)):
+        a = resolved[i]
+        a_contacts = set(a.get("allowed_contacts") or [])
+        for j in range(i + 1, len(resolved)):
+            b = resolved[j]
+            b_contacts = set(b.get("allowed_contacts") or [])
+            contact_allowed = (b["name"] in a_contacts) or (a["name"] in b_contacts)
+
+            dist, ov = aabb_gap_and_overlap(a["min_mm"], a["max_mm"], b["min_mm"], b["max_mm"])
+            if ov[0] > interference_tol_mm and ov[1] > interference_tol_mm and ov[2] > interference_tol_mm:
+                errors.append(
+                    {
+                        "type": "interference",
+                        "parts": [a["name"], b["name"]],
+                        "penetration_mm": [round(v, 4) for v in ov],
+                        "detail": (
+                            f"3D collision between {a['name']} and {b['name']} "
+                            f"(overlap X={ov[0]:.2f}, Y={ov[1]:.2f}, Z={ov[2]:.2f} mm)"
+                        ),
+                    }
+                )
+                continue
+
+            if not contact_allowed and dist < min_clearance_mm:
+                pair_min = min_clearance_mm
+                # Allow touching between stacked sub-assembly pieces only if explicitly marked in allowed_contacts
+                warnings.append(
+                    {
+                        "type": "tight_clearance",
+                        "parts": [a["name"], b["name"]],
+                        "distance_mm": round(dist, 4),
+                        "min_required_mm": pair_min,
+                        "detail": f"Clearance between {a['name']} and {b['name']} is {dist:.2f} mm (< {pair_min:.2f} mm)",
+                    }
+                )
+
+            # HV vs LV separation (IPC-2221 keep-out)
+            va = str(a.get("voltage_domain", "")).upper()
+            vb = str(b.get("voltage_domain", "")).upper()
+            if (va.startswith("HV") and vb.startswith("LV")) or (vb.startswith("HV") and va.startswith("LV")):
+                if dist < hv_to_lv_keepout_mm:
+                    errors.append(
+                        {
+                            "type": "hv_lv_clearance",
+                            "parts": [a["name"], b["name"]],
+                            "distance_mm": round(dist, 4),
+                            "min_required_mm": hv_to_lv_keepout_mm,
+                            "detail": (
+                                f"HV-to-LV clearance violation between {a['name']} ({va}) and {b['name']} ({vb}): "
+                                f"{dist:.2f} mm < {hv_to_lv_keepout_mm:.2f} mm"
+                            ),
+                        }
+                    )
+
+            # Heat-sensitive (e.g. electrolytic cap) vs heat source / heatsink
+            a_hot = bool(a.get("heat_source")) or str(a.get("role", "")).lower() == "heatsink"
+            b_hot = bool(b.get("heat_source")) or str(b.get("role", "")).lower() == "heatsink"
+            a_sens = bool(a.get("heat_sensitive"))
+            b_sens = bool(b.get("heat_sensitive"))
+            if (a_hot and b_sens) or (b_hot and a_sens):
+                if dist < electrolytic_to_heatsink_min_mm:
+                    errors.append(
+                        {
+                            "type": "thermal_keepout",
+                            "parts": [a["name"], b["name"]],
+                            "distance_mm": round(dist, 4),
+                            "min_required_mm": electrolytic_to_heatsink_min_mm,
+                            "detail": (
+                                f"Heat-sensitive component too close to heat source/heatsink "
+                                f"({a['name']} <-> {b['name']}): {dist:.2f} mm < {electrolytic_to_heatsink_min_mm:.2f} mm"
+                            ),
+                        }
+                    )
+
+    # 4. Heatsink contact check for power devices requiring heatsinking
+    heatsinks = [c for c in resolved if str(c.get("role", "")).lower() == "heatsink"]
+    for item in resolved:
+        if item.get("requires_heatsink"):
+            if not heatsinks:
+                errors.append(
+                    {
+                        "type": "missing_heatsink",
+                        "parts": [item["name"]],
+                        "detail": f"{item['name']} requires a heatsink, but no component has role='heatsink'.",
+                    }
+                )
+            else:
+                best = min(
+                    aabb_gap_and_overlap(item["min_mm"], item["max_mm"], hs["min_mm"], hs["max_mm"])[0]
+                    for hs in heatsinks
+                )
+                if best > 1.0:
+                    errors.append(
+                        {
+                            "type": "heatsink_gap",
+                            "parts": [item["name"]],
+                            "distance_mm": round(best, 4),
+                            "detail": f"{item['name']} requires heatsink contact, but nearest heatsink is {best:.2f} mm away (> 1.0 mm).",
+                        }
+                    )
+
+    # 5. Coil / ferrite magnetic vertical clearance above main PCB
+    coils = [c for c in resolved if str(c.get("role", "")).lower() in ("coil", "ferrite", "coil_assembly")]
+    for coil in coils:
+        for pname, pcb in pcb_map.items():
+            if pcb.get("role", "main_pcb") != "main_pcb" and pname.lower().startswith("ui"):
+                continue
+            z_gap = coil["min_mm"][2] - pcb["max_mm"][2]
+            if z_gap < coil_to_pcb_min_z_mm:
+                errors.append(
+                    {
+                        "type": "magnetic_coil_pcb_clearance",
+                        "parts": [coil["name"], pname],
+                        "z_gap_mm": round(z_gap, 4),
+                        "min_required_mm": coil_to_pcb_min_z_mm,
+                        "detail": f"Coil/ferrite assembly {coil['name']} is only {z_gap:.2f} mm above {pname} (< {coil_to_pcb_min_z_mm:.2f} mm).",
+                    }
+                )
+
+    return {
+        "passed": len(errors) == 0,
+        "summary": {
+            "component_count": len(resolved),
+            "pcb_count": len(pcb_map),
+            "error_count": len(errors),
+            "warning_count": len(warnings),
+        },
+        "errors": errors,
+        "warnings": warnings,
+        "resolved_components": [
+            {
+                "name": c["name"],
+                "min_mm": c["min_mm"],
+                "max_mm": c["max_mm"],
+                "center_3d_mm": c["center_3d_mm"],
+                "rot_3d_deg": c["rot_3d_deg"],
+            }
+            for c in resolved
+        ],
+    }
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="stackup_check.py",
+        description="Check 3D bounding-box interference, PCB seating, KiCad Y-flip mapping, thermal keep-outs, and HV/LV clearances.",
+    )
+    parser.add_argument("assembly_json", type=Path, help="Path to assembly stackup JSON file (units in mm).")
+    parser.add_argument("--min-clearance", type=float, default=1.5, help="Min non-contact air gap in mm (default: 1.5)")
+    parser.add_argument("--max-seating-gap", type=float, default=0.5, help="Max PCB seating gap in mm (default: 0.5)")
+    parser.add_argument("--hv-lv-keepout", type=float, default=6.0, help="Min HV-to-LV separation in mm (default: 6.0)")
+    parser.add_argument(
+        "--thermal-keepout",
+        type=float,
+        default=15.0,
+        help="Min electrolytic/heat-sensitive to heatsink distance in mm (default: 15.0)",
+    )
+    parser.add_argument(
+        "--coil-pcb-clearance",
+        type=float,
+        default=16.0,
+        help="Min coil/ferrite Z clearance above main PCB in mm (default: 16.0)",
+    )
+    parser.add_argument("--output", type=Path, default=None, help="Optional JSON report output file.")
+    return parser
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if not args.assembly_json.exists():
+        print(json.dumps({"passed": False, "error": f"File not found: {args.assembly_json}"}), file=sys.stderr)
+        return 1
+
+    assembly = json.loads(args.assembly_json.read_text(encoding="utf-8"))
+    report = check_assembly(
+        assembly,
+        min_clearance_mm=args.min_clearance,
+        max_seating_gap_mm=args.max_seating_gap,
+        hv_to_lv_keepout_mm=args.hv_lv_keepout,
+        electrolytic_to_heatsink_min_mm=args.thermal_keepout,
+        coil_to_pcb_min_z_mm=args.coil_pcb_clearance,
+    )
+    text = json.dumps(report, ensure_ascii=False, indent=2)
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(text, encoding="utf-8")
+    print(text)
+    return 0 if report["passed"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

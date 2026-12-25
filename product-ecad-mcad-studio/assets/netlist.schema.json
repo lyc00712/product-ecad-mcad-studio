@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentskills.io/schemas/product-ecad-mcad-studio/netlist.schema.json",
+  "title": "Deterministic Circuit Netlist Schema",
+  "description": "Schema for validating netlists synthesized by CircuitAgent CircuitBlocks or confirmed manufacturer reference circuits. Prevents hallucinated pin connections.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_name",
+    "design_level",
+    "source",
+    "power_domains",
+    "components",
+    "nets"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "project_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "design_level": {
+      "type": "string",
+      "enum": [
+        "A_concept",
+        "B_engineering",
+        "C_manufacturing"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "generator",
+        "human_confirmed",
+        "unmatched",
+        "not_requested"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "generator": {
+          "type": "string",
+          "enum": [
+            "circuit_agent",
+            "reference_design_confirmed",
+            "kicad_export"
+          ]
+        },
+        "reference_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "unmatched": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Requested features unsupported by CircuitBlocks. MUST be explicitly reported to the user."
+        },
+        "not_requested": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional blocks available in the library that the user did not ask for. Distinct from unmatched."
+        },
+        "human_confirmed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "power_domains": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "voltage_v",
+          "domain_type"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "voltage_v": {
+            "type": "number"
+          },
+          "domain_type": {
+            "type": "string",
+            "enum": [
+              "AC_mains",
+              "HV_DC_bus",
+              "LV_isolated",
+              "LV_non_isolated",
+              "GND_earth",
+              "GND_hv",
+              "GND_logic"
+            ]
+          },
+          "min_clearance_mm": {
+            "type": "number",
+            "minimum": 0
+          },
+          "min_creepage_mm": {
+            "type": "number",
+            "minimum": 0
+          },
+          "notes": {
+            "type": "string",
+            "default": ""
+          }
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "ref",
+          "part_id",
+          "value",
+          "package",
+          "pins"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^[A-Z]+[0-9]+$",
+            "description": "Unique PCB reference designator (e.g. U1, Q1, C1, R1, L1, J1, F1)."
+          },
+          "part_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mpn": {
+            "type": "string",
+            "default": ""
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "package": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subsystem": {
+            "type": "string",
+            "default": "general"
+          },
+          "power_domain": {
+            "type": "string",
+            "default": ""
+          },
+          "pins": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "pin",
+                "name",
+                "type"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pin": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "power_in",
+                    "power_out",
+                    "input",
+                    "output",
+                    "bidirectional",
+                    "passive",
+                    "gnd",
+                    "nc"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "nets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "net_class",
+          "nodes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "net_class": {
+            "type": "string",
+            "enum": [
+              "HV_AC",
+              "HV_DC",
+              "HV_SWITCH",
+              "LV_PWR",
+              "SIGNAL",
+              "GATE_DRIVE",
+              "SENSE",
+              "GND"
+            ]
+          },
+          "voltage_peak_v": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0
+          },
+          "is_ground": {
+            "type": "boolean",
+            "default": false
+          },
+          "nodes": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": [
+                "ref",
+                "pin"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "pattern": "^[A-Z]+[0-9]+$"
+                },
+                "pin": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "signal_flow_summary": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "safety_notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    }
+  }
+}

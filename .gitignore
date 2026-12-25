@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Local KB & runtime caches
+.part_kb/
+dev_tests/test_artifacts/
+dev_tests/blender_output/
+
+# Blender backup & temp files
+*.blend1
+*.blend2
+
+# OS junk
+.DS_Store
+Thumbs.db
