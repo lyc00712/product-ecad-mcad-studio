@@ -2,86 +2,269 @@
 
 # Product ECAD-MCAD Studio
 
-**跨 Agent 通用的工业产品设计（ID）× 电子硬件选型与网表校验（ECAD）× 参数化 3D 建模（MCAD/DCC）开放标准技能包**
+**跨 Agent 通用的工业产品设计（ID）× 电子元器件选型与网表校验（ECAD）× 参数化 3D 建模（MCAD / DCC）开放标准技能包**
 
 [![Agent Skills Spec](https://img.shields.io/badge/Agent%20Skills-Open%20Spec-2563EB?style=flat-square)](https://agentskills.io/specification)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20%E6%A0%87%E5%87%86%E5%BA%93-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20%E5%B7%B2%E5%AE%9E%E6%B5%8B-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
+[![Release v1.0.0](https://img.shields.io/badge/Release-v1.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases/tag/v1.0.0)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-[English](README.md) | **简体中文** · [安装说明](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md) · [下载发行版 (`v1.0.0`)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[English](README.md) | **简体中文** · [📦 安装包下载与快速安装](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
 
 </div>
 
 ---
 
-## 实测案例展示：标准尺寸 2100W 单灶电磁炉（`280 × 350 × 62 mm`）
+## 目录
 
-由技能包自带的 Blender 参数化建模脚本 `build_induction_cooker.py` 生成，并通过 `stackup_check.py` 纯 Python 物理校验（**28 个核心器件 + 2 块 PCB，0 干涉碰撞、0 悬空嵌入、热敏间距与强弱电间隙全部通过**）：
+- [项目简介与解决的核心痛点](#-项目简介与解决的核心痛点)
+- [实测案例展示：标准尺寸 2100W 单灶电磁炉](#-实测案例展示标准尺寸-2100w-单灶电磁炉)
+- [安装包下载与快速安装](#-安装包下载与快速安装)
+- [P0 – P6 端到端硬件设计工作流](#-p0--p6-端到端硬件设计工作流)
+- [内置 8 个独立脚本说明（零第三方强制依赖）](#-内置-8-个独立脚本说明零第三方强制依赖)
+- [已核验的 6 大 ECAD 平台与消歧规则](#-已核验的-6-大-ecad-平台与消歧规则)
+- [7 款主流 3D 软件双轨适配矩阵](#-7-款主流-3d-软件双轨适配矩阵)
+- [6 维物理约束与安全门禁](#-6-维物理约束与安全门禁)
+- [仓库结构与自动化验证结果](#-仓库结构与自动化验证结果)
+- [开源协议、署名与高压安规声明](#-开源协议署名与高压安规声明)
 
-| 外观 CMF 渲染图 | 内部半剖结构图 |
+---
+
+## 🎯 项目简介与解决的核心痛点
+
+使用通用 AI Coding Agent 进行工业产品外观设计、电子元器件选型、电路整合与 3D 装配建模时，通常会遇到四大典型问题：
+
+1. **硬件参数与引脚幻觉**：模型在缺少数据时擅自编造元器件外形尺寸、封装参数或电路引脚连接关系。
+2. **违背物理常识的内部构造**：例如在电磁炉线盘下放置“钕铁硼永磁体”而非软磁铁氧体磁条、用普通塑料做耐高温线盘支架、元器件悬空/嵌进 PCB，或把电解电容紧贴高温 IGBT 散热片。
+3. **跨软件单位与坐标系错乱**：将 KiCad（X 向右、Y 向下为正）的 2D 坐标直接照搬进 Blender/Rhino（Z 轴向上）导致器件镜像或埋进板内；`mm` 与 `m` 混用导致比例放大 1000 倍。
+4. **客户端与 MCP 强绑定**：技能包一旦包含私有清单（如 `plugin.json`）或强制依赖某个 MCP，换一个 Agent 客户端就无法运行。
+
+**`product-ecad-mcad-studio`** 严格基于 [Agent Skills 开放标准](https://agentskills.io/specification) 构建，从架构层一次解决上述全部问题：
+
+- **跨 Agent 原生通用**：技能目录 `product-ecad-mcad-studio/` 完全纯净（不含私有插件文件或冗余说明），可直接安装至 **Google Antigravity**、**Claude Code**、**Codex**、**Gemini CLI**、**Cursor** 等任意兼容 Agent。
+- **去宿主依赖（有 MCP 更好用，无 MCP 也能独立跑）**：若宿主已接入 PartReel MCP 或 Blender MCP，优先调用实时能力；若未配置任何 MCP，内置的 Python 3.9+ 标准库脚本依然可独立完成真实联网检索、缓存、归一化、网表校验、物理叠层检查与无头 3D 建模。
+- **确定性门禁与可追溯交付**：所有器件经 `part.schema.json` 归一化并强制溯源校验，所有 3D 布局经纯 Python 几何引擎校验 0 碰撞、0 悬空与强弱电/热间距合规后再出图交付。
+
+---
+
+## 🔥 实测案例展示：标准尺寸 2100W 单灶电磁炉
+
+以下模型由技能包内置的 [`build_induction_cooker.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py) 在 **Blender 5.3.1** 中参数化生成（标准台式单灶尺寸 `280 × 350 × 62 mm`，共 **190 个独立对象**、**6 大功能集合**），并经 [`stackup_check.py`](product-ecad-mcad-studio/scripts/stackup_check.py) 实测通过（**28 个核心元器件 + 2 块 PCB，0 干涉、0 悬空、0 警告**）：
+
+| 外观 CMF 影棚渲染图 | 内部半剖结构图 |
 | :---: | :---: |
-| ![外观图](docs/images/induction_cooker_exterior.png) | ![半剖图](docs/images/induction_cooker_half_section.png) |
+| ![外观渲染图](docs/images/induction_cooker_exterior.png) | ![半剖结构图](docs/images/induction_cooker_half_section.png) |
 | **去盖内部工程总览** | **Z 轴层叠装配爆炸图** |
 | ![去盖内部图](docs/images/induction_cooker_internal_open.png) | ![爆炸图](docs/images/induction_cooker_exploded.png) |
 
----
+<details>
+<summary><b>展开查看电磁炉 6 大集合与 9 大必选内部电子子系统拆解</b></summary>
 
-## 核心特性
+1. **`01_Enclosure_Shell`（外壳与风道结构）**：镂空阻燃 PP/ABS 非金属底壳（避免线盘下方金属外壳产生涡流发热）、拉丝金属上边框、4 个防滑橡胶脚垫、风扇正下方同心圆进风栅格、尾部散热百叶、PCB 支撑柱与电源线护套。
+2. **`02_Ceramic_Top_Panel`（微晶玻璃面板）**：`280 × 350 × 4 mm` 黑色微晶陶瓷玻璃板、耐高温硅胶密封圈、白色丝印加热定位环与触控图标、红色发光 `2100` 七段数码管显示窗。
+3. **`03_Magnetic_Excitation_Coil`（励磁线盘与磁路）**：16 匝多股漆包利兹铜线励磁线圈与双引出线、耐高温 PBT/电木支架（`HDT > 180 °C`，UL94 V-0，含 4 根避让立柱）、**8 根径向 Mn-Zn 软磁铁氧体导磁磁条**（自动纠正永磁体误区，聚磁并屏蔽主板）、紧贴玻璃底面的中心弹簧锅底测温 NTC。
+4. **`04_Main_Power_PCB`（主控与高压功率板，`136 × 200 × 1.6 mm`）**：划分强弱电隔离槽线，集成交流输入端子（`J_AC`）、15A 陶瓷保险丝（`F1`）、压敏电阻 MOV（`RV1`）、X2 安规薄膜电容（`C1`）、共模 EMI 滤波电感（`LF1`）、电流互感器（`CT1`）、经硅胶导热垫紧贴散热片的 GBU2510 整流桥（`BD1`）与 TO-247 功率 IGBT（`Q1`）、直流滤波电感（`L1`）、5µF/400V 滤波电容（`C2`）、0.3µF/1200V 谐振 MKP 电容（`C3`）、M4 黄铜线圈接线柱、辅助电源（`VIPer12A` + EE16 变压器 + 远离散热片 `42 mm` 的电解电容）、主控 MCU（`U1`）、LM339 四路比较器（`U2`）、驱动级、蜂鸣器（`BZ1`）及 JST 接插件。
+5. **`05_Thermal_Airflow`（散热与风道）**：`96 × 34 × 23 mm` AL6063 挤出 7 鳍片铝散热器（鳍片方向与风道平行）、`100 × 100 × 18 mm` 7 叶 18V 直流无刷轴流风扇及双侧导风挡板。
+6. **`06_UI_Control_Board`（前置按键显示子板）**：`170 × 34 × 1.6 mm` 前置电容触控/四位数码管显示板、4 根黄铜触控弹簧及大弯曲半径连接线束。
 
-- **严格遵循 [Agent Skills 开放标准](https://agentskills.io/specification)**：`product-ecad-mcad-studio/` 包内完全纯净（无 `plugin.json`、无私有目录、无 `README.md` 冗余），可直接安装至 **Google Antigravity**、**Claude Code**、**Codex**、**Gemini CLI**、**Cursor** 等任意兼容 Agent。
-- **去宿主依赖（有 MCP 更好用，无 MCP 也能独立跑）**：全部 6 个核心 Python 脚本仅依赖 Python 3.9+ 标准库，直连 PartReel 公开 REST API 并支持本地磁盘缓存；当宿主提供 PartReel MCP 或 Blender MCP 时优先协同调用。
-- **反幻觉溯源与物理纠偏门禁**：
-  - 统一归一化为 `part.schema.json`，强制隔离 `part_domain`（`electronic` / `electromechanical` / `mechanical`），消除 **OpenPartsLibrary（FreeCAD 机械库）**、**openparts.nexiondev.com（OpenSCAD）** 与 **Seeed OPL（PCBA 电子库）** 的同名混淆。
-  - 缺少可靠来源（至少 2 个独立来源或原厂 Datasheet + 页码）时自动降级为 `unverified` 并拦截编造；缺失官方 3D 模型自动标记 `proxy_3d: true`。
-  - 内置电磁炉品类知识卡，自动纠正“钕铁硼永磁体代替软磁 Mn-Zn 铁氧体磁条”、“普通塑料代替耐高温 PBT/电木支架”等常见物理错误，并补全 9 大必选子系统。
-- **确定性电路与 6 维物理叠层校验**：
-  - `circuit_bridge.py`：优先调用 `CircuitAgent` 预验证积木，未安装时安全降级为“原厂参考电路人工确认”分支，绝不让 LLM 凭空编造引脚连接，严格区分 `unmatched` 与 `not_requested`。
-  - `stackup_check.py`：纯 Python 检查包围盒干涉、KiCad Y 轴翻转（`y_3d = -y_kicad`）与正反面贴合、散热片贴合、电解电容热敏隔离（≥ 15 mm）、强弱电爬电/禁布区（IPC-2221 ≥ 6 mm）及线圈隔磁高度（≥ 16 mm）。
-- **7 款主流 3D 软件双轨适配**：支持 **Blender**（自动纠正 `blander`）、**Rhino**、**Maya**、**3ds Max**、**SOLIDWORKS**、**Fusion 360**、**CATIA**；外观渲染与精密装配分离，精确实体传 **STEP**、外观网格传 **GLB/FBX**。
+</details>
 
 ---
 
-## 快速安装
+## 📦 安装包下载与快速安装
 
-前往 [Releases 页面](https://github.com/lyc00712/product-ecad-mcad-studio/releases) 下载 `product-ecad-mcad-studio.skill` 或 `product-ecad-mcad-studio.zip`，或克隆仓库后将 `product-ecad-mcad-studio/` 文件夹拷贝至对应目录：
+### 1. 官方预打包发行版（`v1.0.0`）
 
-| 宿主客户端 | 全局安装路径 | 工作区/项目路径 |
+以下两个安装包均通过 `skill-creator` 官方打包工具前置校验（`✅ Skill is valid!`），内容完全一致，均包含纯净的 17 个开放标准文件（无 `__pycache__`、无任何私有配置）：
+
+| 安装包文件名 | 适用场景 | 直接下载链接 | 体积与校验 |
+|---|---|---|---|
+| **`product-ecad-mcad-studio.skill`** | 标准 `.skill` 单文件分发包，可直接导入支持 `.skill` 的 Agent 客户端 | [点击下载 `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.skill) | `76,373 B` · `0c6e2ed6...668e` |
+| **`product-ecad-mcad-studio.zip`** | 通用 `.zip` 解压包，Windows / macOS / Linux 一键解压即用 | [点击下载 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.zip) | `76,373 B` · `0c6e2ed6...668e` |
+
+完整 SHA-256 校验值（`.skill` 与 `.zip` 完全一致）：
+```text
+0c6e2ed679375c1227ccecfbaf04f8653b846982bb22fb1e62353ce46f89668e
+```
+
+### 2. 一键快速安装命令
+
+#### 方式一：安装到 Google Antigravity
+
+- **Windows（PowerShell · 全局生效，推荐）**：
+  ```powershell
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
+  ```
+- **Windows（PowerShell · 仅当前工作区生效）**：
+  ```powershell
+  Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath ".\.agents\skills" -Force
+  ```
+- **macOS / Linux（Bash · 全局生效）**：
+  ```bash
+  curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.zip"
+  mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
+  ```
+
+#### 方式二：安装到 Claude Code / Codex / Gemini CLI / Cursor
+
+将 `product-ecad-mcad-studio.zip` 解压至对应客户端的 skills 根目录（确保解压后存在 `<skills目录>/product-ecad-mcad-studio/SKILL.md`）：
+
+| Agent 客户端 / 运行时 | 用户全局安装目录 | 项目 / 工作区级目录 |
 |---|---|---|
-| **Google Antigravity** | `~/.gemini/config/skills/product-ecad-mcad-studio/` | `<工作区>/.agents/skills/product-ecad-mcad-studio/` |
-| **通用标准路径**（Codex / Gemini CLI / Copilot CLI） | `~/.agents/skills/product-ecad-mcad-studio/` | `<仓库>/.agents/skills/product-ecad-mcad-studio/` |
-| **Claude Code** | `~/.claude/skills/product-ecad-mcad-studio/` | `<仓库>/.claude/skills/product-ecad-mcad-studio/` |
-| **Cursor** | `~/.cursor/skills/product-ecad-mcad-studio/` | `<仓库>/.cursor/skills/product-ecad-mcad-studio/` |
-
-可选依赖（`circuit-agent-client`、`ecadlib`、`codetocad`、`kicad-python`、PartReel MCP、Blender MCP）配置见 [INSTALL.md](INSTALL.md)。
-
----
-
-## 命令行快速体验
+| **Google Antigravity** | `~/.gemini/config/skills/` | `<工作区>/.agents/skills/` |
+| **跨运行时通用标准目录**（Codex / Gemini CLI / Copilot CLI） | `~/.agents/skills/` | `<仓库>/.agents/skills/` |
+| **Claude Code** | `~/.claude/skills/` | `<仓库>/.claude/skills/` |
+| **Cursor** | `~/.cursor/skills/` | `<仓库>/.cursor/skills/` |
 
 ```bash
-# 1. 真实联网检索 PartReel 器件库（21,668+ 器件，自动本地缓存）
-python product-ecad-mcad-studio/scripts/search_parts.py search usb_c_16p --limit 5
-python product-ecad-mcad-studio/scripts/search_parts.py get usb_c_16p
+# 示例：同时安装到跨运行时目录 ~/.agents/skills/ 与 Claude Code ~/.claude/skills/
+mkdir -p ~/.agents/skills ~/.claude/skills
+unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.agents/skills
+unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.claude/skills
+```
 
-# 2. 导出标准电磁炉毫米级装配清单并执行 6 维物理叠层校验
-python product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py --export-layout-json layout.json
-python product-ecad-mcad-studio/scripts/stackup_check.py layout.json
+#### 方式三：通过 `git clone` 源码安装
 
-# 3. 无头调用 Blender 一键生成 190 零件标准电磁炉（.blend + .glb + 四视角渲染）
-blender -b --python product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py -- \
-  --output ./out --render --export-glb --samples 32
+```bash
+git clone https://github.com/lyc00712/product-ecad-mcad-studio.git
+cp -r product-ecad-mcad-studio/product-ecad-mcad-studio ~/.gemini/config/skills/
+```
 
-# 4. 运行开放标准规范校验与全套自动化测试
-python dev_tests/validate_skill.py
-python dev_tests/test_scripts.py
+### 3. 安装后快速验证与可选增强依赖
+
+```bash
+# 核心脚本零第三方依赖，仅需 Python 3.9+ 标准库即可直接运行：
+python ~/.gemini/config/skills/product-ecad-mcad-studio/scripts/search_parts.py --help
+python ~/.gemini/config/skills/product-ecad-mcad-studio/scripts/stackup_check.py --help
+```
+
+- **可选 Python 依赖**（未安装时技能包会自动安全降级并给出提示）：
+  ```bash
+  pip install circuit-agent-client ecadlib codetocad kicad-python jsonschema
+  ```
+- **可选 MCP 服务**（宿主客户端已接入时自动优先调用）：
+  - **PartReel MCP**：`https://mcp.partreel.com/mcp`（免 API Key）
+  - **MCP for Blender**：执行 `uvx mcp-for-blender install-addon` 安装插件，在 Blender 偏好设置启用 `Interface: MCP for Blender`，按 `N` 打开侧边栏点击 **Start MCP Server**。
+- **可选桌面端工具**：Blender 4.x / 5.2 LTS / 5.3+（无头 CLI 或实时视口）、KiCad 9+（`kicad-cli`）。
+
+更多环境配置细节请参阅 [INSTALL.md](INSTALL.md)。
+
+---
+
+## 🔄 P0 – P6 端到端硬件设计工作流
+
+```text
+P0 工程等级与软件确认    确认 A（概念演示）/ B（工程装配）/ C（可投板制造）等级与 3D 软件，自动纠正 blander 等拼写
+        │
+        ▼
+P1 功能拆解与物理纠偏    先建「功能 → 子系统 → 元器件类别」树，加载 domain_cards，立即纠正违背物理原理的清单
+        │
+        ▼
+P2 选型、消歧与归一化    本地 KB (kb_store.py) → PartReel (search_parts.py) / ecadlib → 原厂 Datasheet 兜底
+        │                全部经 normalize_part.py 统一为 mm 单位 + 溯源门禁 + proxy_3d 标记
+        ▼
+P3 确定性电路与网表校验  优先调用 CircuitAgent 积木，缺失时安全降级为「原厂参考电路人工确认」，严禁编造走线
+        │                经 circuit_bridge.py 校验位号唯一、端点存在、接地完整，区分 unmatched 与 not_requested
+        ▼
+P4 外观、内腔与物理检查  外壳分件赋 CMF 材质，KiCad Y 翻转映射贴板，运行 stackup_check.py 通过 6 项硬约束门禁
+        │
+        ▼
+P5 ECAD ↔ MCAD 协同      kicad_export.py 探测 kicad-cli 导出 STEP/BOM；无 KiCad 时自动生成代理板框并注明未布线
+        │
+        ▼
+P6 可追溯成果交付        原生工程 + STEP + GLB；多视角外观 / 内部半剖 / 去盖总览 / 爆炸图 + 可追溯 BOM 与免责声明
 ```
 
 ---
 
-## 开源协议与声明
+## 🛠️ 内置 8 个独立脚本说明（零第三方强制依赖）
 
-- 本项目代码、Schema、参考文档与脚本采用 **[MIT 开源协议](LICENSE)**。
-- 通过 [PartReel](https://partreel.com) 获取的元器件素材遵循 **CC-BY-4.0** 协议，使用时请保留 `"PartReel"` 署名。
-- **高压安规声明**：涉及 220V 交流市电及 1000V+ 谐振高压的产品设计（如电磁炉）在概念/工程级交付仅供结构与原理验证，进入 C 级投板制造前必须由持证电子安规工程师完成爬电距离、电气间隙、耐压绝缘与 EMC 终审（IEC 60335 / GB 4706）。
+所有脚本均支持 `--help` 参数自查（Agent 按黑盒方式调用），核心 6 个脚本纯 Python 标准库实现，3D 脚本同时兼容无头 CLI、Blender MCP 与 Blender 内置编辑器三种运行方式：
+
+| 脚本路径 | 核心功能 | 常用命令示例 |
+|---|---|---|
+| `scripts/search_parts.py` | 直连 PartReel REST API（`parts.json` / `parts/{id}.json`）、关键词打分搜索、本地磁盘缓存、3D URL 判空下载与 CC-BY-4.0 署名 | `python scripts/search_parts.py get usb_c_16p` |
+| `scripts/normalize_part.py` | 多源字段归一化为 `part.schema.json`、`mm/cm/m/mil/in` 换算、双来源/Datasheet页码溯源门禁与 `proxy_3d` 标记 | `python scripts/normalize_part.py --input raw.json --export-unit m --strict` |
+| `scripts/kb_store.py` | 本地元器件库（默认 `./.part_kb/`，支持 `--dir`）增删改查、按 `part_domain` 隔离检索、导出 Markdown/CSV/JSON BOM | `python scripts/kb_store.py export-bom --format md` |
+| `scripts/circuit_bridge.py` | 封装 `circuit-agent-client` 调用（未安装不造假）+ 网表 Schema/语义校验（位号唯一、端点有效、接地完整） | `python scripts/circuit_bridge.py validate netlist.json` |
+| `scripts/stackup_check.py` | 纯 Python 3D 物理校验：AABB 干涉碰撞、KiCad Y 轴翻转、正反面贴板、散热贴合、电解电容热隔离、强弱电间隙、线圈隔磁高度 | `python scripts/stackup_check.py layout.json` |
+| `scripts/kicad_export.py` | 用 `shutil.which` 探测 `kicad-cli` 并导出 STEP/BOM，同时探测 `kicad-python` IPC API；缺失时输出带声明的代理板框 | `python scripts/kicad_export.py probe` |
+| `scripts/3d_scripts/build_induction_cooker.py` | 参数化 Blender 电磁炉整机装配脚本（支持无头 CLI、Blender MCP、Blender 内运行及 `--export-layout-json`） | `blender -b --python scripts/3d_scripts/build_induction_cooker.py -- --output ./out --render --export-glb` |
+| `scripts/3d_scripts/export_scene.py` | 兼容 Blender 4.x / 5.x 的 GLB 导出、影棚布光、无损半剖切面与 Z 轴爆炸图渲染辅助模块 | `blender -b --python scripts/3d_scripts/export_scene.py -- --help` |
+
+---
+
+## 🔌 已核验的 6 大 ECAD 平台与消歧规则
+
+| 平台 / 工具 | 核心能力与严格约束 |
+|---|---|
+| **PartReel** | 公开免密钥 REST API（`21,668+` 器件：`.kicad_sym`/`.kicad_mod`/`.step`/`.glb`），可选 MCP `https://mcp.partreel.com/mcp`。自动判空部分仅 2D 无 3D 的器件，并保留 `"PartReel"`（`CC-BY-4.0`）署名。 |
+| **CircuitAgent** | GitHub `mo9652962-ai/circuit-agent`（PyPI `circuit-agent-client`，alpha）。LLM 仅选择预验证 CircuitBlocks 与参数，由确定性代码生成网表；明确向用户报告 `unmatched`（不支持功能），绝不与 `not_requested` 混淆。 |
+| **ecadlib** | PyPI `ecadlib`（MIT）：BOM 分诊、IPC-7351B 焊盘生成、符号引脚规范（输入左/输出右/电源上/地下）、补 STEP 3D 模型与停产检查；存疑件标 `hold_for_review`。 |
+| **OpenParts 同名消歧** | 严格区分 **OpenPartsLibrary**（FreeCAD 机械标准件库）、**openparts.nexiondev.com**（OpenSCAD 零件目录）与 **Seeed OPL**（PCBA 电子贴片库），通过 Schema 级 `part_domain` 字段彻底隔离。 |
+| **CodeToCAD** | PyPI `codetocad`：一套 Python 脚本分发至 Blender/Fusion/Onshape；先探测后端可用性，失败自动退回原生 API；浮点默认米/弧度（支持 `"5mm"`）。 |
+| **KiCad 9+** | 优先官方 `kicad-python`（IPC API）与无头 `kicad-cli`；旧 SWIG `pcbnew` 自 KiCad 9.0 起已弃用，仅作降级兼容。 |
+
+---
+
+## 🖥️ 7 款主流 3D 软件双轨适配矩阵
+
+| 建模轨道 | 支持软件 | 原生脚本接口 / 桥接方式 | 跨软件交换格式 |
+|---|---|---|---|
+| **外观渲染与爆炸图轨道** | **Blender**（自动纠正 `blander`）、**Maya**、**3ds Max** | `bpy`、`maya.cmds`、`pymxs` / MAXScript | **GLB** (glTF 2.0)、FBX |
+| **精密结构与公差装配轨道** | **Rhino**、**SOLIDWORKS**、**Fusion 360**、**CATIA** | RhinoCommon / `rhinoscriptsyntax`、COM (`win32com.client`)、`adsk.core`/`adsk.fusion`、`pycatia` / COM | **STEP** (AP214 / AP242)、`.3dm` |
+
+- **单位硬约束**：内部数据统一 **毫米（`mm`）**；传给 Blender / SOLIDWORKS / CodeToCAD 显式乘 `0.001`，传给 Fusion 360 / Maya 显式乘 `0.1`。
+- **坐标硬约束**：KiCad PCB 映射到 Z 轴向上 3D 场景时必须执行 `y_3d = -y_kicad` 并区分顶面（`rot_x = 0°`）与底面（`rot_x = 180°`）。
+- **无损改模原则**：基于用户已有模型修改时，未要求部分保持原始尺寸、透视与方向不变。
+
+---
+
+## 🛡️ 6 维物理约束与安全门禁
+
+1. **包围盒零干涉**：全局 3D AABB 碰撞检测，仅对显式声明的导热贴合面（如 IGBT/整流桥与散热片）放行接触。
+2. **PCB 板面贴合精度**：器件底面/顶面与对应 PCB 表面误差 `≤ 0.5 mm`，严禁悬空或嵌入基板。
+3. **热管理与风道**：功率器件距散热片 `≤ 1.0 mm`；热敏电解电容距热源/散热片 `≥ 15.0 mm`；保证风扇 → 散热片鳍片 → 排风口风道畅通。
+4. **强弱电安全间距（IPC-2221 基线）**：自动检查高压区（`HV_AC` / `HV_DC` / `HV_SWITCH`）与低压控制区（`LV_*`）间距 `≥ 6.0 mm`。
+5. **磁路屏蔽与防涡流**：线盘与主控板垂直净距 `≥ 16.0 mm`，线盘下配软磁铁氧体磁条，底壳采用非金属阻燃材质。
+6. **装配与线束空间**：接插件预留 `≥ 8–12 mm` 插拔空间，线束弯曲半径 `≥ 5 × 线径`。
+
+---
+
+## 📂 仓库结构与自动化验证结果
+
+```text
+.
+├── product-ecad-mcad-studio/        # 纯净可直接安装的开放标准 Skill 包（17 个文件）
+│   ├── SKILL.md                     # 128 行 (<500), 13.5 KB (<24 KB), 仅标准 frontmatter 字段
+│   ├── assets/                      # part.schema.json, netlist.schema.json, domain_cards/induction_cooker.json
+│   ├── references/                  # 5 份渐进式披露专业参考文档
+│   └── scripts/                     # 6 个纯标准库 Python 脚本 + 2 个 Blender bpy 脚本
+├── dev_tests/
+│   ├── validate_skill.py            # 33 项开放标准与纯净度校验脚本
+│   └── test_scripts.py              # 17 项单元测试、物理校验与 PartReel 真实联网缓存测试
+├── docs/images/                     # Blender 5.3.1 实跑渲染展示图
+├── .github/workflows/validate.yml   # GitHub Actions 云端自动验证工作流
+├── INSTALL.md                       # 跨 Agent 安装与可选依赖说明
+├── VALIDATION_REPORT.md             # 完整测试与 Blender 实跑验证报告
+└── LICENSE                          # MIT 开源协议
+```
+
+| 验证套件 | 实测结果 | 覆盖重点 |
+|---|---|---|
+| `python -B dev_tests/validate_skill.py` | **33 / 33 通过** | 开放标准 frontmatter、行数/体积上限、JSON Schema 合法性、包纯净度、8 个脚本语法与 `--help` 退出码为 `0` |
+| `python -B dev_tests/test_scripts.py` | **17 / 17 通过** | 溯源拦截、mm/m/in 换算、KiCad Y 翻转与正反面贴板、碰撞/高压/热隔离拦截、PartReel 真实联网与本地缓存命中、404 防造假 |
+| GitHub Actions CI (`ubuntu-latest`) | **绿色通过** | 每次推送与 PR 自动执行全套校验 |
+| Blender 5.3.1 无头实跑 | **成功（0 错误）** | 生成 190 零件标准电磁炉（`280×350×62 mm`），导出 `.blend` / `.glb` 并完成 4 视角 Cycles 渲染像素级核验 |
+
+---
+
+## 📄 开源协议、署名与高压安规声明
+
+- **开源协议**：本项目代码、Schema、脚本与文档遵循 **[MIT License](LICENSE)**。
+- **素材署名**：通过 [PartReel](https://partreel.com) 下载的元器件模型与封装遵循 **CC-BY-4.0** 协议，分发时需保留 `"PartReel"` 署名。
+- **高压安规声明**：涉及 220V 交流市电及 1000V+ 谐振高压的产品设计（如电磁炉）在概念级与工程级交付仅供方案评估与结构验证；进入 C 级投板制造前，必须由持证电子安规工程师完成爬电距离、电气间隙、耐压绝缘及 EMC 合规终审（IEC 60335-2-9 / GB 4706.29 / IPC-2221）。
