@@ -224,7 +224,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="fetch_pbr_material.py",
         description="Search and download CC0 PBR texture sets from ambientCG v3 or Poly Haven into .ecad_assets/materials/.",
     )
-    p.add_argument("--source", choices=["ambientcg", "polyhaven"], default="ambientcg")
+    p.add_argument("--source", choices=["ambientcg", "polyhaven", "auto"], default="ambientcg")
     p.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
     sub = p.add_subparsers(dest="command", required=True)
 
@@ -242,14 +242,33 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "search":
-            res = search_ambientcg(args.query, limit=args.limit) if args.source == "ambientcg" else search_polyhaven(args.query, limit=args.limit)
+            if args.source == "polyhaven":
+                res = search_polyhaven(args.query, limit=args.limit)
+            elif args.source == "ambientcg":
+                res = search_ambientcg(args.query, limit=args.limit)
+            else:
+                try:
+                    res = search_ambientcg(args.query, limit=args.limit)
+                except Exception:
+                    res = []
+                if not res:
+                    res = search_polyhaven(args.query, limit=args.limit)
             print(json.dumps({"source": args.source, "results": res}, ensure_ascii=False, indent=2))
             return 0
         if args.command == "download":
             if args.source == "ambientcg":
                 res = download_ambientcg(args.query_or_id, resolution=args.resolution or "1K-JPG", cache_dir=args.cache_dir)
-            else:
+            elif args.source == "polyhaven":
                 res = download_polyhaven(args.query_or_id, resolution=args.resolution or "1k", cache_dir=args.cache_dir)
+            else:
+                try:
+                    res = download_ambientcg(args.query_or_id, resolution=args.resolution or "1K-JPG", cache_dir=args.cache_dir)
+                except Exception as exc:
+                    res = {"ok": False, "source": "ambientcg", "error": str(exc)}
+                if not res.get("ok"):
+                    fb = download_polyhaven(args.query_or_id, resolution="1k", cache_dir=args.cache_dir)
+                    fb["fallback_from"] = {"source": "ambientcg", "reason": res.get("reason") or res.get("error")}
+                    res = fb
             print(json.dumps(res, ensure_ascii=False, indent=2))
             return 0 if res.get("ok") else 1
     except Exception as exc:
