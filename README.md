@@ -81,12 +81,12 @@ Both packages contain the exact same **44 pure open-standard files** inside `pro
 
 | Package | Format & Best Use | Direct Download | Size & SHA-256 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.skill) | `148,256 B` · `350a6149...bcea` |
-| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.zip) | `148,256 B` · `350a6149...bcea` |
+| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.skill) | `148,364 B` · `338c09f0...5909` |
+| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.zip) | `148,364 B` · `338c09f0...5909` |
 
 Full SHA-256 checksum (identical for both packages):
 ```text
-350a614989cce042177ec4f2470136120e82ded3d71549da8eb41e7dfdc3bcea
+338c09f070d41150ee5323ae95203347251e1f2f12f8a7abe5a3b9c25bcd5909
 ```
 
 ### 2. One-Line Quick Install

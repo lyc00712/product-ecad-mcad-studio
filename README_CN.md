@@ -81,12 +81,12 @@
 
 | 安装包文件名 | 适用场景 | 直接下载链接 | 体积与校验 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | 标准 `.skill` 单文件分发包，可直接导入支持 `.skill` 的 Agent 客户端 | [点击下载 `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.skill) | `148,256 B` · `350a6149...bcea` |
-| **`product-ecad-mcad-studio.zip`** | 通用 `.zip` 解压包，Windows / macOS / Linux 一键解压即用 | [点击下载 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.zip) | `148,256 B` · `350a6149...bcea` |
+| **`product-ecad-mcad-studio.skill`** | 标准 `.skill` 单文件分发包，可直接导入支持 `.skill` 的 Agent 客户端 | [点击下载 `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.skill) | `148,364 B` · `338c09f0...5909` |
+| **`product-ecad-mcad-studio.zip`** | 通用 `.zip` 解压包，Windows / macOS / Linux 一键解压即用 | [点击下载 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.zip) | `148,364 B` · `338c09f0...5909` |
 
 完整 SHA-256 校验值（`.skill` 与 `.zip` 完全一致）：
 ```text
-350a614989cce042177ec4f2470136120e82ded3d71549da8eb41e7dfdc3bcea
+338c09f070d41150ee5323ae95203347251e1f2f12f8a7abe5a3b9c25bcd5909
 ```
 
 ### 2. 一键快速安装命令
