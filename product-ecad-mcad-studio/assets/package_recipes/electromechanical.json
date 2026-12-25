@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.1.0",
+  "family": "electromechanical",
+  "units": "mm",
+  "description": "Inductors, connectors, axial cooling fan, buzzer, ceramic fuse, MOV, current transformer, and edge-wound flat copper induction coil recipes.",
+  "packages": {
+    "CM_Choke_Toroid": { "type": "cm_choke", "base_x": 24.0, "base_y": 20.0, "base_z": 3.2, "core_od": 20.0, "core_id": 11.0, "core_h": 15.0, "wire_dia": 1.1, "turns_per_side": 9 },
+    "DC_Choke_Drum": { "type": "dc_choke", "base_x": 24.0, "base_y": 15.0, "base_z": 2.8, "core_r": 7.2, "core_len": 16.0, "wire_dia": 1.2, "turns": 10 },
+    "Axial_Fan_100x100x18": { "type": "axial_fan", "sx": 100.0, "sy": 100.0, "sz": 18.0, "shroud_id": 91.0, "hub_od": 34.0, "blades": 9, "mount_hole_dia": 4.3, "mount_pitch": 86.0 },
+    "Piezo_Buzzer_12mm": { "type": "buzzer", "diameter": 12.0, "height": 9.5, "sound_hole_dia": 3.2, "lead_pitch": 6.5 },
+    "Fuse_5x20_Clips": { "type": "fuse_clips", "length": 20.0, "diameter": 5.2, "cap_len": 5.0 },
+    "MOV_14D471K": { "type": "mov_disc", "diameter": 14.5, "thickness": 4.8, "lead_pitch": 7.5 },
+    "CT_Ring_18x14": { "type": "ct_sensor", "sx": 18.0, "sy": 14.0, "sz": 19.0, "bore_dia": 5.5 },
+    "JST_XH_2P": { "type": "jst_header", "pins": 2, "pitch": 2.5, "depth": 5.8, "height": 7.0 },
+    "JST_XH_5P": { "type": "jst_header", "pins": 5, "pitch": 2.5, "depth": 5.8, "height": 7.0 },
+    "AC_Terminal_2P": { "type": "screw_terminal", "pins": 2, "pitch": 9.5, "sx": 20.0, "sy": 12.0, "sz": 14.0 },
+    "Brass_Post_M4": { "type": "brass_post", "sx": 11.5, "sy": 11.5, "sz": 10.5, "screw_dia": 7.0 },
+    "FlatWire_Coil_180mm": { "type": "flat_coil", "od": 180.0, "id": 54.0, "ribbon_w": 1.6, "ribbon_h": 5.2, "turns": 18, "ferrite_count": 8, "ferrite_size": [48.0, 12.0, 6.0] }
+  }
+}

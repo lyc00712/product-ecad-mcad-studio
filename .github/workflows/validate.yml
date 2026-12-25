@@ -19,7 +19,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install validator dependencies
-        run: python -m pip install --upgrade pip pyyaml jsonschema
+        run: python -m pip install --upgrade pip pyyaml jsonschema pillow
 
       - name: Validate Agent Skills Open Specification compliance
         run: python -B dev_tests/validate_skill.py

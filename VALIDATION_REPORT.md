@@ -1,60 +1,86 @@
-# Validation & Verification Report: `product-ecad-mcad-studio`
+# Validation & Verification Report: `product-ecad-mcad-studio` (v1.1.0)
 
 - **Skill Package Path**: `product-ecad-mcad-studio/`
 - **Specification Target**: [Agent Skills Open Specification](https://agentskills.io/specification)
-- **Verification Environment**: Windows 11, Python 3.12.10, Blender 5.3.1
+- **Verification Environment**: Windows 11, Python 3.12.10 (Pillow 13.0.0), Blender 5.3.1
 
 ---
 
-## 1. Open-Standard Specification Validation (`dev_tests/validate_skill.py`)
+## 1. Open-Standard & Package Purity Validation (`dev_tests/validate_skill.py`)
 
 | Check Category | Result | Evidence |
 |---|---|---|
-| Package Directory Purity | **PASS** | Zero forbidden files (`README.md`, `CHANGELOG.md`, `plugin.json`, `.agents/`), zero `__pycache__`, zero hardcoded host paths |
-| `SKILL.md` Frontmatter | **PASS** | Valid YAML; standard fields only (`name`, `description`, `license`, `compatibility`, `metadata`) |
-| `name` Compliance | **PASS** | `product-ecad-mcad-studio` (matches directory name, regex `^[a-z0-9]+(?:-[a-z0-9]+)*$`, length 24 ≤ 64) |
-| `description` Compliance | **PASS** | 560 chars (within 1–1024), specifies both capabilities and triggers in English + Chinese |
-| Progressive Disclosure Size | **PASS** | 128 lines (≤ 500), 13,858 bytes (< 24 KB and < 20 KB) |
-| `assets/` JSON & Schemas | **PASS** | All 3 JSON files (`part.schema.json`, `netlist.schema.json`, `domain_cards/induction_cooker.json`) pass Draft 2020-12 validation |
-| Scripts Syntax & CLI `--help` | **PASS** | All 8 scripts under `scripts/` and `scripts/3d_scripts/` pass `py_compile` and exit `0` on `--help` using Python stdlib only |
-| **Total (`validate_skill.py`)** | **33 / 33 PASS** | Exit code `0` |
+| Package Purity | **PASS** | Zero forbidden files (`README.md`, `CHANGELOG.md`, `plugin.json`, `.agents/`), zero `__pycache__`, zero external binary assets (`.step`/`.glb`/`.png`/`.zip`) inside Skill folder |
+| `SKILL.md` Frontmatter & Size | **PASS** | Valid YAML (`version: 1.1.0`), standard fields only, **82 lines** (≤ 500), **10,656 bytes** (< 24 KB) |
+| Progressive References | **PASS** | All **9** reference docs present (`asset-licenses.md`, `sourcing-playbook.md`, `package-geometry-recipes.md`, `textures-and-reference-images.md`, plus original 5) |
+| `assets/` Schemas & Recipes | **PASS** | All **9** JSON files valid (`part.schema.json` v1.1.0 Draft 2020-12, `netlist.schema.json`, `induction_cooker.json`, 6 `package_recipes/*.json`) |
+| `scripts/model_sources/*.py` Line Limit | **PASS** | All **10** modules strictly `< 350` lines (103–228 lines each) |
+| Syntax & `--help` Exit 0 | **PASS** | All **25** Python scripts pass `py_compile` and exit `0` on `--help` |
+| **Total (`validate_skill.py`)** | **83 / 83 PASS** | Exit code `0` |
 
 ---
 
-## 2. Functional, Physics & Live API Verification (`dev_tests/test_scripts.py`)
+## 2. Live API, Authenticity, Physics & Texture Tests (`dev_tests/test_scripts.py`)
 
-| Test Case | Script | Result | Verified Outcome |
-|---|---|---|---|
-| Provenance Interception (`--strict`) | `normalize_part.py` | **PASS** | Single unverified source downgraded to `confidence="unverified"`, `proxy_3d=true`, exit code `1` |
-| Unit Conversion & Datasheet+Page Gate | `normalize_part.py` | **PASS** | `0.0159 m / "5mm" / 0.021 m` -> `15.9 × 5.0 × 21.0 mm`; `--export-unit m` -> `0.0159 × 0.005 × 0.021 m`; `confidence="high"` |
-| Two Independent Sources & Inch Conversion | `normalize_part.py` | **PASS** | `0.866in` -> `21.9964 mm`, `independent_source_count=2`, `confidence="high"` |
-| 3D Overlap Collision Detection | `stackup_check.py` | **PASS** | Intentional overlap triggers `interference` error & exit code `1` |
-| KiCad Y-Flip & Top/Bottom Seating | `stackup_check.py` | **PASS** | KiCad `(10, +25)` -> 3D `(10, -25)` on `z_min=10.8`; bottom `(10, -25)` -> 3D `(10, +25)` on `z_max=9.2`, `rot_x=180°`; 0 false positives |
-| Floating, HV/LV & Thermal Keep-Out Detection | `stackup_check.py` | **PASS** | Simultaneously caught `pcb_floating`, `hv_lv_clearance`, and `thermal_keepout` |
-| Full Induction Cooker Stackup Audit | `stackup_check.py` | **PASS** | 28 components + 2 PCBs checked: **0 errors, 0 warnings** (`passed=true`, exit `0`) |
-| CircuitAgent Graceful Degradation | `circuit_bridge.py` | **PASS** | `circuit-agent-client` not installed -> exit `2`, prints `pip install circuit-agent-client` and routes to `reference_design_confirmed` |
-| Netlist Validation & `unmatched` vs `not_requested` | `circuit_bridge.py` | **PASS** | Valid reference netlist passes; `unmatched` surfaced as explicit warning distinct from `not_requested` |
-| Bad Pin & Missing Ground Rejection | `circuit_bridge.py` | **PASS** | Caught nonexistent pin `'99'` on `Q1` and missing ground net (exit `1`) |
-| Local KB CRUD & Traceable BOM Export | `kb_store.py` | **PASS** | `put`, `search --domain electronic`, and `export-bom --format md` verified with `proxy_3d` column |
-| KiCad Probe & Proxy Board Fallback | `kicad_export.py` | **PASS** | `kicad-cli` absent -> outputs `degraded_proxy_generated` with `copper_traces_generated=false` |
-| **Live PartReel API Fetch (`usb_c_16p`)** | `search_parts.py` | **PASS** | Real HTTPS request to `https://partreel.com/api/v1/parts/usb_c_16p.json` -> `live_fetched_and_cached`, `has_step_3d=true`, `has_glb_3d=true`, attribution `"PartReel (CC-BY-4.0)"` |
-| **PartReel Local Disk Cache Hit** | `search_parts.py` | **PASS** | Second call returned `cache_status="cache_hit"` |
-| **Live PartReel Catalog Search** | `search_parts.py` | **PASS** | Indexed **21,668** real parts from `parts.json`; top match `usb_c_16p` |
-| **Live PartReel -> Normalization Pipeline** | `normalize_part.py` | **PASS** | Normalized real cached `usb_c_16p.json` -> `confidence="verified"`, `proxy_3d=false`, `attribution="PartReel (CC-BY-4.0)"` |
-| **No Fabrication on 404** | `search_parts.py` | **PASS** | Non-existent part ID returned real HTTP error to stderr with exit code `1` |
-| **Total (`test_scripts.py`)** | **17 / 17 PASS** | Exit code `0` |
+| Test Case | Result | Verified Outcome |
+|---|---|---|
+| `verify.py` blocks HTML 404 renamed to `.step` | **PASS** | Rejected with `reason="html_disguised_as_step"`, exit `1` |
+| `verify.py` validates STEP & rejects bad GLB magic | **PASS** | `ISO-10303-21` accepted; invalid GLB magic rejected |
+| `normalize_part.py` provenance gate & v1.1.0 fields | **PASS** | Unverified downgraded + blocked under `--strict`; v1.1.0 fields + `m -> mm` conversion verified |
+| `stackup_check.py` overlap & KiCad Y-flip | **PASS** | Overlap caught; KiCad Y-down -> 3D Z-up + `180°` bottom flip accurate |
+| **v1.1.0 Induction Cooker 35-Component Stackup** | **PASS** | **35 components + 2 PCBs: `0 errors`, `0 warnings`** (`passed=true`) |
+| Pillow component markings & UV PCB maps | **PASS** | Generated 16 marking/glass PNGs + `main_power_pcb_{basecolor,roughness}.png` + `ui_control_pcb_{basecolor,roughness}.png` |
+| `circuit_bridge.py` & `lcsc_easyeda.py` safe probe | **PASS** | `easyeda2kicad` not installed locally -> cleanly reports `installed=false` & `pip install easyeda2kicad` (not fabricated) |
+| Optional credentialed sources (`ultralibrarian` / `traceparts`) | **PASS** | Cleanly skip with `status="skipped_no_credentials"` when tokens unset |
+| **Live PartReel (`usb_c_16p`)** | **PASS** | Live REST fetch + disk cache verified (`has_step_3d=true`) |
+| **Live KiCad GitLab Official STEP Download** | **PASS** | Live Tree API search + downloaded `TO-220-3_Vertical.step` (`85,145 B`), verified `ISO-10303-21` |
+| **Live ambientCG v3 CC0 PBR Download** | **PASS** | Downloaded & extracted `Metal009_1K-JPG` (`color`, `normal_gl`, `roughness`, `metalness`, `displacement`) |
+| **Live `sourcing_hub.py` Candidate Matrix** | **PASS** | Returned **16** live multi-source candidates across PartReel, KiCad GitLab & Sketchfab within bounded timeout |
+| **Total (`test_scripts.py`)** | **15 / 15 PASS** | Exit code `0` |
 
 ---
 
-## 3. Blender 5.3.1 Parametric 3D Verification
+## 3. Blender 5.3.1 High-Resolution Render & Visual Inspection (`docs/images/v1_1/`)
 
-- **Command**: `blender -b --python product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py -- --output ./out --render --export-glb --samples 32`
-- **Exit Code**: `0` (Duration: 22 s)
-- **Built Scene**: `280 × 350 × 62 mm` standard 2100W single-zone induction cooker, **190 objects** across **6 collections**:
-  - `01_Enclosure_Shell` (hollowed flame-retardant PP/ABS lower chassis, brushed metallic trim bezel, intake grille, exhaust louvers, feet, standoffs, AC strain-relief & cord)
-  - `02_Ceramic_Top_Panel` (4 mm black microcrystalline glass, silicone seal, white silkscreen rings & icons, 7-segment red `2100` LED readout)
-  - `03_Magnetic_Excitation_Coil` (16-turn Litz copper coil + twin leads, PBT/Bakelite tray with 4 collision-free pillars, 8 radial Mn-Zn soft-ferrite flux-concentrator bars, center pan-bottom NTC thermistor)
-  - `04_Main_Power_PCB` (`136 × 200 × 1.6 mm` PCB with HV/LV isolation slot marker, AC terminal, 15A fuse, MOV, X2 safety cap, common-mode EMI choke, CT, GBU2510 bridge rectifier + TO-247 IGBT + thermal pads bolted flush to heatsink, DC choke, MKP filter & resonant capacitors, brass coil terminals, VIPer12A SMPS + EE16 transformer + electrolytic caps ≥ 42 mm from heatsink, Main MCU, LM339 comparator, buzzer, JST headers)
-  - `05_Thermal_Airflow` (AL6063 extruded 7-fin heatsink aligned to airflow, 100 × 100 × 18 mm 18V DC brushless axial fan, dual airflow guide baffles)
-  - `06_UI_Control_Board` (`170 × 34 × 1.6 mm` front capacitive-touch & 4-digit LED daughterboard, 4 brass touch springs, curved UI & fan harnesses)
-- **Rendered Visuals**: Committed under `docs/images/` (`induction_cooker_exterior.png`, `induction_cooker_half_section.png`, `induction_cooker_internal_open.png`, `induction_cooker_exploded.png`).
+- **Command**: `blender -b --python product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py -- --output docs/images/v1_1 --assets-dir .ecad_assets --render --export-glb --res-x 1600 --res-y 1200 --samples 40`
+- **Built Scene**: `280 × 350 × 62 mm`, **487 objects** across 8 collections (including hidden `98_Collision_Envelopes`), **`visible_bare_box_count = 0`**, `.blend` + `.glb` exported cleanly.
+- **Rendered & Visually Audited (`1600 × 1200`)**:
+  - `docs/images/v1_1/exterior.png` — Obsidian microcrystalline glass with crisp UV silkscreen (`CAUTION: HOT SURFACE`, `MENU/DOWN/UP/ON/OFF`, `2100W PRO`), glowing red 7-segment `2100` readout, brushed silver bezel.
+  - `docs/images/v1_1/internal_overview.png` — 18-turn edge-wound flat copper ribbon coil, 8 radial PBT clamping ribs & 4 mounting arms, central brass/silicone NTC, 9-blade axial fan, Bezier wiring harnesses, wound chokes, UI touch springs.
+  - `docs/images/v1_1/pcb_closeup.png` — Macro inspection verified: SMD 0805/1206 wrap-around silver end caps & EIA markings (`10R0`/`103`/`105`), LQFP-32 (32 gull-wing leads) & SOIC-14 (14 gull-wing leads) resting flush on bright silver pads, TO-220 IGBT (`H20R1355`) with real circular-holed aluminum tab + M3 screw + 3 stepped leads, GBU2510 bridge rectifier with 4 leads, 12 parallel extruded aluminum heatsink fins, electrolytic K/cross score vent & negative sleeve markings, clean white PCB silkscreen & `HV / LV ISOLATION >= 6.4mm CREEPAGE` slot, zero Z-fighting.
+  - `docs/images/v1_1/exploded.png` — Staggered Z-axis assembly stackup showing every layer cleanly.
+
+---
+
+## 4. 元器件精细度对账表 (`visible_bare_box_count = 0`)
+
+| 位号 | 名称 | 模型来源 | 金属触点/引脚几何 | 材质数 | 贴图 | 许可证与商用状态 |
+|---|---|---|---|---:|---|---|
+| `FAN1` | `Fan_18V_Brushless` (9叶扭角扇叶+4安装孔) | `fine_parametric` | 是 (金属轮毂+红黑线) | 2 | CC0 `Metal009` | MIT · 允许商用 |
+| `HS1` | `Heatsink_AL6063` (12片平行薄鳍片型材) | `fine_parametric` | 是 (铝型材+安装脚) | 2 | CC0 `Metal009` | MIT · 允许商用 |
+| `BD1` | `BD1_BridgeRectifier` (`GBU2510` 4脚+M3螺丝) | `fine_parametric` | 是 (4镀锡脚+M3螺丝) | 4 | `ic_GBU2510.png` | MIT · 允许商用 |
+| `Q1` | `Q1_IGBT_TO220` (`H20R1355` 真实圆孔背板+3台阶脚) | `fine_parametric` (已另验证 KiCad GitLab STEP) | 是 (3镀锡脚+铝背板+M3螺丝) | 5 | `ic_H20R1355.png`, CC0 `Metal009` | MIT · 允许商用 |
+| `RT2` | `RT2_NTC_IGBT` (黄铜圆孔耳片+2引脚) | `fine_parametric` | 是 (黄铜耳片+2脚) | 3 | — | MIT · 允许商用 |
+| `J1` | `J_AC_MainsTerminal` (镂空卡槽+黄铜夹+螺丝) | `fine_parametric` | 是 (黄铜夹+2脚+螺丝) | 3 | — | MIT · 允许商用 |
+| `F1` | `F1_Fuse_15A` (陶瓷管+镀镍端帽+黄铜弹夹) | `fine_parametric` | 是 (端帽+弹夹) | 3 | — | MIT · 允许商用 |
+| `RV1` | `RV1_MOV_14D471K` (蓝圆饼+2径向脚) | `fine_parametric` | 是 (2镀锡脚+焊角) | 2 | — | MIT · 允许商用 |
+| `LF1` | `LF1_CommonModeChoke` (磁环+双边铜绕组+4脚) | `fine_parametric` | 是 (铜绕组+4脚) | 4 | — | MIT · 允许商用 |
+| `C1` | `C1_MKP_X2_2uF` (圆角黄盒+灌封底+2粗脚) | `fine_parametric` | 是 (2粗镀锡脚) | 4 | `mkp_x2.png` | MIT · 允许商用 |
+| `CT1` | `CT1_CurrentTransformer` (穿心孔+铜母排+2脚) | `fine_parametric` | 是 (铜棒+2副边脚) | 3 | — | MIT · 允许商用 |
+| `C2` | `C2_MKP_Filter_5uF` (圆角黑盒+灌封底+2粗脚) | `fine_parametric` | 是 (2粗镀锡脚) | 4 | `mkp_dc.png` | MIT · 允许商用 |
+| `C3` | `C3_MKP_Resonant_0u3` (圆角红盒+灌封底+2粗脚) | `fine_parametric` | 是 (2粗镀锡脚) | 4 | `mkp_res.png` | MIT · 允许商用 |
+| `L1` | `L1_DC_Choke` (磁芯+10匝铜绕组+2脚) | `fine_parametric` | 是 (铜绕组+2脚) | 4 | — | MIT · 允许商用 |
+| `TP1`/`TP2` | `POST_Coil_A/B` (M4黄铜块+垫圈+六角螺丝) | `fine_parametric` | 是 (黄铜块+螺丝) | 2 | — | MIT · 允许商用 |
+| `U3` | `U3_AuxSMPS_IC` (`VIPer12A` DIP-8 8脚) | `fine_parametric` | 是 (8双列直插脚) | 3 | `ic_VIPer12A.png` | MIT · 允许商用 |
+| `T1` | `T1_AuxTransformer_EE16` (EE磁芯+黄胶带+8脚) | `fine_parametric` | 是 (8引脚) | 4 | — | MIT · 允许商用 |
+| `EC1`/`EC2` | `EC1/EC2_Electrolytic` (十字防爆槽+橡胶塞+2脚) | `fine_parametric` | 是 (2镀锡脚+铝顶盖) | 4 | `elec_470uF_25V.png`, `elec_220uF_16V.png` | MIT · 允许商用 |
+| `U4`/`U2` | `Q_DRV_GateDriver` / `U2_Comparator_LM339` (SOIC-14) | `fine_parametric` | 是 (各14三段鸥翼脚) | 3 | `ic_TC4427A.png`, `ic_LM339D.png` | MIT · 允许商用 |
+| `U1` | `U1_Main_MCU` (`HT45F0035` LQFP-32) | `fine_parametric` | 是 (32三段鸥翼脚) | 3 | `ic_HT45F0035.png` | MIT · 允许商用 |
+| `R1`/`R2`/`R3` | `1206/0805` 贴片电阻 (`10R0`/`103`) | `fine_parametric` | 是 (双侧包端银电极+焊角) | 3 | `smd_10R0.png`, `smd_103.png` | MIT · 允许商用 |
+| `C4`/`C5`/`C6` | `0805/1206` MLCC 贴片电容 (`105`/`104`) | `fine_parametric` | 是 (双侧包端银电极+焊角) | 3 | `smd_105.png`, `smd_104.png` | MIT · 允许商用 |
+| `BZ1` | `BZ1_Buzzer` (顶面真出声圆孔+内置黄铜片+2脚) | `fine_parametric` | 是 (2脚+黄铜片) | 3 | — | MIT · 允许商用 |
+| `CN1`/`CN2`/`CN3` | `JST-XH 5P/2P` (镂空卡壳+可见金属方针) | `fine_parametric` | 是 (内置镀锡方针) | 2 | — | MIT · 允许商用 |
+| `COIL1` | `Coil_Ferrite_Tray_Assembly` (18匝立绕扁铜+8铁氧体条+NTC) | `fine_parametric` | 是 (立绕扁铜线+黄铜感温头) | 5 | — | MIT · 允许商用 |
+| `DISP1` | `UI_Display_Module` (4位数码管+12引脚) | `fine_parametric` | 是 (12引脚) | 3 | — | MIT · 允许商用 |
+
+- **统计汇总**：共 35 个组件，**可见裸方块计数 = `0`**，100% 具备独立金属触点/引脚几何与 ≥2 种 PBR 材质；Main PCB & UI PCB 均映射 UV 对齐的 `basecolor` + `roughness` 丝印焊盘贴图。

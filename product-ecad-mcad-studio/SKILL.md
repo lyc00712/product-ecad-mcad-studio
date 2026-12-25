@@ -1,128 +1,82 @@
 ---
 name: product-ecad-mcad-studio
-description: "End-to-end industrial product design, electronic component selection, deterministic ECAD netlist validation, physical stackup verification, and parametric 3D MCAD/DCC modeling with CMF rendering and exploded views. Use whenever users request product design, internal electronic structure, electronic components sourcing or BOM triage, PCB-to-3D enclosure assembly, cutaway or exploded view renders, Blender/blander/Rhino/Maya/3ds Max/SOLIDWORKS/Fusion 360/CATIA modeling, or Chinese equivalents such as 产品外观与内部构造, 元器件选型与建模, 内部电子结构, 电磁炉建模, 爆炸图, 半剖图, or 机电一体化装配."
+description: "End-to-end industrial product design, multi-source 3D electronic component sourcing, deterministic ECAD netlist validation, physical stackup verification, and high-detail parametric 3D MCAD/DCC modeling with metallic leads, PCB silkscreen textures, CC0 PBR materials, cutaway and exploded views. Use whenever users request product design, internal electronic structure, electronic components sourcing or BOM triage, PCB-to-3D enclosure assembly, cutaway or exploded view renders, Blender/blander/Rhino/Maya/3ds Max/SOLIDWORKS/Fusion 360/CATIA modeling, or Chinese equivalents such as 产品外观与内部构造, 元器件选型与建模, 内部电子结构, 电磁炉建模, 爆炸图, 半剖图, PCB渲染, or 机电一体化装配."
 license: MIT
-compatibility: "Python 3.9+ stdlib for all bundled scripts; optional Blender 4.x/5.x (CLI or Blender MCP), KiCad 9+ (kicad-cli / kicad-python), PartReel MCP, circuit-agent-client, ecadlib, and codetocad."
+compatibility: "Python 3.9+ stdlib for all core scripts. Optional: Pillow (surface & PCB PNG textures), Blender 4.x/5.x (CLI or Blender MCP), KiCad 9+ (kicad-cli / kicad-python), easyeda2kicad (AGPL external CLI), circuit-agent-client, ecadlib, codetocad, PartReel MCP."
 metadata:
   author: product-ecad-mcad-studio
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
-# Product ECAD-MCAD Studio
+# Product ECAD-MCAD Studio (v1.1.0)
 
-Design and verify industrial hardware products across appearance (ID), electronics (ECAD), and parametric 3D structure (MCAD/DCC) with zero forced host-MCP lock-in.
+Design and verify industrial hardware products across appearance (ID), multi-source electronics (ECAD), and high-detail 3D structure (MCAD/DCC) with zero forced host-MCP lock-in.
 
-## Core Operating Rules
+## Core Operating Rules (Highest-Priority Red Lines)
 
-1. **Prefer available MCP; always work standalone**: If the host exposes an active MCP server (e.g., PartReel MCP or Blender MCP), use it for live lookups or live viewport inspection. Otherwise invoke the bundled Python scripts under `scripts/` directly using Python stdlib (`python scripts/<tool>.py`).
-2. **Treat bundled scripts as black boxes**: Before invoking any script in `scripts/` or `scripts/3d_scripts/`, run `python scripts/<name>.py --help` to inspect exact subcommands and flags instead of guessing arguments.
-3. **Never fabricate hardware facts**: Never invent pin connections, package dimensions, electrical ratings, or URLs. When data lacks verifiable provenance, mark `confidence: "unverified"` and stop to ask the user.
-4. **Canonical units & coordinates**: Keep all schemas, KB records, and stackup checks in **millimeters (mm)**. Convert explicitly at software boundaries (`* 0.001` for Blender `bpy` / SOLIDWORKS / CodeToCAD floats; `* 0.1` for Fusion 360 / Maya). Flip KiCad Y-down coordinates to 3D Z-up (`y_3d = -y_kicad`) and flip bottom-side parts 180°.
-5. **Preserve existing user assets**: When editing a user-provided 3D model or CAD assembly, leave all unrequested dimensions, scale, camera perspective, and orientation untouched.
+1. **Envelope vs Visual Separation — ZERO Visible Bare Boxes**: Simple `proxy_3d` bounding boxes are permitted ONLY as **invisible collision envelopes** (`hide_viewport=True, hide_render=True`). Unless the user explicitly selects `blockout` draft mode, **`visible_bare_box_count` MUST equal `0`** in every final render.
+2. **Strict Visual Resolution Order**: Always resolve every component in order: **(a) verified external multi-material 3D model** (via `scripts/model_sources/asset_resolver.py`) -> **(b) fine parametric multi-part package builder** (`scripts/3d_scripts/fine_package_builder.py` with explicit metallic leads/end-caps/fins/chamfers + marking textures). Never substitute a single-material bare box.
+3. **Cache-Only External Asset Policy**: Store ONLY code, JSON schemas, recipes, and docs inside this Skill package. Save all downloaded 3D models, PBR maps, and reference photos inside project-local gitignored caches (`.ecad_assets/`, `refs/`, `inbox_models/`). Never `git clone` multi-GB upstream model repos or bundle third-party libraries into the Skill.
+4. **Prefer Active MCP; Always Work Standalone**: Use connected host MCP servers (PartReel MCP, Blender MCP) when available; otherwise execute bundled `scripts/` directly using Python stdlib.
+5. **Black-Box Scripts & Zero Fabrication**: Run `python scripts/<tool>.py --help` before invoking any script. Never invent pinouts, LCSC `C` codes, package dimensions, or URLs; mark insufficient provenance `unverified` and ask the user.
+6. **Canonical Units, KiCad Y-Flip & Non-Destructive Edits**: Keep all schemas, KB records, and stackup math in **`mm`**. Convert explicitly at API boundaries (`× 0.001` for Blender / SOLIDWORKS / CodeToCAD floats; `× 0.1` for Fusion 360 / Maya). Flip KiCad Y-down to 3D Z-up (`y_3d = -y_kicad`) and flip bottom parts `180°`. Preserve untouched dimensions/orientation when editing user models.
 
 ## Progressive Reference Routing
 
-Load only the reference file required by the active branch:
+Load ONLY the reference file needed for the active branch:
 
 | Situation / Trigger | Read Reference |
 |---|---|
-| Choosing or bridging Blender, Rhino, Maya, 3ds Max, SOLIDWORKS, Fusion 360, or CATIA; dual-track STEP vs GLB exchange; unit/KiCad coordinate transforms | `references/software-adapters.md` |
-| Querying PartReel, CircuitAgent, ecadlib, OpenParts (disambiguation!), CodeToCAD, or KiCad (`kicad-python` vs legacy `pcbnew` / `kicad-cli`) | `references/ecad-platforms.md` |
-| Designing or auditing an induction cooker (电磁炉), correcting magnetic/thermal misconceptions, or checking mandatory subsystems | `references/domain-induction-cooker.md` + `assets/domain_cards/induction_cooker.json` |
-| Checking collision, PCB seating, heatsink/airflow, IPC-2221 HV clearance/creepage, magnetic shielding, or harness bend radius | `references/physics-constraints.md` |
-| Inspecting `part.schema.json` / `netlist.schema.json` rules, provenance gating, or unit conversion formulas | `references/schemas.md` |
+| Licensing, KiCad Exception, PartReel CC-BY-4.0, easyeda2kicad AGPL subprocess rule, Sketchfab NC warnings, GrabCAD `inbox_models/` | `references/asset-licenses.md` |
+| Multi-source 3D search order, Host Agent WebSearch backfill protocol, `verify.py` authenticity checks & `suspicious_box_model` fallback | `references/sourcing-playbook.md` |
+| Multi-part parametric geometry rules (SMD, electrolytics, MKP, QFP/SOIC/QFN gull-wing leads, TO-220/heatsink, chokes, fan, flat coil) | `references/package-geometry-recipes.md` + `assets/package_recipes/*.json` |
+| Track-A reference photo inspection gate, Pillow component/PCB silkscreen generation, ambientCG v3 / Poly Haven CC0 PBR & BSDF sockets | `references/textures-and-reference-images.md` |
+| Choosing/bridging Blender, Rhino, Maya, 3ds Max, SOLIDWORKS, Fusion 360, CATIA; dual-track STEP vs GLB; KiCad coordinate transforms | `references/software-adapters.md` |
+| PartReel, CircuitAgent, ecadlib, OpenParts disambiguation (`OpenPartsLibrary` vs OpenSCAD vs Seeed OPL), CodeToCAD, KiCad 9+ | `references/ecad-platforms.md` |
+| Designing/auditing an induction cooker (电磁炉), physics corrections, mandatory 9 subsystems | `references/domain-induction-cooker.md` + `assets/domain_cards/induction_cooker.json` |
+| Collision, PCB seating, heatsink/airflow, IPC-2221 HV clearance/creepage, magnetic shielding, harness bend radius | `references/physics-constraints.md` |
+| `part.schema.json` / `netlist.schema.json` fields, provenance gate, unit conversions | `references/schemas.md` |
 
-## Bundled Scripts Inventory
+## Bundled Scripts Inventory (Always Run `--help` First)
 
-Run `--help` on each script before first use:
-
-- `python scripts/kb_store.py --help` — Read/write local component KB (defaults to `./.part_kb/`, override with `--dir`) and export traceable BOMs.
-- `python scripts/search_parts.py --help` — Query live PartReel REST API (`parts.json` / `parts/{id}.json`), manage disk cache, verify 3D URL availability, and download `.kicad_sym`/`.kicad_mod`/`.step`/`.glb`.
-- `python scripts/normalize_part.py --help` — Normalize multi-source part specs into `assets/part.schema.json`, convert units to `mm`, enforce provenance/confidence gating, and set `proxy_3d` & CC-BY-4.0 attribution.
-- `python scripts/circuit_bridge.py --help` — Probe/invoke `circuit-agent-client` (`synthesize_from_prompt`) with safe degradation, and validate netlists against `assets/netlist.schema.json`.
-- `python scripts/stackup_check.py --help` — Pure-Python geometric verifier for 3D AABB interference, KiCad Y-flip mapping, PCB seating, thermal keep-outs, HV/LV clearance, and coil-to-PCB clearance.
-- `python scripts/kicad_export.py --help` — Probe `kicad-cli` via `shutil.which` and export PCB STEP / schematic BOM, or generate a proxy 3D board spec when KiCad is absent.
-- `python scripts/3d_scripts/build_induction_cooker.py --help` — Parametric Blender `bpy` induction cooker builder (supports headless CLI, live Blender MCP, interactive Scripting UI, and `--export-layout-json`).
-- `python scripts/3d_scripts/export_scene.py --help` — Reusable Blender `bpy` helpers for GLB export, studio lighting, multi-angle renders, half-section cutaways, and exploded views.
+- **Multi-Source 3D & Sourcing**: `scripts/sourcing_hub.py`, `scripts/model_sources/asset_resolver.py`, `scripts/model_sources/verify.py`, `scripts/model_sources/{local_kicad,kicad_gitlab,lcsc_easyeda,partreel,ultralibrarian,traceparts,sketchfab}.py`, `scripts/search_parts.py` (compat)
+- **Visual Reference & CC0 PBR**: `scripts/fetch_reference_images.py` (Track A -> `refs/`), `scripts/fetch_pbr_material.py` (ambientCG v3 & Poly Haven -> `.ecad_assets/materials/`)
+- **Data, Netlist & Physical Verification**: `scripts/normalize_part.py`, `scripts/kb_store.py`, `scripts/circuit_bridge.py`, `scripts/stackup_check.py`, `scripts/kicad_export.py`
+- **3D Fine Craft & Rendering (`scripts/3d_scripts/`)**: `fine_package_builder.py`, `model_importer.py`, `texture_gen.py`, `pcb_texture_gen.py`, `build_induction_cooker.py`, `export_scene.py`
 
 ---
 
 ## Execution Workflow (P0 – P6)
 
-Complete each phase in order and satisfy its completion criterion before advancing.
-
-### P0 — Confirm Scope, Engineering Level & Target Software
-
-1. Confirm target delivery level with the user (state a clear default if the user asks to proceed immediately):
-   - **Level A (Concept)**: Realistic CMF exterior + physically accurate schematic internal layout (ideal for industrial design reviews, competitions, portfolios).
-   - **Level B (Engineering)**: Verified component packages, assemblable cavity stackup, collision-checked layout, and traceable BOM.
-   - **Level C (Manufacturing)**: Full KiCad `.kicad_sch`/`.kicad_pcb` + ERC/DRC + STEP/Gerber deliverables. For mains or high-voltage products, explicitly declare that electrical safety, creepage/clearance, and compliance MUST receive final sign-off from a licensed safety engineer.
-2. Normalize software names (silently fix typos such as `blander` -> **Blender**) and read `references/software-adapters.md`. If unspecified, default to **Blender** (Track A visual/CMF/exploded) and **STEP** exchange for Track B CAD (Rhino / Fusion 360 / SOLIDWORKS / CATIA).
-
-**Done when**: Engineering level (A/B/C), target software(s), and any safety disclaimer are stated.
+### P0 — Scope, Engineering Level & Target Software
+1. Confirm **Level A (Concept)**, **Level B (Engineering)**, or **Level C (Manufacturing — declare licensed electrical-safety sign-off required for mains/HV)**. Note whether `blockout` draft mode was explicitly requested (default: fine visual modeling, `visible_bare_box_count = 0`).
+2. Normalize tool names (`blander` -> **Blender**) and read `references/software-adapters.md`.
 
 ### P1 — Functional Decomposition & Physics Audit
+1. Build the `Function -> Subsystem -> Component Category` tree and load matching `assets/domain_cards/*.json`.
+2. Audit and correct physics errors immediately before modeling (e.g., induction cooker uses edge-wound flat copper / Litz coil + radial soft-magnetic Mn-Zn ferrite bars, high-temp PBT/Bakelite tray, non-metallic bottom chassis, and all 9 mandatory subsystems).
 
-1. Build a `Function -> Subsystem -> Component Category` tree before choosing parts or modeling shells.
-2. Load matching domain cards under `assets/domain_cards/` and `references/domain-*.md`. For an **induction cooker**, load `references/domain-induction-cooker.md` and `assets/domain_cards/induction_cooker.json`.
-3. Audit user-provided component lists against physical principles and correct errors immediately before modeling:
-   - Induction cookers heat ferromagnetic cookware via 20–30 kHz alternating **eddy currents** from a Litz copper excitation coil; beneath the coil sit radial **soft-magnetic Mn-Zn ferrite flux-concentrator bars** (NOT NdFeB permanent magnets / "高磁通磁体"), held in a **high-temp PBT/Bakelite tray** (NOT plain ABS/PLA), with a non-metallic bottom shell to avoid eddy-current chassis heating.
-   - Ensure all mandatory induction cooker subsystems are present: microcrystalline ceramic glass panel, EMI filter (fuse/MOV/X2 cap/common-mode choke/CT), bridge rectifier + DC choke + MKP filter cap, MKP resonant cap + IGBT inverter & gate drive, auxiliary SMPS (+18V/+5V), main MCU + pan-detect/zero-cross/protection + buzzer, finned heatsink + 18V cooling fan + airflow duct, pan & IGBT NTC thermistors, and front UI touch/display board + harness.
-
-**Done when**: Every required subsystem is listed and all physics misconceptions are explicitly corrected.
-
-### P2 — Component Acquisition, Disambiguation & Normalization
-
-Follow this strict lookup order and read `references/ecad-platforms.md` + `references/schemas.md` when querying upstream sources:
-
-1. **Local KB first**: Check existing verified parts via `python scripts/kb_store.py search <query>`.
-2. **Structured registries / tools**:
-   - Query PartReel via PartReel MCP (if available) or `python scripts/search_parts.py search/get`. Always inspect `has_step_3d` / `has_glb_3d` before downloading; record `"PartReel (CC-BY-4.0)"` attribution.
-   - Check `ecadlib` (`python scripts/circuit_bridge.py check-env`) for IPC-7351B footprints, pin conventions (inputs left, outputs right, power top, ground bottom), and lifecycle triage; mark uncertain parts `hold_for_review`.
-   - **OpenParts disambiguation**: If the user mentions "OpenParts", distinguish **OpenPartsLibrary** (FreeCAD mechanical), **openparts.nexiondev.com** (OpenSCAD), and **Seeed OPL** (PCBA electronic) — ask if ambiguous and isolate via `part_domain`.
-3. **Manufacturer datasheet fallback**: When a part is absent from registries, gather manufacturer datasheets or distributor specs. Require **>= 2 independent corroborating sources** OR an explicit **`datasheet_url` + `datasheet_page`** citation.
-4. **Normalize & store**: Pipe every component through `python scripts/normalize_part.py` into `assets/part.schema.json`. Parts without official 3D files MUST set `model_3d.proxy_3d: true`. If `normalize_part.py` downgrades a component to `confidence: "unverified"`, stop and ask the user for confirmation before using those numbers. Save verified records via `python scripts/kb_store.py put`.
-
-**Done when**: Every modeled/BOM part exists as a normalized JSON record with provenance, `part_domain`, `bbox_local_mm`, `proxy_3d`, and `confidence` (zero silent guesses).
+### P2 — Multi-Source 3D Acquisition, WebSearch Backfill & Reference Inspection
+Read `references/sourcing-playbook.md`, `references/asset-licenses.md`, and `references/textures-and-reference-images.md`:
+1. Check local KB (`scripts/kb_store.py`) and run `scripts/sourcing_hub.py` / `scripts/model_sources/asset_resolver.py` across `inbox_models/` -> `local_kicad` -> `partreel` -> `kicad_gitlab` -> `lcsc_easyeda` -> optional `ultralibrarian`/`traceparts`/`sketchfab`. Verify every download via `scripts/model_sources/verify.py`.
+2. **Host Agent WebSearch Backfill**: If automated APIs return empty or no 3D model, run native WebSearch/WebFetch (e.g., `site:item.szlcsc.com` for real LCSC `C` codes, `<MPN> datasheet` for outline/pitch, Sketchfab/GrabCAD search for model links) and backfill verified results—never invent C-codes or quit to bare boxes.
+3. **Track-A Reference Photo Gate**: Before modeling any non-trivial part, fetch 1–2 real product photos + datasheet outline into `refs/` via `scripts/fetch_reference_images.py` and visually inspect them (`read_file`) to confirm aspect ratio, pin count/pitch, and polarity marks.
+4. Normalize every component via `scripts/normalize_part.py` (enforcing `part_domain`, provenance gate, `license`, `commercial_use_allowed`, `resolution_trace`) and persist to local KB.
 
 ### P3 — Deterministic Circuit & Netlist Verification
+1. Invoke `scripts/circuit_bridge.py synthesize`; if `circuit-agent-client` is absent, prompt `pip install circuit-agent-client` and execute **Manufacturer Reference Circuit + Human Confirmation** (never invent wiring).
+2. Explicitly separate and report `unmatched` vs `not_requested`, and validate with `scripts/circuit_bridge.py validate <netlist.json>`.
 
-1. Run `python scripts/circuit_bridge.py synthesize --prompt "<spec>"` (or invoke CircuitAgent directly if present).
-2. If `circuit-agent-client` is not installed, report `pip install circuit-agent-client` and execute the **Manufacturer Reference Circuit + Human Confirmation** branch (`source.generator: "reference_design_confirmed"`). Never invent pin numbers or net wiring by guesswork.
-3. Explicitly report any `unmatched` features (unsupported by CircuitBlocks) to the user; keep them strictly separate from `not_requested`.
-4. Validate the netlist with `python scripts/circuit_bridge.py validate <netlist.json>` to confirm unique `ref` designators, valid `{ref, pin}` endpoints, and complete ground connectivity. Output a concise summary of power domains and HV/LV signal flow.
-
-**Done when**: Netlist validation exits 0 (or Level A explicitly logs that a confirmed reference block diagram is used without manufacturing netlist) and all `unmatched` items are reported.
-
-### P4 — Appearance, Cavity Layout & Physical Stackup Verification
-
-Read `references/software-adapters.md` and `references/physics-constraints.md` before building geometry:
-
-1. Model enclosure shells as separate components with realistic CMF materials (e.g., black microcrystalline glass, brushed metallic bezel, matte flame-retardant PP/ABS chassis, copper Litz wire, Mn-Zn ferrite, PBT/Bakelite, AL6063 finned aluminum, solder-mask PCB).
-2. Derive PCB board outline and internal component placement from inner cavity geometry, applying KiCad Y-flip (`y_3d = -y_kicad`) and top/bottom orientation for board-mounted parts.
-3. Run `python scripts/stackup_check.py <layout.json>` and verify all 6 physical gates pass with zero errors:
-   - Zero 3D bounding-box interference / collision
-   - PCB surface seating flush within tolerance (`<= 0.5 mm`, zero board penetration)
-   - Heatsink contact for power devices (`<= 1.0 mm`), heat-sensitive electrolytic caps `>= 15 mm` from heat sources, unobstructed fan-to-heatsink-to-exhaust airflow
-   - HV-to-LV electrical clearance/creepage keep-out (IPC-2221 baseline `>= 6.0 mm`)
-   - Coil/ferrite vertical clearance above main PCB (`>= 16 mm`) and non-metallic anti-eddy bottom chassis
-   - Connector plug/unplug clearance and harness bend radius (`>= 5 × OD`)
-4. For Blender builds, verify visual geometry and shading via headless render (`blender -b --python ... -- --render`) or live Blender MCP (`execute_blender_code` + `look`).
-
-**Done when**: `stackup_check.py` exits 0 (`passed: true`) and rendered/viewport inspection confirms clean geometry and readable internals.
+### P4 — Fine 3D Assembly, Surface Textures & Physical Stackup Gate
+Read `references/package-geometry-recipes.md`, `references/textures-and-reference-images.md`, and `references/physics-constraints.md`:
+1. Generate component marking textures (`texture_gen.py`), UV-aligned PCB solder-mask/pad/silkscreen maps (`pcb_texture_gen.py`), and fetch CC0 PBR materials (`fetch_pbr_material.py`) into `.ecad_assets/`.
+2. Assemble every part via `model_importer.py` (scale/origin calibration, multi-material restoration, `suspicious_box_model` rejection, LOD1 decimate, instancing) or `fine_package_builder.py` (explicit metallic leads/end-caps/fins/holes/wires). Keep simple bboxes ONLY in a hidden collision collection.
+3. Run `scripts/stackup_check.py <layout.json>` and pass all 6 physical gates (`0 errors`): zero collision, PCB seating (`≤ 0.5 mm`), heatsink contact (`≤ 1.0 mm`) & electrolytic thermal keep-out (`≥ 15 mm`), IPC-2221 HV-to-LV keep-out (`≥ 6.0 mm`), coil-to-PCB magnetic Z-clearance (`≥ 16 mm`), and harness bend radius.
 
 ### P5 — ECAD↔MCAD Handoff
+Run `scripts/kicad_export.py probe` and `export-step` for STEP/BOM integration; when `kicad-cli` is absent, use the proxy board spec and declare that copper traces & ERC/DRC were not generated.
 
-1. Run `python scripts/kicad_export.py probe` and `export-step` to transfer KiCad `.kicad_pcb` assemblies into MCAD/DCC as **STEP** (and export schematic BOM when `.kicad_sch` exists).
-2. When `kicad-cli` is absent, use the generated `.proxy_pcb.json` board outline + verified component coordinates to complete 3D assembly, and explicitly state that copper traces, Gerbers, and ERC/DRC were NOT generated.
-
-**Done when**: STEP or clearly flagged proxy 3D board assembly is integrated into the 3D scene.
-
-### P6 — Delivery Package & Traceability Audit
-
-Deliver all applicable artifacts for the agreed engineering level:
-1. **3D / CAD files**: Native scene (`.blend` / `.3dm` / `.f3d` / `.sldasm`), exact solid **STEP** (for CAD track / KiCad export), and PBR visual **GLB** (or FBX).
-2. **Visual verification set**: Multi-angle exterior render(s), internal **half-section cutaway**, open-top internal layout view, and **exploded view** identifying subsystems/components.
-3. **Traceable BOM & Disclaimers**: Generate BOM via `python scripts/kb_store.py export-bom --format md` listing MPN, package, `part_domain`, source URLs, `confidence`, `proxy_3d` flag, and `"PartReel (CC-BY-4.0)"` attribution where applicable. List every unverified item, degraded fallback, and Level C high-voltage certification disclaimer explicitly.
-
-**Done when**: All files exist on disk, every verification command exited cleanly, visual renders have been inspected, and all disclaimers are presented.
+### P6 — Visual Verification, Fidelity Ledger & Delivery
+1. Render high-resolution (`≥ 1600×1200`) views: **exterior**, **internal overview**, **PCB macro close-up** (showing silver end-caps, gull-wing leads, TO-220 pins, heatsink fins, and PCB silkscreen), and **exploded view**, plus native `.blend`/CAD + `.glb`/`.step`.
+2. **Mandatory Visual Self-Audit**: Open every rendered PNG with your vision tool (`read_file`) to inspect for bare boxes, dull/missing metallic contacts, floating/piercing leads, or misaligned silkscreen. Fix defects and re-render until it reads like real hardware.
+3. Deliver the **《元器件精细度对账表》** (ref, model source, metallic lead geometry present, material count, textures used, license & commercial status, `visible_bare_box_count = 0`), traceable BOM, and any unverified/NC/HV disclaimers.

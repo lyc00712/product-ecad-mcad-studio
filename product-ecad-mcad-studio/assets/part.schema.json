@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://agentskills.io/schemas/product-ecad-mcad-studio/part.schema.json",
-  "title": "Unified ECAD/MCAD Part Schema",
-  "description": "Normalized component record unifying electronic, electromechanical, and mechanical parts across PartReel, ecadlib, datasheets, and MCAD libraries.",
+  "title": "Unified ECAD/MCAD Part Schema (v1.1.0 Backward-Compatible)",
+  "description": "Normalized component record unifying electronic, electromechanical, and mechanical parts with multi-source 3D asset resolution, fine parametric geometry tracking, textures, and licensing.",
   "type": "object",
   "required": [
     "schema_version",
@@ -20,17 +20,15 @@
   "properties": {
     "schema_version": {
       "type": "string",
-      "const": "1.0.0"
+      "enum": ["1.0.0", "1.1.0"]
     },
     "part_id": {
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9._-]{1,127}$",
-      "description": "Stable lowercase slug identifier within local KB or upstream registry."
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,127}$"
     },
     "mpn": {
       "type": "string",
-      "minLength": 1,
-      "description": "Manufacturer Part Number or explicit standard designation (or 'GENERIC-PROXY' for concept level)."
+      "minLength": 1
     },
     "manufacturer": {
       "type": "string",
@@ -46,66 +44,32 @@
     },
     "category": {
       "type": "string",
-      "minLength": 1,
-      "description": "Functional category such as igbt, bridge_rectifier, capacitor_mkp, connector, fan, heatsink, coil, fastener."
+      "minLength": 1
     },
     "part_domain": {
       "type": "string",
-      "enum": [
-        "electronic",
-        "electromechanical",
-        "mechanical"
-      ],
-      "description": "Domain isolation guard to prevent mixing mechanical catalogs (e.g. OpenPartsLibrary) with electronic PCB libraries."
+      "enum": ["electronic", "electromechanical", "mechanical"]
     },
     "package": {
       "type": "string",
-      "default": "custom",
-      "description": "Standard package code (e.g. TO-247-3, GBU-4, DIP-8, USB-C-16P, Radial-27.5mm)."
+      "default": "custom"
     },
     "mounting": {
       "type": "string",
-      "enum": [
-        "SMD",
-        "THT",
-        "SMD+THT",
-        "chassis",
-        "panel",
-        "cable",
-        "custom"
-      ],
+      "enum": ["SMD", "THT", "SMD+THT", "chassis", "panel", "cable", "custom"],
       "default": "THT"
     },
     "bbox_local_mm": {
       "type": "object",
-      "description": "Component local-frame envelope in millimeters (X width, Y depth, Z height). Always normalized to mm.",
-      "required": [
-        "x",
-        "y",
-        "z"
-      ],
+      "required": ["x", "y", "z"],
       "additionalProperties": false,
       "properties": {
-        "x": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        },
-        "y": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        },
-        "z": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        },
+        "x": { "type": "number", "exclusiveMinimum": 0 },
+        "y": { "type": "number", "exclusiveMinimum": 0 },
+        "z": { "type": "number", "exclusiveMinimum": 0 },
         "origin": {
           "type": "string",
-          "enum": [
-            "bottom_center",
-            "centroid",
-            "pin1",
-            "mounting_plane"
-          ],
+          "enum": ["bottom_center", "centroid", "pin1", "mounting_plane"],
           "default": "bottom_center"
         }
       }
@@ -114,275 +78,144 @@
       "type": "object",
       "additionalProperties": true,
       "properties": {
-        "voltage_v": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "current_a": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "power_w": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "capacitance_uf": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "inductance_uh": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "resistance_ohm": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "isolation_kv": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "pin_count": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 0
-        }
+        "voltage_v": { "type": ["number", "null"] },
+        "current_a": { "type": ["number", "null"] },
+        "power_w": { "type": ["number", "null"] },
+        "capacitance_uf": { "type": ["number", "null"] },
+        "inductance_uh": { "type": ["number", "null"] },
+        "resistance_ohm": { "type": ["number", "null"] },
+        "isolation_kv": { "type": ["number", "null"] },
+        "pin_count": { "type": ["integer", "null"], "minimum": 0 }
       }
     },
     "thermal": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "max_temp_c": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "power_dissipation_w": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "requires_heatsink": {
-          "type": "boolean",
-          "default": false
-        },
-        "heat_sensitive": {
-          "type": "boolean",
-          "default": false
-        },
-        "min_thermal_clearance_mm": {
-          "type": "number",
-          "minimum": 0,
-          "default": 0
-        }
+        "max_temp_c": { "type": ["number", "null"] },
+        "power_dissipation_w": { "type": ["number", "null"] },
+        "requires_heatsink": { "type": "boolean", "default": false },
+        "heat_sensitive": { "type": "boolean", "default": false },
+        "min_thermal_clearance_mm": { "type": "number", "minimum": 0, "default": 0 }
       }
     },
     "pcb_footprint": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "kicad_footprint": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "kicad_symbol": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "footprint_url": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "symbol_url": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "pad_standard": {
-          "type": [
-            "string",
-            "null"
-          ]
-        }
+        "kicad_footprint": { "type": ["string", "null"] },
+        "kicad_symbol": { "type": ["string", "null"] },
+        "footprint_url": { "type": ["string", "null"] },
+        "symbol_url": { "type": ["string", "null"] },
+        "pad_standard": { "type": ["string", "null"] }
       }
     },
     "model_3d": {
       "type": "object",
-      "required": [
-        "proxy_3d",
-        "unit"
-      ],
+      "required": ["proxy_3d", "unit"],
       "additionalProperties": false,
       "properties": {
         "proxy_3d": {
           "type": "boolean",
-          "description": "True if 3D geometry is a package-dimension proxy rather than a verified vendor STEP/GLB model."
+          "description": "True if collision envelope uses package dims instead of external vendor STEP/GLB. NEVER render bare proxy boxes in final views."
         },
         "proxy_shape": {
           "type": "string",
           "enum": [
-            "box",
-            "cylinder",
-            "to247",
-            "bridge_rectifier",
-            "film_cap",
-            "radial_cap",
-            "choke_toroid",
-            "coil_spiral",
-            "heatsink_fin",
-            "fan_axial",
-            "custom"
+            "box", "cylinder", "smd_passive", "to220", "to247", "bridge_rectifier",
+            "film_cap", "radial_cap", "qfp", "soic", "qfn", "dip", "choke_toroid",
+            "coil_spiral", "heatsink_fin", "fan_axial", "buzzer", "terminal", "custom"
           ],
           "default": "box"
         },
-        "step_url": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "glb_url": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "local_path": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "unit": {
-          "type": "string",
-          "enum": [
-            "mm",
-            "m"
-          ],
-          "default": "mm"
-        },
-        "attribution": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "Required license attribution (e.g. 'PartReel (CC-BY-4.0)')."
-        }
+        "step_url": { "type": ["string", "null"] },
+        "glb_url": { "type": ["string", "null"] },
+        "local_path": { "type": ["string", "null"] },
+        "unit": { "type": "string", "enum": ["mm", "m"], "default": "mm" },
+        "attribution": { "type": ["string", "null"] }
       }
     },
     "provenance": {
       "type": "object",
-      "required": [
-        "source_type",
-        "source_urls",
-        "independent_source_count"
-      ],
+      "required": ["source_type", "source_urls", "independent_source_count"],
       "additionalProperties": false,
       "properties": {
         "source_type": {
           "type": "string",
           "enum": [
-            "partreel",
-            "ecadlib",
-            "datasheet",
-            "circuit_agent",
-            "kicad_official",
-            "manual_verified",
-            "unverified"
+            "partreel", "ecadlib", "datasheet", "circuit_agent", "kicad_official",
+            "kicad_gitlab", "lcsc_easyeda", "ultralibrarian", "traceparts",
+            "sketchfab", "inbox_manual", "manual_verified", "unverified"
           ]
         },
         "source_urls": {
           "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
+          "items": { "type": "string", "minLength": 1 }
         },
-        "datasheet_url": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "datasheet_page": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "Exact page or section reference when mechanical or electrical ratings come from a vendor datasheet."
-        },
-        "independent_source_count": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "license": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "retrieved_at": {
-          "type": "string"
-        },
-        "notes": {
-          "type": "string",
-          "default": ""
-        }
+        "datasheet_url": { "type": ["string", "null"] },
+        "datasheet_page": { "type": ["string", "null"] },
+        "independent_source_count": { "type": "integer", "minimum": 0 },
+        "license": { "type": ["string", "null"] },
+        "retrieved_at": { "type": "string" },
+        "notes": { "type": "string", "default": "" }
       }
     },
     "confidence": {
       "type": "string",
-      "enum": [
-        "verified",
-        "high",
-        "medium",
-        "unverified",
-        "hold_for_review"
-      ]
+      "enum": ["verified", "high", "medium", "unverified", "hold_for_review"]
     },
     "lifecycle_status": {
       "type": "string",
-      "enum": [
-        "active",
-        "nrnd",
-        "obsolete",
-        "hold_for_review",
-        "unknown"
-      ],
+      "enum": ["active", "nrnd", "obsolete", "hold_for_review", "unknown"],
       "default": "unknown"
     },
     "tags": {
       "type": "array",
-      "items": {
-        "type": "string"
-      },
+      "items": { "type": "string" },
       "default": []
+    },
+    "asset_source": {
+      "type": ["string", "null"],
+      "description": "Resolved 3D asset origin (e.g. local_kicad, kicad_gitlab, lcsc_easyeda, partreel, ultralibrarian, traceparts, sketchfab, inbox_models, fine_parametric)."
+    },
+    "model_file_cached_path": {
+      "type": ["string", "null"],
+      "description": "Project-local cached path (e.g. .ecad_assets/...) for downloaded external 3D model."
+    },
+    "lead_geometry_present": {
+      "type": "boolean",
+      "description": "True when 3D visual representation contains explicit metallic lead/terminal/contact geometry."
+    },
+    "materials_assigned": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of distinct PBR material names assigned to the visual assembly."
+    },
+    "texture_maps_used": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of generated or CC0 PBR texture filenames applied to this part."
+    },
+    "reference_image_urls": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Track-A real-world reference photo or datasheet diagram URLs inspected before modeling."
+    },
+    "license": {
+      "type": ["string", "null"],
+      "description": "Effective license string (e.g. CC-BY-SA-4.0-KiCad-Exception, CC-BY-4.0, CC0-1.0, CC-BY-NC-4.0, MIT)."
+    },
+    "commercial_use_allowed": {
+      "type": ["boolean", "null"],
+      "description": "False if upstream model uses a NonCommercial (NC) license; null if undetermined."
+    },
+    "resolution_trace": {
+      "type": "array",
+      "description": "Ordered audit log of every asset source attempted during 3D model resolution.",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
     }
   }
 }

@@ -1,43 +1,44 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "domain_id": "induction_cooker",
   "display_name": "Countertop Single-Zone Induction Cooker (家用单灶台式电磁炉)",
   "standard_reference_envelope_mm": {
     "width_x": 280.0,
     "depth_y": 350.0,
     "height_z": 62.0,
+    "foot_h": 6.0,
+    "wall": 3.0,
     "glass_thickness_mm": 4.0,
+    "corner_r": 18.0,
     "coil_outer_diameter_mm": 180.0,
     "coil_inner_diameter_mm": 54.0,
+    "coil_center_xy_mm": [0.0, 38.0],
+    "coil_z_ferrite_bot_mm": 41.0,
     "main_pcb_mm": {
-      "x": 190.0,
-      "y": 135.0,
-      "z": 1.6
+      "name": "Main_Power_PCB",
+      "center_mm": [50.0, 8.0, 14.3],
+      "size_mm": [136.0, 200.0, 1.6],
+      "role": "main_pcb"
     },
     "ui_pcb_mm": {
-      "x": 170.0,
-      "y": 36.0,
-      "z": 1.6
+      "name": "UI_Control_PCB",
+      "center_mm": [0.0, -140.0, 42.8],
+      "size_mm": [170.0, 34.0, 1.6],
+      "role": "ui_pcb"
     },
     "fan_mm": {
-      "x": 105.0,
-      "y": 105.0,
-      "z": 20.0
+      "center_xy": [-78.0, -10.0],
+      "size_mm": [100.0, 100.0, 18.0],
+      "z_bot": 9.5
     }
   },
   "electrical_baseline": {
     "mains_input": "220-240V AC 50/60Hz",
     "rated_power_w": 2100,
     "resonant_topology": "Single-ended quasi-resonant IGBT inverter",
-    "operating_frequency_khz": [
-      20,
-      30
-    ],
+    "operating_frequency_khz": [20, 30],
     "peak_collector_voltage_v": 1100,
-    "auxiliary_rails_v": [
-      18.0,
-      5.0
-    ]
+    "auxiliary_rails_v": [18.0, 5.0]
   },
   "physics_misconceptions": [
     {
@@ -55,368 +56,14 @@
     {
       "id": "resistive_heater",
       "wrong_claim": "Heating wire / resistive element (电热丝发热)",
-      "correct_engineering": "Multi-strand insulated Litz wire excitation coil (多股漆包利兹线励磁线圈) driven at 20-30 kHz",
-      "reason": "Litz wire mitigates high-frequency skin effect and proximity losses; heat is generated directly inside the ferromagnetic pan base via eddy currents."
+      "correct_engineering": "Edge-wound flat copper / multi-strand Litz excitation coil (扁铜线立绕/利兹线励磁线圈) driven at 20-30 kHz",
+      "reason": "Flat edge-wound copper and Litz wire minimize high-frequency skin and proximity losses; heat is generated directly inside the ferromagnetic pan base via eddy currents."
     },
     {
       "id": "metal_bottom_chassis",
       "wrong_claim": "Solid steel/aluminum enclosure directly under the excitation coil",
       "correct_engineering": "Flame-retardant PP/ABS non-metallic lower chassis (阻燃 PP/ABS 底壳) with ferrite shielding and >= 18 mm coil-to-PCB clearance",
       "reason": "Stray alternating flux beneath the coil induces unwanted eddy currents and heating in conductive metal panels."
-    }
-  ],
-  "subsystems": [
-    {
-      "id": "ceramic_top_panel",
-      "name": "Microcrystalline Ceramic Glass Panel (微晶玻璃面板)",
-      "required": true,
-      "part_domain": "mechanical",
-      "components": [
-        {
-          "category": "ceramic_glass_panel",
-          "name": "Black Microcrystalline Glass Plate",
-          "typical_spec": "280x350x4 mm, thermal shock >= 700 C, silk-screened heating ring & touch icons",
-          "bbox_local_mm": {
-            "x": 280.0,
-            "y": 350.0,
-            "z": 4.0
-          }
-        },
-        {
-          "category": "silicone_gasket",
-          "name": "High-Temp Perimeter Silicone Seal",
-          "typical_spec": "Food/appliance grade silicone seal ring preventing liquid ingress",
-          "bbox_local_mm": {
-            "x": 276.0,
-            "y": 346.0,
-            "z": 2.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "magnetic_excitation",
-      "name": "Excitation Coil & Magnetic Circuit (励磁线盘与导磁组件)",
-      "required": true,
-      "part_domain": "electromechanical",
-      "components": [
-        {
-          "category": "coil",
-          "name": "Litz Copper Excitation Coil",
-          "typical_spec": "OD 180 mm, ID 54 mm, ~85-105 uH, multi-strand enameled copper Litz wire",
-          "bbox_local_mm": {
-            "x": 180.0,
-            "y": 180.0,
-            "z": 7.0
-          }
-        },
-        {
-          "category": "ferrite_bar",
-          "name": "Mn-Zn Ferrite Flux-Concentrator Bars (x8)",
-          "typical_spec": "8 radial soft-ferrite bars, 46x12x6 mm each, mounted in underside slots of coil tray",
-          "bbox_local_mm": {
-            "x": 46.0,
-            "y": 12.0,
-            "z": 6.0
-          }
-        },
-        {
-          "category": "coil_holder",
-          "name": "High-Temp PBT/Bakelite Coil Tray",
-          "typical_spec": "OD 192 mm, PBT-GF30 / Bakelite UL94 V-0 with 3-4 standoff feet and radial ferrite slots",
-          "bbox_local_mm": {
-            "x": 192.0,
-            "y": 192.0,
-            "z": 16.0
-          }
-        },
-        {
-          "category": "ntc_sensor",
-          "name": "Center Pan-Bottom NTC Thermistor Assembly",
-          "typical_spec": "100kOhm @ 25 C glass-bead NTC in silicone cup with preload spring pressing against glass underside",
-          "bbox_local_mm": {
-            "x": 16.0,
-            "y": 16.0,
-            "z": 14.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "emi_and_ac_input",
-      "name": "AC Mains Input & EMI Filter (交流输入与 EMI 滤波)",
-      "required": true,
-      "part_domain": "electronic",
-      "components": [
-        {
-          "category": "fuse",
-          "name": "Mains Fuse 15A / 250VAC",
-          "typical_spec": "Ceramic tube fuse 5x20 mm or 6x30 mm, 15A 250V slow-blow",
-          "bbox_local_mm": {
-            "x": 22.0,
-            "y": 8.0,
-            "z": 9.0
-          }
-        },
-        {
-          "category": "varistor",
-          "name": "Surge Protection Varistor (MOV)",
-          "typical_spec": "14D471K or 14D561K, radial disc",
-          "bbox_local_mm": {
-            "x": 15.0,
-            "y": 6.0,
-            "z": 17.0
-          }
-        },
-        {
-          "category": "capacitor_x2",
-          "name": "X2 Safety Film Capacitor",
-          "typical_spec": "2.0 uF / 275VAC MKP-X2, pitch 27.5 mm",
-          "bbox_local_mm": {
-            "x": 31.0,
-            "y": 14.0,
-            "z": 22.0
-          }
-        },
-        {
-          "category": "common_mode_choke",
-          "name": "Common-Mode EMI Choke",
-          "typical_spec": "Toroidal or UU-core bifilar choke, >= 12A continuous",
-          "bbox_local_mm": {
-            "x": 26.0,
-            "y": 22.0,
-            "z": 24.0
-          }
-        },
-        {
-          "category": "current_transformer",
-          "name": "AC Current Transformer (CT)",
-          "typical_spec": "1:1000 sensing transformer for input power feedback",
-          "bbox_local_mm": {
-            "x": 18.0,
-            "y": 14.0,
-            "z": 19.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "rectifier_and_dc_bus",
-      "name": "Bridge Rectifier & DC-Link Filter (整流桥与直流母线滤波)",
-      "required": true,
-      "part_domain": "electronic",
-      "components": [
-        {
-          "category": "bridge_rectifier",
-          "name": "25A/1000V Bridge Rectifier (GBU2510)",
-          "typical_spec": "GBU-4 / KBJ2510, mounted directly to extruded aluminum heatsink with thermal pad",
-          "bbox_local_mm": {
-            "x": 22.0,
-            "y": 4.2,
-            "z": 18.6
-          }
-        },
-        {
-          "category": "dc_choke",
-          "name": "DC Bus Filter Choke Inductor",
-          "typical_spec": "High-current powdered-iron or ferrite bar choke, 60-100 uH, 15A",
-          "bbox_local_mm": {
-            "x": 28.0,
-            "y": 16.0,
-            "z": 22.0
-          }
-        },
-        {
-          "category": "capacitor_mkp_filter",
-          "name": "DC-Link MKP Film Filter Capacitor",
-          "typical_spec": "5.0 uF / 400V DC (275VAC), polypropylene box cap",
-          "bbox_local_mm": {
-            "x": 36.0,
-            "y": 18.0,
-            "z": 26.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "resonant_inverter_and_drive",
-      "name": "IGBT Quasi-Resonant Inverter & Gate Drive (谐振电容、IGBT 逆变与驱动)",
-      "required": true,
-      "part_domain": "electronic",
-      "components": [
-        {
-          "category": "capacitor_mkp_resonant",
-          "name": "Resonant MKP High-Voltage Capacitor",
-          "typical_spec": "0.27-0.33 uF / 1200V DC (BM/MKP-X2-HV), high dV/dt rating",
-          "bbox_local_mm": {
-            "x": 32.0,
-            "y": 15.0,
-            "z": 24.0
-          }
-        },
-        {
-          "category": "igbt",
-          "name": "1200V-1350V Power IGBT (TO-247)",
-          "typical_spec": "e.g. IHW20N135R5 / FGA25N120ANTD, TO-247-3 mounted to heatsink with insulating thermal pad",
-          "bbox_local_mm": {
-            "x": 15.9,
-            "y": 5.0,
-            "z": 21.0
-          }
-        },
-        {
-          "category": "gate_driver",
-          "name": "18V Totem-Pole Gate Driver Stage",
-          "typical_spec": "Complementary S8050/S8550 or dedicated gate-driver IC + 10-22 Ohm gate resistor + 18V Zener clamp",
-          "bbox_local_mm": {
-            "x": 14.0,
-            "y": 10.0,
-            "z": 6.0
-          }
-        },
-        {
-          "category": "ntc_igbt",
-          "name": "IGBT Heatsink Temperature NTC",
-          "typical_spec": "100kOhm NTC bolted near IGBT tab for over-temperature shutdown",
-          "bbox_local_mm": {
-            "x": 8.0,
-            "y": 6.0,
-            "z": 6.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "auxiliary_power_supply",
-      "name": "Auxiliary Low-Voltage SMPS (+18V / +5V 辅助电源)",
-      "required": true,
-      "part_domain": "electronic",
-      "components": [
-        {
-          "category": "smps_ic",
-          "name": "Offline Buck/Flyback Converter IC",
-          "typical_spec": "DIP-7 / SOP-8 (e.g. VIPer12A / LNK306 / OB2222) generating +18V and regulated +5V",
-          "bbox_local_mm": {
-            "x": 9.8,
-            "y": 6.4,
-            "z": 5.0
-          }
-        },
-        {
-          "category": "aux_transformer",
-          "name": "EE16 Auxiliary SMPS Transformer / Inductor",
-          "typical_spec": "EE16 vertical bobbin transformer, 18V / 5V outputs",
-          "bbox_local_mm": {
-            "x": 16.5,
-            "y": 14.0,
-            "z": 16.0
-          }
-        },
-        {
-          "category": "electrolytic_cap",
-          "name": "Auxiliary Electrolytic Capacitors (HV bulk + 18V/5V filter)",
-          "typical_spec": "10uF/450V + 470uF/25V + 220uF/16V, 105 C rated, placed >= 15 mm away from heatsink",
-          "bbox_local_mm": {
-            "x": 10.0,
-            "y": 10.0,
-            "z": 16.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "control_and_protection",
-      "name": "Main MCU, Pan Detection & Protection (主控 MCU、检锅、过零与保护)",
-      "required": true,
-      "part_domain": "electronic",
-      "components": [
-        {
-          "category": "mcu",
-          "name": "Induction Cooker Main MCU",
-          "typical_spec": "SOP-20 / DIP-20 / LQFP-32 with PWM, ADC, PPG, and built-in comparator channels",
-          "bbox_local_mm": {
-            "x": 13.0,
-            "y": 10.4,
-            "z": 2.8
-          }
-        },
-        {
-          "category": "comparator",
-          "name": "Quad Comparator (LM339) for Pan-Detect / Zero-Cross / Surge Protection",
-          "typical_spec": "SOIC-14 / DIP-14 handling synchronous zero-crossing, pan pulse counting, and over-voltage lock",
-          "bbox_local_mm": {
-            "x": 19.0,
-            "y": 7.5,
-            "z": 4.2
-          }
-        },
-        {
-          "category": "buzzer",
-          "name": "Piezo / Magnetic Buzzer",
-          "typical_spec": "12 mm diameter, 5V drive, audio feedback for UI & fault alarms",
-          "bbox_local_mm": {
-            "x": 12.0,
-            "y": 12.0,
-            "z": 9.5
-          }
-        }
-      ]
-    },
-    {
-      "id": "thermal_management",
-      "name": "Thermal & Airflow Subsystem (散热片、散热风扇与风道)",
-      "required": true,
-      "part_domain": "electromechanical",
-      "components": [
-        {
-          "category": "heatsink",
-          "name": "Extruded Finned Aluminum Heatsink",
-          "typical_spec": "AL6063 extruded heatsink ~105x38x28 mm carrying IGBT + Bridge Rectifier aligned with fan airflow",
-          "bbox_local_mm": {
-            "x": 105.0,
-            "y": 38.0,
-            "z": 28.0
-          }
-        },
-        {
-          "category": "fan",
-          "name": "18V DC Brushless Cooling Fan",
-          "typical_spec": "105x105x20 mm frameless or square axial fan drawing cool air from bottom intake grille across heatsink",
-          "bbox_local_mm": {
-            "x": 105.0,
-            "y": 105.0,
-            "z": 20.0
-          }
-        }
-      ]
-    },
-    {
-      "id": "ui_and_harness",
-      "name": "Front Control UI Board & Interconnect Harness (按键显示板与线束)",
-      "required": true,
-      "part_domain": "electromechanical",
-      "components": [
-        {
-          "category": "ui_board",
-          "name": "Capacitive Touch / Tactile Key & 4-Digit LED Display PCB",
-          "typical_spec": "170x36x1.6 mm front UI daughterboard with 4-digit 7-seg LED + touch springs/buttons + ribbon connector",
-          "bbox_local_mm": {
-            "x": 170.0,
-            "y": 36.0,
-            "z": 11.0
-          }
-        },
-        {
-          "category": "coil_terminals",
-          "name": "Heavy-Duty Coil Screw Terminals (M4 Brass Posts)",
-          "typical_spec": "2x high-current screw terminals connecting Litz coil leads to main PCB",
-          "bbox_local_mm": {
-            "x": 12.0,
-            "y": 12.0,
-            "z": 12.0
-          }
-        }
-      ]
     }
   ],
   "physics_constraints": {
@@ -429,5 +76,608 @@
     "coil_to_pcb_min_z_mm": 16.0,
     "harness_min_bend_radius_mm": 10.0,
     "airflow_channel_min_height_mm": 12.0
-  }
+  },
+  "subsystems": [
+    { "id": "ceramic_top_panel", "name": "Microcrystalline Ceramic Glass Panel (微晶玻璃面板)", "required": true, "part_domain": "mechanical" },
+    { "id": "magnetic_excitation", "name": "Excitation Coil & Mn-Zn Ferrite Circuit (励磁线盘与铁氧体导磁组件)", "required": true, "part_domain": "electromechanical" },
+    { "id": "emi_and_ac_input", "name": "AC Mains Input & EMI Filter (交流输入与 EMI 滤波)", "required": true, "part_domain": "electronic" },
+    { "id": "rectifier_and_dc_bus", "name": "Bridge Rectifier & DC-Link Filter (整流桥与直流母线滤波)", "required": true, "part_domain": "electronic" },
+    { "id": "resonant_inverter_and_drive", "name": "IGBT Quasi-Resonant Inverter & Gate Drive (谐振电容、IGBT 逆变与驱动)", "required": true, "part_domain": "electronic" },
+    { "id": "auxiliary_power_supply", "name": "Auxiliary Low-Voltage SMPS (+18V / +5V 辅助电源)", "required": true, "part_domain": "electronic" },
+    { "id": "control_and_protection", "name": "Main MCU, Pan Detection & Protection (主控 MCU、检锅、过零与保护)", "required": true, "part_domain": "electronic" },
+    { "id": "thermal_management", "name": "Thermal & Airflow Subsystem (散热片、散热风扇与风道)", "required": true, "part_domain": "electromechanical" },
+    { "id": "ui_and_harness", "name": "Front Control UI Board & Interconnect Harness (按键显示板与线束)", "required": true, "part_domain": "electromechanical" }
+  ],
+  "assembly_components": [
+    {
+      "ref": "FAN1",
+      "name": "Fan_18V_Brushless",
+      "mpn": "DF10018-18V",
+      "category": "fan",
+      "subsystem": "thermal_management",
+      "part_domain": "electromechanical",
+      "package": "Axial_Fan_100x100x18",
+      "recipe_kind": "axial_fan",
+      "role": "fan",
+      "mount_surface": "chassis",
+      "pos_mm": [-78.0, -10.0, 9.5],
+      "bbox_mm": [100.0, 100.0, 18.0],
+      "voltage_domain": "LV_18V"
+    },
+    {
+      "ref": "HS1",
+      "name": "Heatsink_AL6063",
+      "mpn": "AL6063-96x34x23-12F",
+      "category": "heatsink",
+      "subsystem": "thermal_management",
+      "part_domain": "electromechanical",
+      "package": "Heatsink_AL6063_96x34x23",
+      "recipe_kind": "heatsink",
+      "role": "heatsink",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [34.0, -5.0, 15.1],
+      "bbox_mm": [96.0, 34.0, 23.0],
+      "voltage_domain": "HV_SWITCH",
+      "heat_source": true,
+      "allowed_contacts": ["BD1_BridgeRectifier", "Q1_IGBT_TO220", "RT2_NTC_IGBT"]
+    },
+    {
+      "ref": "BD1",
+      "name": "BD1_BridgeRectifier",
+      "mpn": "GBU2510",
+      "category": "bridge_rectifier",
+      "subsystem": "rectifier_and_dc_bus",
+      "part_domain": "electronic",
+      "package": "GBU-4",
+      "recipe_kind": "bridge_gbu",
+      "marking": "GBU2510\n25A 1000V",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [14.0, -24.1, 15.1],
+      "bbox_mm": [22.0, 3.6, 18.6],
+      "voltage_domain": "HV_DC",
+      "heat_source": true,
+      "requires_heatsink": true,
+      "allowed_contacts": ["Heatsink_AL6063"]
+    },
+    {
+      "ref": "Q1",
+      "name": "Q1_IGBT_TO220",
+      "mpn": "IHW20N135R5",
+      "category": "igbt",
+      "subsystem": "resonant_inverter_and_drive",
+      "part_domain": "electronic",
+      "package": "TO-220-3",
+      "kicad_package_hint": "TO-220-3_Vertical",
+      "recipe_kind": "to_tab",
+      "marking": "H20R1355\n1350V IGBT",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [48.0, -24.5, 15.1],
+      "bbox_mm": [10.4, 4.6, 21.1],
+      "voltage_domain": "HV_SWITCH",
+      "heat_source": true,
+      "requires_heatsink": true,
+      "allowed_contacts": ["Heatsink_AL6063"]
+    },
+    {
+      "ref": "RT2",
+      "name": "RT2_NTC_IGBT",
+      "mpn": "NTC-100K-3950",
+      "category": "ntc_igbt",
+      "subsystem": "resonant_inverter_and_drive",
+      "part_domain": "electronic",
+      "package": "NTC_Lug",
+      "recipe_kind": "ntc_lug",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [66.0, -24.2, 15.1],
+      "bbox_mm": [6.0, 4.0, 8.0],
+      "voltage_domain": "HV_SWITCH",
+      "allowed_contacts": ["Heatsink_AL6063"]
+    },
+    {
+      "ref": "J1",
+      "name": "J_AC_MainsTerminal",
+      "mpn": "KF301-2P-9.5",
+      "category": "connector",
+      "subsystem": "emi_and_ac_input",
+      "part_domain": "electromechanical",
+      "package": "AC_Terminal_2P",
+      "recipe_kind": "screw_terminal",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [104.0, 94.0, 15.1],
+      "bbox_mm": [20.0, 12.0, 14.0],
+      "voltage_domain": "HV_AC"
+    },
+    {
+      "ref": "F1",
+      "name": "F1_Fuse_15A",
+      "mpn": "5x20mm-15A-250V",
+      "category": "fuse",
+      "subsystem": "emi_and_ac_input",
+      "part_domain": "electronic",
+      "package": "Fuse_5x20_Clips",
+      "recipe_kind": "fuse_clips",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [76.0, 94.0, 15.1],
+      "bbox_mm": [22.0, 8.0, 9.0],
+      "voltage_domain": "HV_AC"
+    },
+    {
+      "ref": "RV1",
+      "name": "RV1_MOV_14D471K",
+      "mpn": "14D471K",
+      "category": "varistor",
+      "subsystem": "emi_and_ac_input",
+      "part_domain": "electronic",
+      "package": "MOV_14D471K",
+      "recipe_kind": "mov_disc",
+      "marking": "14D471K",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [52.0, 94.0, 15.1],
+      "bbox_mm": [15.0, 6.0, 17.0],
+      "voltage_domain": "HV_AC"
+    },
+    {
+      "ref": "LF1",
+      "name": "LF1_CommonModeChoke",
+      "mpn": "UU16-12A-EMI",
+      "category": "common_mode_choke",
+      "subsystem": "emi_and_ac_input",
+      "part_domain": "electromechanical",
+      "package": "CM_Choke_Toroid",
+      "recipe_kind": "cm_choke",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [27.5, 88.0, 15.1],
+      "bbox_mm": [24.0, 20.0, 22.0],
+      "voltage_domain": "HV_AC"
+    },
+    {
+      "ref": "C1",
+      "name": "C1_MKP_X2_2uF",
+      "mpn": "MKP-X2-2uF-275VAC",
+      "category": "capacitor_x2",
+      "subsystem": "emi_and_ac_input",
+      "part_domain": "electronic",
+      "package": "MKP_X2_2uF_275VAC",
+      "recipe_kind": "mkp_cap",
+      "marking": "MKP-X2\n2.0uF 275V~",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [-2.0, 86.0, 15.1],
+      "bbox_mm": [28.0, 14.0, 21.0],
+      "voltage_domain": "HV_AC"
+    },
+    {
+      "ref": "CT1",
+      "name": "CT1_CurrentTransformer",
+      "mpn": "ZMCT103C-1000",
+      "category": "current_transformer",
+      "subsystem": "emi_and_ac_input",
+      "part_domain": "electromechanical",
+      "package": "CT_Ring_18x14",
+      "recipe_kind": "ct_sensor",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [100.0, 68.0, 15.1],
+      "bbox_mm": [18.0, 14.0, 19.0],
+      "voltage_domain": "HV_AC"
+    },
+    {
+      "ref": "C2",
+      "name": "C2_MKP_Filter_5uF",
+      "mpn": "BM-MKP-5uF-400VDC",
+      "category": "capacitor_mkp_filter",
+      "subsystem": "rectifier_and_dc_bus",
+      "part_domain": "electronic",
+      "package": "MKP_DC_5uF_400V",
+      "recipe_kind": "mkp_cap",
+      "marking": "BM-MKP\n5.0uF 400V",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [16.0, 38.0, 15.1],
+      "bbox_mm": [36.0, 18.0, 23.0],
+      "voltage_domain": "HV_DC"
+    },
+    {
+      "ref": "C3",
+      "name": "C3_MKP_Resonant_0u3",
+      "mpn": "MKPH-0.30uF-1200VDC",
+      "category": "capacitor_mkp_resonant",
+      "subsystem": "resonant_inverter_and_drive",
+      "part_domain": "electronic",
+      "package": "MKP_RES_0u3_1200V",
+      "recipe_kind": "mkp_cap",
+      "marking": "MKPH 1200V\n0.30uF ±5%",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [60.0, 38.0, 15.1],
+      "bbox_mm": [32.0, 15.0, 22.0],
+      "voltage_domain": "HV_SWITCH"
+    },
+    {
+      "ref": "L1",
+      "name": "L1_DC_Choke",
+      "mpn": "CHOKE-80uH-15A",
+      "category": "dc_choke",
+      "subsystem": "rectifier_and_dc_bus",
+      "part_domain": "electromechanical",
+      "package": "DC_Choke_Drum",
+      "recipe_kind": "dc_choke",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [98.0, 36.0, 15.1],
+      "bbox_mm": [26.0, 16.0, 20.0],
+      "voltage_domain": "HV_DC"
+    },
+    {
+      "ref": "TP1",
+      "name": "POST_Coil_A",
+      "mpn": "M4-BRASS-POST",
+      "category": "coil_terminals",
+      "subsystem": "ui_and_harness",
+      "part_domain": "electromechanical",
+      "package": "Brass_Post_M4",
+      "recipe_kind": "brass_post",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [104.0, 6.0, 15.1],
+      "bbox_mm": [12.0, 12.0, 13.0],
+      "voltage_domain": "HV_SWITCH"
+    },
+    {
+      "ref": "TP2",
+      "name": "POST_Coil_B",
+      "mpn": "M4-BRASS-POST",
+      "category": "coil_terminals",
+      "subsystem": "ui_and_harness",
+      "part_domain": "electromechanical",
+      "package": "Brass_Post_M4",
+      "recipe_kind": "brass_post",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [104.0, -14.0, 15.1],
+      "bbox_mm": [12.0, 12.0, 13.0],
+      "voltage_domain": "HV_SWITCH"
+    },
+    {
+      "ref": "U3",
+      "name": "U3_AuxSMPS_IC",
+      "mpn": "VIPer12A",
+      "category": "smps_ic",
+      "subsystem": "auxiliary_power_supply",
+      "part_domain": "electronic",
+      "package": "DIP-8",
+      "recipe_kind": "dip",
+      "marking": "VIPer12A",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [90.0, -54.0, 15.1],
+      "bbox_mm": [9.6, 8.2, 4.0],
+      "voltage_domain": "LV_18V"
+    },
+    {
+      "ref": "T1",
+      "name": "T1_AuxTransformer_EE16",
+      "mpn": "EE16-18V-5V",
+      "category": "aux_transformer",
+      "subsystem": "auxiliary_power_supply",
+      "part_domain": "electromechanical",
+      "package": "EE16_Bobbin",
+      "recipe_kind": "transformer_ee16",
+      "marking": "EE16 18V/5V",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [106.0, -72.0, 15.1],
+      "bbox_mm": [16.5, 14.0, 16.0],
+      "voltage_domain": "LV_18V"
+    },
+    {
+      "ref": "EC1",
+      "name": "EC1_Electrolytic_18V",
+      "mpn": "ECA-470uF-25V",
+      "category": "electrolytic_cap",
+      "subsystem": "auxiliary_power_supply",
+      "part_domain": "electronic",
+      "package": "Radial_D10_H15",
+      "recipe_kind": "electrolytic_cap",
+      "marking": "470uF 25V 105C",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [84.0, -76.0, 15.1],
+      "bbox_mm": [10.0, 10.0, 15.0],
+      "voltage_domain": "LV_18V",
+      "heat_sensitive": true
+    },
+    {
+      "ref": "EC2",
+      "name": "EC2_Electrolytic_5V",
+      "mpn": "ECA-220uF-16V",
+      "category": "electrolytic_cap",
+      "subsystem": "auxiliary_power_supply",
+      "part_domain": "electronic",
+      "package": "Radial_D8_H12",
+      "recipe_kind": "electrolytic_cap",
+      "marking": "220uF 16V 105C",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [70.0, -76.0, 15.1],
+      "bbox_mm": [8.0, 8.0, 12.0],
+      "voltage_domain": "LV_5V",
+      "heat_sensitive": true
+    },
+    {
+      "ref": "U4",
+      "name": "Q_DRV_GateDriver",
+      "mpn": "TC4427A-SOIC8",
+      "category": "gate_driver",
+      "subsystem": "resonant_inverter_and_drive",
+      "part_domain": "electronic",
+      "package": "SOIC-14",
+      "recipe_kind": "soic",
+      "marking": "TC4427A",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [54.0, -54.0, 15.1],
+      "bbox_mm": [9.0, 6.2, 1.8],
+      "voltage_domain": "LV_18V"
+    },
+    {
+      "ref": "U2",
+      "name": "U2_Comparator_LM339",
+      "mpn": "LM339D",
+      "category": "comparator",
+      "subsystem": "control_and_protection",
+      "part_domain": "electronic",
+      "package": "SOIC-14",
+      "recipe_kind": "soic",
+      "marking": "LM339D",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [44.0, -76.0, 15.1],
+      "bbox_mm": [9.0, 6.2, 1.8],
+      "voltage_domain": "LV_5V"
+    },
+    {
+      "ref": "U1",
+      "name": "U1_Main_MCU",
+      "mpn": "HT45F0035A-LQFP32",
+      "category": "mcu",
+      "subsystem": "control_and_protection",
+      "part_domain": "electronic",
+      "package": "LQFP-32",
+      "recipe_kind": "qfp",
+      "marking": "HT45F0035\nMCU 32P",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [18.0, -68.0, 15.1],
+      "bbox_mm": [9.2, 9.2, 1.6],
+      "voltage_domain": "LV_5V"
+    },
+    {
+      "ref": "R1",
+      "name": "R1_Gate_10R_1206",
+      "mpn": "RC1206FR-0710RL",
+      "category": "resistor_smd",
+      "subsystem": "resonant_inverter_and_drive",
+      "part_domain": "electronic",
+      "package": "1206",
+      "recipe_kind": "smd_resistor",
+      "marking": "10R0",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [38.0, -54.0, 15.1],
+      "bbox_mm": [3.2, 1.6, 1.25],
+      "voltage_domain": "LV_18V"
+    },
+    {
+      "ref": "R2",
+      "name": "R2_Pullup_10K_0805",
+      "mpn": "RC0805FR-0710KL",
+      "category": "resistor_smd",
+      "subsystem": "control_and_protection",
+      "part_domain": "electronic",
+      "package": "0805",
+      "recipe_kind": "smd_resistor",
+      "marking": "103",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [28.0, -62.0, 15.1],
+      "bbox_mm": [2.0, 1.25, 1.1],
+      "voltage_domain": "LV_5V"
+    },
+    {
+      "ref": "R3",
+      "name": "R3_Sense_10K_0805",
+      "mpn": "RC0805FR-0710KL",
+      "category": "resistor_smd",
+      "subsystem": "control_and_protection",
+      "part_domain": "electronic",
+      "package": "0805",
+      "recipe_kind": "smd_resistor",
+      "marking": "103",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [28.0, -68.0, 15.1],
+      "bbox_mm": [2.0, 1.25, 1.1],
+      "voltage_domain": "LV_5V"
+    },
+    {
+      "ref": "C4",
+      "name": "C4_Decouple_1uF_0805",
+      "mpn": "CL21B105KAFNNNE",
+      "category": "capacitor_smd",
+      "subsystem": "control_and_protection",
+      "part_domain": "electronic",
+      "package": "0805",
+      "recipe_kind": "smd_capacitor",
+      "marking": "105",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [18.0, -58.0, 15.1],
+      "bbox_mm": [2.0, 1.25, 1.1],
+      "voltage_domain": "LV_5V"
+    },
+    {
+      "ref": "C5",
+      "name": "C5_Bypass_100nF_0805",
+      "mpn": "CL21B104KBCNNNC",
+      "category": "capacitor_smd",
+      "subsystem": "control_and_protection",
+      "part_domain": "electronic",
+      "package": "0805",
+      "recipe_kind": "smd_capacitor",
+      "marking": "104",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [8.0, -64.0, 15.1],
+      "bbox_mm": [2.0, 1.25, 1.1],
+      "voltage_domain": "LV_5V"
+    },
+    {
+      "ref": "C6",
+      "name": "C6_Filter_1uF_1206",
+      "mpn": "CL31B105KAHNNNE",
+      "category": "capacitor_smd",
+      "subsystem": "auxiliary_power_supply",
+      "part_domain": "electronic",
+      "package": "1206",
+      "recipe_kind": "smd_capacitor",
+      "marking": "105",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [76.0, -58.0, 15.1],
+      "bbox_mm": [3.2, 1.6, 1.25],
+      "voltage_domain": "LV_18V"
+    },
+    {
+      "ref": "BZ1",
+      "name": "BZ1_Buzzer",
+      "mpn": "TMB12A05",
+      "category": "buzzer",
+      "subsystem": "control_and_protection",
+      "part_domain": "electromechanical",
+      "package": "Piezo_Buzzer_12mm",
+      "recipe_kind": "buzzer",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [-4.0, -74.0, 15.1],
+      "bbox_mm": [12.0, 12.0, 9.5],
+      "voltage_domain": "LV_5V"
+    },
+    {
+      "ref": "CN1",
+      "name": "CN_UI_Header",
+      "mpn": "B5B-XH-A",
+      "category": "connector",
+      "subsystem": "ui_and_harness",
+      "part_domain": "electromechanical",
+      "package": "JST_XH_5P",
+      "recipe_kind": "jst_header",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [18.0, -86.0, 15.1],
+      "bbox_mm": [14.5, 5.8, 7.0],
+      "voltage_domain": "LV_5V"
+    },
+    {
+      "ref": "CN2",
+      "name": "CN_FAN_Header",
+      "mpn": "B2B-XH-A",
+      "category": "connector",
+      "subsystem": "thermal_management",
+      "part_domain": "electromechanical",
+      "package": "JST_XH_2P",
+      "recipe_kind": "jst_header",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [-10.0, -52.0, 15.1],
+      "bbox_mm": [7.5, 5.8, 7.0],
+      "voltage_domain": "LV_18V"
+    },
+    {
+      "ref": "CN3",
+      "name": "CN_NTC_Header",
+      "mpn": "B2B-XH-A",
+      "category": "connector",
+      "subsystem": "magnetic_excitation",
+      "part_domain": "electromechanical",
+      "package": "JST_XH_2P",
+      "recipe_kind": "jst_header",
+      "mount_surface": "pcb",
+      "pcb_name": "Main_Power_PCB",
+      "side": "top",
+      "pos_mm": [36.0, -86.0, 15.1],
+      "bbox_mm": [7.5, 5.8, 7.0],
+      "voltage_domain": "LV_5V"
+    },
+    {
+      "ref": "COIL1",
+      "name": "Coil_Ferrite_Tray_Assembly",
+      "mpn": "COIL-180MM-EDGEWOUND",
+      "category": "coil",
+      "subsystem": "magnetic_excitation",
+      "part_domain": "electromechanical",
+      "package": "FlatWire_Coil_180mm",
+      "recipe_kind": "flat_coil",
+      "role": "coil_assembly",
+      "mount_surface": "chassis",
+      "pos_mm": [0.0, 38.0, 41.0],
+      "bbox_mm": [192.0, 192.0, 15.0],
+      "voltage_domain": "HV_SWITCH"
+    },
+    {
+      "ref": "DISP1",
+      "name": "UI_Display_Module",
+      "mpn": "LED-4DIG-0.56-RED",
+      "category": "ui_board",
+      "subsystem": "ui_and_harness",
+      "part_domain": "electromechanical",
+      "package": "LED_4Digit_52x19",
+      "recipe_kind": "led_display",
+      "mount_surface": "pcb",
+      "pcb_name": "UI_Control_PCB",
+      "side": "top",
+      "pos_mm": [0.0, -140.0, 43.6],
+      "bbox_mm": [52.0, 19.0, 8.5],
+      "voltage_domain": "LV_5V"
+    }
+  ]
 }

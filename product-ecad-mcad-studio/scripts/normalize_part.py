@@ -30,7 +30,16 @@ UNIT_TO_MM = {
 }
 
 VALID_DOMAINS = {"electronic", "electromechanical", "mechanical"}
-VERIFIED_REGISTRIES = {"partreel", "ecadlib", "circuit_agent", "kicad_official"}
+VERIFIED_REGISTRIES = {
+    "partreel",
+    "ecadlib",
+    "circuit_agent",
+    "kicad_official",
+    "kicad_gitlab",
+    "lcsc_easyeda",
+    "ultralibrarian",
+    "traceparts",
+}
 DIM_STRING_RE = re.compile(r"^\s*([+-]?\d+(?:\.\d+)?)\s*(mm|cm|m|mil|inch|in)?\s*$", re.IGNORECASE)
 
 
@@ -273,8 +282,8 @@ def normalize_part_record(
     existing_notes = str(prov_in.get("notes") or "")
     combined_notes = " | ".join([n for n in [existing_notes, *gate_notes] if n])
 
-    return {
-        "schema_version": "1.0.0",
+    record = {
+        "schema_version": "1.1.0",
         "part_id": pid,
         "mpn": str(raw.get("mpn") or "GENERIC-PROXY"),
         "manufacturer": str(raw.get("manufacturer") or "Generic"),
@@ -323,6 +332,22 @@ def normalize_part_record(
         "lifecycle_status": str(raw.get("lifecycle_status") or ("hold_for_review" if conf == "hold_for_review" else "unknown")),
         "tags": list(raw.get("tags") or []),
     }
+
+    # Preserve optional v1.1.0 multi-source 3D asset & texture fields when provided
+    for opt_key in (
+        "asset_source",
+        "model_file_cached_path",
+        "lead_geometry_present",
+        "materials_assigned",
+        "texture_maps_used",
+        "reference_image_urls",
+        "license",
+        "commercial_use_allowed",
+        "resolution_trace",
+    ):
+        if opt_key in raw:
+            record[opt_key] = raw[opt_key]
+    return record
 
 
 def build_parser() -> argparse.ArgumentParser:

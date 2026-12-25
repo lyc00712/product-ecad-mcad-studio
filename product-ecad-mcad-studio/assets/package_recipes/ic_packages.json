@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.1.0",
+  "family": "ic_packages",
+  "units": "mm",
+  "description": "JEDEC IC packages with chamfered matte epoxy body, Pin-1 recess dimple, laser-etched top label, and multi-segment metallic gull-wing or through-hole leads.",
+  "packages": {
+    "LQFP-32": { "type": "qfp", "pins": 32, "pitch": 0.8, "body_x": 7.0, "body_y": 7.0, "body_z": 1.4, "standoff": 0.12, "lead_w": 0.35, "lead_t": 0.16, "lead_span_ext": 1.0, "foot_len": 0.55 },
+    "LQFP-48": { "type": "qfp", "pins": 48, "pitch": 0.5, "body_x": 7.0, "body_y": 7.0, "body_z": 1.4, "standoff": 0.12, "lead_w": 0.22, "lead_t": 0.15, "lead_span_ext": 1.0, "foot_len": 0.55 },
+    "SOIC-14": { "type": "soic", "pins": 14, "pitch": 1.27, "body_x": 8.65, "body_y": 3.9, "body_z": 1.5, "standoff": 0.15, "lead_w": 0.42, "lead_t": 0.2, "lead_span_ext": 1.05, "foot_len": 0.65 },
+    "SOP-20": { "type": "soic", "pins": 20, "pitch": 1.27, "body_x": 12.8, "body_y": 7.5, "body_z": 2.35, "standoff": 0.2, "lead_w": 0.45, "lead_t": 0.25, "lead_span_ext": 1.4, "foot_len": 0.85 },
+    "DIP-8": { "type": "dip", "pins": 8, "pitch": 2.54, "body_x": 9.6, "body_y": 6.4, "body_z": 3.4, "standoff": 0.6, "row_spacing": 7.62, "lead_w": 0.55, "lead_t": 0.3 },
+    "QFN-32": { "type": "qfn", "pins": 32, "pitch": 0.5, "body_x": 5.0, "body_y": 5.0, "body_z": 0.85, "lead_w": 0.25, "lead_len": 0.45, "lead_t": 0.2 }
+  }
+}

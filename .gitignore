@@ -5,14 +5,20 @@ __pycache__/
 .venv/
 venv/
 
-# Local KB & runtime caches
+# Local KB, downloaded 3D asset caches, Track-A reference photos & user inbox
 .part_kb/
+.ecad_assets/
+refs/
+inbox_models/
 dev_tests/test_artifacts/
 dev_tests/blender_output/
 
-# Blender backup & temp files
+# Blender backup, temp & heavy scene exports under render showcase dir
 *.blend1
 *.blend2
+docs/images/v1_1/*.blend
+docs/images/v1_1/*.glb
+docs/images/v1_1/*.json
 
 # OS junk
 .DS_Store

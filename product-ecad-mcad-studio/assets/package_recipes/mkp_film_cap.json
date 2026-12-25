@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.1.0",
+  "family": "mkp_film_cap",
+  "units": "mm",
+  "description": "Polypropylene MKP safety X2, DC-link filter, and high-dV/dt resonant box film capacitors with chamfered housing, potted epoxy base, thick tinned copper leads, and top value silkscreen.",
+  "packages": {
+    "MKP_X2_2uF_275VAC": { "sx": 28.0, "sy": 14.0, "sz": 21.0, "pitch": 22.5, "lead_dia": 0.9, "bevel": 0.8, "color": "yellow", "marking": "MKP-X2\n2.0uF K 275V~" },
+    "MKP_DC_5uF_400V": { "sx": 36.0, "sy": 18.0, "sz": 23.0, "pitch": 27.5, "lead_dia": 1.0, "bevel": 0.9, "color": "black", "marking": "BM-MKP\n5uF J 400VDC" },
+    "MKP_RES_0u3_1200V": { "sx": 32.0, "sy": 15.0, "sz": 22.0, "pitch": 27.5, "lead_dia": 1.0, "bevel": 0.9, "color": "red", "marking": "MKPH 1200V\n0.30uF ±5%" }
+  }
+}

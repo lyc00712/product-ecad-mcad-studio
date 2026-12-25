@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20%E6%A0%87%E5%87%86%E5%BA%93-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20%E5%B7%B2%E5%AE%9E%E6%B5%8B-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v1.0.0](https://img.shields.io/badge/Release-v1.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases/tag/v1.0.0)
+[![Release v1.1.0](https://img.shields.io/badge/Release-v1.1.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
 [English](README.md) | **简体中文** · [📦 安装包下载与快速安装](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
@@ -49,15 +49,15 @@
 
 ---
 
-## 🔥 实测案例展示：标准尺寸 2100W 单灶电磁炉
+## 🔥 实测案例展示（v1.1.0 精细资产管线 · `可见裸方块 = 0`）
 
-以下模型由技能包内置的 [`build_induction_cooker.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py) 在 **Blender 5.3.1** 中参数化生成（标准台式单灶尺寸 `280 × 350 × 62 mm`，共 **190 个独立对象**、**6 大功能集合**），并经 [`stackup_check.py`](product-ecad-mcad-studio/scripts/stackup_check.py) 实测通过（**28 个核心元器件 + 2 块 PCB，0 干涉、0 悬空、0 警告**）：
+以下模型由数据驱动版 [`build_induction_cooker.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py) 在 **Blender 5.3.1** 中生成（标准台式单灶尺寸 `280 × 350 × 62 mm`，**487 个对象**、`1600×1200` Cycles 渲染），并经 [`stackup_check.py`](product-ecad-mcad-studio/scripts/stackup_check.py) 实测通过（**35 个元器件 + 2 块 PCB，0 干涉、0 悬空、0 警告、可见裸方块 = 0**）：
 
-| 外观 CMF 影棚渲染图 | 内部半剖结构图 |
+| 外观 CMF 影棚渲染图 | 去盖内部工程总览（立绕扁铜线盘 + Bezier 走线） |
 | :---: | :---: |
-| ![外观渲染图](docs/images/induction_cooker_exterior.png) | ![半剖结构图](docs/images/induction_cooker_half_section.png) |
-| **去盖内部工程总览** | **Z 轴层叠装配爆炸图** |
-| ![去盖内部图](docs/images/induction_cooker_internal_open.png) | ![爆炸图](docs/images/induction_cooker_exploded.png) |
+| ![外观渲染图](docs/images/v1_1/exterior.png) | ![去盖内部图](docs/images/v1_1/internal_overview.png) |
+| **PCB 微距特写（SMD 银端帽、QFP/SOIC/TO-220 引脚、12 鳍片与丝印）** | **Z 轴层叠装配爆炸图** |
+| ![PCB 微距特写](docs/images/v1_1/pcb_closeup.png) | ![爆炸图](docs/images/v1_1/exploded.png) |
 
 <details>
 <summary><b>展开查看电磁炉 6 大集合与 9 大必选内部电子子系统拆解</b></summary>
@@ -75,18 +75,18 @@
 
 ## 📦 安装包下载与快速安装
 
-### 1. 官方预打包发行版（`v1.0.0`）
+### 1. 官方预打包发行版（`v1.1.0`）
 
-以下两个安装包均通过 `skill-creator` 官方打包工具前置校验（`✅ Skill is valid!`），内容完全一致，均包含纯净的 17 个开放标准文件（无 `__pycache__`、无任何私有配置）：
+以下两个安装包均通过 `skill-creator` 官方打包工具前置校验（`✅ Skill is valid!`），内容完全一致，均包含纯净的 **44 个开放标准文件**（无 `__pycache__`、无外部二进制、无任何私有配置）：
 
 | 安装包文件名 | 适用场景 | 直接下载链接 | 体积与校验 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | 标准 `.skill` 单文件分发包，可直接导入支持 `.skill` 的 Agent 客户端 | [点击下载 `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.skill) | `76,373 B` · `0c6e2ed6...668e` |
-| **`product-ecad-mcad-studio.zip`** | 通用 `.zip` 解压包，Windows / macOS / Linux 一键解压即用 | [点击下载 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.zip) | `76,373 B` · `0c6e2ed6...668e` |
+| **`product-ecad-mcad-studio.skill`** | 标准 `.skill` 单文件分发包，可直接导入支持 `.skill` 的 Agent 客户端 | [点击下载 `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.skill) | `148,256 B` · `350a6149...bcea` |
+| **`product-ecad-mcad-studio.zip`** | 通用 `.zip` 解压包，Windows / macOS / Linux 一键解压即用 | [点击下载 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.zip) | `148,256 B` · `350a6149...bcea` |
 
 完整 SHA-256 校验值（`.skill` 与 `.zip` 完全一致）：
 ```text
-0c6e2ed679375c1227ccecfbaf04f8653b846982bb22fb1e62353ce46f89668e
+350a614989cce042177ec4f2470136120e82ded3d71549da8eb41e7dfdc3bcea
 ```
 
 ### 2. 一键快速安装命令
@@ -95,7 +95,7 @@
 
 - **Windows（PowerShell · 全局生效，推荐）**：
   ```powershell
-  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
   Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
   ```
 - **Windows（PowerShell · 仅当前工作区生效）**：
@@ -105,7 +105,7 @@
 - **macOS / Linux（Bash · 全局生效）**：
   ```bash
   curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
-    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.zip"
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.zip"
   mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
   ```
 
@@ -256,10 +256,10 @@ P6 可追溯成果交付        原生工程 + STEP + GLB；多视角外观 / �
 
 | 验证套件 | 实测结果 | 覆盖重点 |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **33 / 33 通过** | 开放标准 frontmatter、行数/体积上限、JSON Schema 合法性、包纯净度、8 个脚本语法与 `--help` 退出码为 `0` |
-| `python -B dev_tests/test_scripts.py` | **17 / 17 通过** | 溯源拦截、mm/m/in 换算、KiCad Y 翻转与正反面贴板、碰撞/高压/热隔离拦截、PartReel 真实联网与本地缓存命中、404 防造假 |
+| `python -B dev_tests/validate_skill.py` | **83 / 83 通过** | 开放标准 frontmatter（`v1.1.0`）、82 行 / 10.6 KB、9 份参考文档、9 份 JSON Schema/配方、10 个 `<350` 行 `model_sources` 模块、25 个脚本 `py_compile` 与 `--help` 退出码 `0` |
+| `python -B dev_tests/test_scripts.py` | **15 / 15 通过** | 假 HTML STEP 拦截、KiCad GitLab 官方 STEP 实测下载、ambientCG v3 CC0 PBR 实测解压、PartReel 与 16 候选多源矩阵、Pillow PCB/丝印贴图、35 器件叠层 `0 错误 / 0 警告` |
 | GitHub Actions CI (`ubuntu-latest`) | **绿色通过** | 每次推送与 PR 自动执行全套校验 |
-| Blender 5.3.1 无头实跑 | **成功（0 错误）** | 生成 190 零件标准电磁炉（`280×350×62 mm`），导出 `.blend` / `.glb` 并完成 4 视角 Cycles 渲染像素级核验 |
+| Blender 5.3.1 无头实跑 | **成功（可见裸方块 = 0）** | 生成 487 对象（`280×350×62 mm`），导出 `.blend` / `.glb` 并完成 4 张 `1600×1200` Cycles 视图（含 PCB 微距特写）像素级核验 |
 
 ---
 

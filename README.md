@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20Verified-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v1.0.0](https://img.shields.io/badge/Release-v1.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases/tag/v1.0.0)
+[![Release v1.1.0](https://img.shields.io/badge/Release-v1.1.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v1.0.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
+**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v1.1.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,15 +49,15 @@ AI coding agents are increasingly used for hardware product concepts, BOM select
 
 ---
 
-## 🔥 Reference Showcase: 2100W Standard Induction Cooker
+## 🔥 Reference Showcase (v1.1.0): 2100W Standard Induction Cooker (`visible_bare_box_count = 0`)
 
-Built end-to-end by [`build_induction_cooker.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py) in **Blender 5.3.1** (`280 × 350 × 62 mm`, **190 objects** across **6 collections**) and mathematically verified by [`stackup_check.py`](product-ecad-mcad-studio/scripts/stackup_check.py) (**28 components + 2 PCBs · 0 collisions · 0 seating errors · 0 warnings**):
+Built end-to-end by [`build_induction_cooker.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py) in **Blender 5.3.1** (`280 × 350 × 62 mm`, **487 objects** across 8 collections, **1600×1200** Cycles renders) and verified by [`stackup_check.py`](product-ecad-mcad-studio/scripts/stackup_check.py) (**35 components + 2 PCBs · 0 collisions · 0 warnings · 0 visible bare boxes**):
 
-| Exterior CMF Studio Render | Half-Section Internal Cutaway |
+| Exterior CMF Studio Render | Open-Top Internal Engineering View |
 | :---: | :---: |
-| ![Exterior Render](docs/images/induction_cooker_exterior.png) | ![Half-Section Cutaway](docs/images/induction_cooker_half_section.png) |
-| **Open-Top Internal Engineering Overview** | **Z-Axis Exploded Assembly View** |
-| ![Open-Top Internal View](docs/images/induction_cooker_internal_open.png) | ![Exploded Assembly View](docs/images/induction_cooker_exploded.png) |
+| ![Exterior Render](docs/images/v1_1/exterior.png) | ![Internal Overview](docs/images/v1_1/internal_overview.png) |
+| **PCB Macro Close-Up (SMD Silver Caps, QFP/SOIC/TO-220 Leads, 12 Fins & Silkscreen)** | **Z-Axis Exploded Assembly View** |
+| ![PCB Macro Close-Up](docs/images/v1_1/pcb_closeup.png) | ![Exploded Assembly View](docs/images/v1_1/exploded.png) |
 
 <details>
 <summary><b>Inspect all 6 modeled collections & 9 mandatory internal subsystems</b></summary>
@@ -75,18 +75,18 @@ Built end-to-end by [`build_induction_cooker.py`](product-ecad-mcad-studio/scrip
 
 ## 📦 Download Packages & Quick Install
 
-### 1. Pre-Packaged Distribution Releases (`v1.0.0`)
+### 1. Pre-Packaged Distribution Releases (`v1.1.0`)
 
-Both packages contain the exact same **17 pure open-standard files** inside `product-ecad-mcad-studio/` (zero `__pycache__`, zero client-private manifests, verified by `skill-creator` official validator):
+Both packages contain the exact same **44 pure open-standard files** inside `product-ecad-mcad-studio/` (zero `__pycache__`, zero external binaries, zero client-private manifests, verified by `skill-creator` official validator):
 
 | Package | Format & Best Use | Direct Download | Size & SHA-256 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.skill) | `76,373 B` · `0c6e2ed6...668e` |
-| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.zip) | `76,373 B` · `0c6e2ed6...668e` |
+| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.skill) | `148,256 B` · `350a6149...bcea` |
+| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.zip) | `148,256 B` · `350a6149...bcea` |
 
 Full SHA-256 checksum (identical for both packages):
 ```text
-0c6e2ed679375c1227ccecfbaf04f8653b846982bb22fb1e62353ce46f89668e
+350a614989cce042177ec4f2470136120e82ded3d71549da8eb41e7dfdc3bcea
 ```
 
 ### 2. One-Line Quick Install
@@ -95,7 +95,7 @@ Full SHA-256 checksum (identical for both packages):
 
 - **Windows (PowerShell — Global User Scope)**:
   ```powershell
-  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
   Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
   ```
 - **Windows (PowerShell — Current Workspace Scope)**:
@@ -105,7 +105,7 @@ Full SHA-256 checksum (identical for both packages):
 - **macOS / Linux (Bash — Global User Scope)**:
   ```bash
   curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
-    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.zip"
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.zip"
   mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
   ```
 
@@ -256,10 +256,10 @@ Every script under `product-ecad-mcad-studio/scripts/` supports `--help` and run
 
 | Verification Suite | Status | Coverage |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **33 / 33 PASS** | Open-Spec frontmatter, line/byte budgets, Draft 2020-12 JSON schemas, zero private/cache files, `py_compile` & `--help` exit `0` across all 8 scripts |
-| `python -B dev_tests/test_scripts.py` | **17 / 17 PASS** | Provenance gate, mm/m/in conversion, collision/floating/HV/thermal rejection, KiCad Y-flip, live PartReel fetch & disk cache, 404 anti-fabrication |
+| `python -B dev_tests/validate_skill.py` | **83 / 83 PASS** | Open-Spec frontmatter (`v1.1.0`), 82 lines / 10.6 KB, 9 references, 9 JSON schemas/recipes, 10 `<350`-line `model_sources` modules, all 25 scripts `py_compile` & `--help` exit `0` |
+| `python -B dev_tests/test_scripts.py` | **15 / 15 PASS** | Fake HTML STEP rejection, live KiCad GitLab STEP download, live ambientCG v3 CC0 PBR extraction, live PartReel & 16-candidate `sourcing_hub`, Pillow PCB/marking maps, 35-component stackup `0 errors / 0 warnings` |
 | GitHub Actions CI (`ubuntu-latest`) | **Passing** | Automatically verifies every push & pull request |
-| Blender 5.3.1 Headless Verification | **PASS (0 errors)** | Built 190 objects across 6 collections (`280×350×62 mm`), exported `.blend` + `.glb`, rendered & visually inspected 4 Cycles views |
+| Blender 5.3.1 Headless Verification | **PASS (`0` bare boxes)** | Built 487 objects across 8 collections (`280×350×62 mm`), exported `.blend` + `.glb`, rendered & visually inspected 4 `1600×1200` Cycles views |
 
 ---
 
