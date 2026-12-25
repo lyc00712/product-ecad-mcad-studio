@@ -2,180 +2,269 @@
 
 # Product ECAD-MCAD Studio
 
-**A Cross-Agent Open-Standard Skill for End-to-End Industrial Product Design (ID), Electronics Sourcing & Netlist Validation (ECAD), and Parametric 3D Modeling (MCAD/DCC)**
+**An Open-Standard, Cross-Agent Skill for End-to-End Industrial Product Design (ID), Electronics Sourcing & Netlist Validation (ECAD), and Parametric 3D Modeling (MCAD / DCC)**
 
 [![Agent Skills Spec](https://img.shields.io/badge/Agent%20Skills-Open%20Spec-2563EB?style=flat-square)](https://agentskills.io/specification)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20Verified-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
+[![Release v1.0.0](https://img.shields.io/badge/Release-v1.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases/tag/v1.0.0)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-**English** | [简体中文](README_CN.md) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md) · [Releases (`v1.0.0`)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v1.0.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
 
 </div>
 
 ---
 
-## Showcase: Parametric 2100W Countertop Induction Cooker (`280 × 350 × 62 mm`)
+## Table of Contents
 
-Generated end-to-end by the bundled Blender script (`build_induction_cooker.py`) and verified mathematically by `stackup_check.py` (**28 components, 2 PCBs, 0 collisions, 0 seating errors, 0 thermal/HV keep-out violations**):
+- [Overview & Problems Solved](#-overview--problems-solved)
+- [Reference Showcase: 2100W Standard Induction Cooker](#-reference-showcase-2100w-standard-induction-cooker)
+- [Download Packages & Quick Install](#-download-packages--quick-install)
+- [End-to-End Engineering Workflow (P0 – P6)](#-end-to-end-engineering-workflow-p0--p6)
+- [Bundled Standalone Scripts (Zero Third-Party Dependencies)](#-bundled-standalone-scripts-zero-third-party-dependencies)
+- [Verified ECAD Platforms & Disambiguation](#-verified-ecad-platforms--disambiguation)
+- [Multi-Software 3D MCAD / DCC Adapters](#-multi-software-3d-mcad--dcc-adapters)
+- [Physics & Safety Guardrails](#-physics--safety-guardrails)
+- [Repository Layout & Automated Verification](#-repository-layout--automated-verification)
+- [License, Attribution & Safety Notice](#-license-attribution--safety-notice)
 
-| Exterior CMF Render | Half-Section Internal Cutaway |
+---
+
+## 🎯 Overview & Problems Solved
+
+AI coding agents are increasingly used for hardware product concepts, BOM selection, PCB integration, and 3D modeling—but generic prompting fails in four predictable ways:
+
+1. **Hallucinated Engineering Data**: Models invent component dimensions, pinouts, or schematic wiring without verifiable provenance.
+2. **Physically Impossible Internals**: Informal designs violate real physics (e.g., putting permanent NdFeB magnets or plain ABS coil trays inside an induction cooker, floating parts above a PCB, or placing electrolytic capacitors directly against a hot IGBT heatsink).
+3. **Coordinate & Unit Corruption**: Copying KiCad 2D coordinates (`+Y` down) straight into 3D Z-up tools (Blender/Rhino) mirrors layouts or embeds bottom-side components inside the FR-4 substrate; mixing `mm` and `m` explodes scale by `1000×`.
+4. **Client / MCP Lock-In**: Skills built around proprietary client manifests or mandatory MCP servers break as soon as you switch from one coding agent to another.
+
+**`product-ecad-mcad-studio`** solves all four in a single **pure [Agent Skills Open Specification](https://agentskills.io/specification)** package:
+
+- **100% Cross-Agent Portable**: Zero client-private manifests (`plugin.json`, `.agents/workflows/`). Runs identically in **Google Antigravity**, **Claude Code**, **Codex**, **Gemini CLI**, **Cursor**, and any compatible agent.
+- **MCP-Optional, Stdlib-First**: Automatically prefers active host MCPs (PartReel MCP, Blender MCP) when available, and executes **100% standalone** via bundled Python 3.9+ standard-library scripts when no MCP is configured.
+- **Deterministic Validation Gates**: Automated JSON Schema normalization, provenance/confidence gating, CircuitAgent netlist verification, and a 6-gate pure-Python 3D physical stackup checker.
+
+---
+
+## 🔥 Reference Showcase: 2100W Standard Induction Cooker
+
+Built end-to-end by [`build_induction_cooker.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py) in **Blender 5.3.1** (`280 × 350 × 62 mm`, **190 objects** across **6 collections**) and mathematically verified by [`stackup_check.py`](product-ecad-mcad-studio/scripts/stackup_check.py) (**28 components + 2 PCBs · 0 collisions · 0 seating errors · 0 warnings**):
+
+| Exterior CMF Studio Render | Half-Section Internal Cutaway |
 | :---: | :---: |
 | ![Exterior Render](docs/images/induction_cooker_exterior.png) | ![Half-Section Cutaway](docs/images/induction_cooker_half_section.png) |
-| **Open-Top Internal Engineering View** | **Z-Axis Exploded Assembly View** |
+| **Open-Top Internal Engineering Overview** | **Z-Axis Exploded Assembly View** |
 | ![Open-Top Internal View](docs/images/induction_cooker_internal_open.png) | ![Exploded Assembly View](docs/images/induction_cooker_exploded.png) |
 
+<details>
+<summary><b>Inspect all 6 modeled collections & 9 mandatory internal subsystems</b></summary>
+
+1. **`01_Enclosure_Shell`**: Hollowed flame-retardant PP/ABS lower chassis (non-metallic to prevent stray eddy-current heating), brushed metallic perimeter bezel, 4 rubber anti-slip feet, concentric bottom fan intake grille, rear exhaust louvers, internal PCB standoffs, and AC cord strain-relief grommet.
+2. **`02_Ceramic_Top_Panel`**: `280 × 350 × 4 mm` black microcrystalline ceramic glass plate, perimeter silicone seal, silk-screened cooking-zone rings & crosshairs, capacitive touch icons, and glowing red 7-segment `2100` LED display readout.
+3. **`03_Magnetic_Excitation_Coil`**: 16-turn multi-strand Litz copper excitation coil + twin copper lead tails, high-temperature PBT/Bakelite coil tray (`HDT > 180 °C`, UL94 V-0) with 4 collision-free pillars, **8 radial soft-magnetic Mn-Zn ferrite flux-concentrator bars** (replacing the common NdFeB permanent-magnet misconception), and a spring-loaded central pan-bottom NTC thermistor touching the ceramic glass underside.
+4. **`04_Main_Power_PCB`** (`136 × 200 × 1.6 mm`): Divided by an HV/LV isolation boundary carrying AC terminal (`J_AC`), 15A ceramic fuse (`F1`), MOV surge varistor (`RV1`), X2 safety film capacitor (`C1`), common-mode EMI choke (`LF1`), current transformer (`CT1`), GBU2510 bridge rectifier (`BD1`) & TO-247 IGBT (`Q1`) bolted flush to the heatsink via thermal pads, DC choke (`L1`), 5µF/400V DC-link MKP cap (`C2`), 0.3µF/1200V resonant MKP cap (`C3`), M4 brass coil posts, auxiliary SMPS (`VIPer12A` + EE16 transformer + electrolytic caps placed `42 mm` away from the heatsink), Main MCU (`U1`), LM339 quad comparator (`U2`), gate driver, piezo buzzer (`BZ1`), and JST headers.
+5. **`05_Thermal_Airflow`**: `96 × 34 × 23 mm` AL6063 extruded 7-fin aluminum heatsink aligned parallel to airflow, `100 × 100 × 18 mm` 7-blade 18V DC brushless axial cooling fan, and dual airflow guide baffles.
+6. **`06_UI_Control_Board`**: `170 × 34 × 1.6 mm` front capacitive-touch & 4-digit LED display daughterboard, 4 brass touch springs, and smooth-bend UI & fan wire harnesses.
+
+</details>
+
 ---
 
-## Why This Skill Exists
+## 📦 Download Packages & Quick Install
 
-Most AI hardware workflows fail in three predictable ways: hallucinated pinouts/dimensions, physics-defying internals (e.g., placing permanent NdFeB magnets or plain ABS brackets inside an induction cooker), and client-locked MCP dependencies that break when moved to another coding agent.
+### 1. Pre-Packaged Distribution Releases (`v1.0.0`)
 
-**`product-ecad-mcad-studio`** solves all three with a **pure [Agent Skills Open Specification](https://agentskills.io/specification) package**:
+Both packages contain the exact same **17 pure open-standard files** inside `product-ecad-mcad-studio/` (zero `__pycache__`, zero client-private manifests, verified by `skill-creator` official validator):
 
-- **Zero Host Lock-In**: No client-private manifests (`plugin.json` / `.agents/workflows/`). Works identically in **Google Antigravity**, **Claude Code**, **Codex**, **Gemini CLI**, **Cursor**, and any Agent Skills-compatible runtime.
-- **MCP-Optional, Stdlib-First**: Uses live MCP servers (PartReel MCP, Blender MCP) whenever present, and runs **100% standalone** via Python 3.9+ standard-library scripts when no MCP is configured.
-- **Anti-Hallucination Provenance Gate**: Every component is normalized into `part.schema.json` with `part_domain` isolation, canonical `mm` dimensions, `proxy_3d` flags, and automated provenance enforcement (`>= 2` independent sources or manufacturer datasheet URL + page citation; otherwise downgraded to `unverified`).
-- **Deterministic Physics & ECAD Validation**: Pure-Python checks for 3D bounding-box interference, KiCad Y-down -> 3D Z-up coordinate flipping (`y_3d = -y_kicad`), top/bottom PCB seating, heatsink contact, electrolytic thermal keep-out (`>= 15 mm`), IPC-2221 HV-to-LV clearance (`>= 6.0 mm`), and coil-to-PCB magnetic separation (`>= 16 mm`).
+| Package | Format & Best Use | Direct Download | Size & SHA-256 |
+|---|---|---|---|
+| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.skill) | `76,373 B` · `0c6e2ed6...668e` |
+| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.zip) | `76,373 B` · `0c6e2ed6...668e` |
 
----
-
-## Architecture & Workflow (`P0 – P6`)
-
+Full SHA-256 checksum (identical for both packages):
 ```text
-P0 Scope & Tooling       Confirm Level A (Concept) / B (Engineering) / C (Manufacturing) & MCAD/DCC software
-        │
-P1 Functional & Physics  Build Function → Subsystem → Component tree; correct physical misconceptions via domain cards
-        │
-P2 Sourcing & Provenance Local KB (kb_store.py) → PartReel API (search_parts.py) / ecadlib → Datasheet fallback → normalize_part.py
-        │
-P3 Deterministic Circuit CircuitAgent CircuitBlocks (circuit_bridge.py) or confirmed reference design → netlist.schema.json check
-        │
-P4 Cavity & Stackup Gate Split CMF shells, KiCad Y-flip placement, run stackup_check.py (6 physical gates)
-        │
-P5 ECAD ↔ MCAD Handoff   kicad_export.py (kicad-cli STEP/BOM or explicit proxy 3D board spec)
-        │
-P6 Verified Delivery     Native (.blend/.3dm/.step) + GLB + Exterior / Cutaway / Open / Exploded renders + Traceable BOM
+0c6e2ed679375c1227ccecfbaf04f8653b846982bb22fb1e62353ce46f89668e
 ```
 
-### Supported ECAD Platforms & Disambiguation
+### 2. One-Line Quick Install
 
-| Platform | Role in Workflow | Integration Mode |
+#### Option A — Install into Google Antigravity
+
+- **Windows (PowerShell — Global User Scope)**:
+  ```powershell
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
+  ```
+- **Windows (PowerShell — Current Workspace Scope)**:
+  ```powershell
+  Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath ".\.agents\skills" -Force
+  ```
+- **macOS / Linux (Bash — Global User Scope)**:
+  ```bash
+  curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.0.0/product-ecad-mcad-studio.zip"
+  mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
+  ```
+
+#### Option B — Install into Claude Code / Codex / Gemini CLI / Cursor
+
+Extract `product-ecad-mcad-studio.zip` directly into your agent's skills root (so `SKILL.md` sits at `<skills-root>/product-ecad-mcad-studio/SKILL.md`):
+
+| Coding Agent / Runtime | User Global Skills Directory | Project / Workspace Directory |
 |---|---|---|
-| **PartReel** | Live electronic catalog (`21,668+` parts: `.kicad_sym`, `.kicad_mod`, `.step`, `.glb`, CC-BY-4.0) | Live HTTPS REST via `scripts/search_parts.py` + disk cache (or optional `https://mcp.partreel.com/mcp`) |
-| **CircuitAgent** | Deterministic CircuitBlocks synthesis (LLM picks blocks/params; code builds netlist) | `scripts/circuit_bridge.py` (`circuit-agent-client`, degrades safely to confirmed reference design) |
-| **ecadlib** | BOM triage, IPC-7351B footprints, pin rules, STEP augmentation & lifecycle checks | Optional `pip install ecadlib`; flags uncertain parts `hold_for_review` |
-| **OpenParts Disambiguation** | Strict separation of **OpenPartsLibrary** (FreeCAD mechanical), **openparts.nexiondev.com** (OpenSCAD), and **Seeed OPL** (PCBA electronic) | Enforced via `part_domain` (`electronic` / `electromechanical` / `mechanical`) |
-| **CodeToCAD** | Single-script multi-CAD dispatch (Blender / Fusion 360 / Onshape) | Probe-first with automatic fallback to native APIs |
-| **KiCad 9+** | Official `kicad-python` IPC API (legacy SWIG `pcbnew` deprecated since 9.0) + headless `kicad-cli` | `scripts/kicad_export.py` (`shutil.which("kicad-cli")`) |
+| **Google Antigravity** | `~/.gemini/config/skills/` | `<workspace>/.agents/skills/` |
+| **Cross-runtime standard** (Codex, Gemini CLI, Copilot CLI) | `~/.agents/skills/` | `<repo>/.agents/skills/` |
+| **Claude Code** | `~/.claude/skills/` | `<repo>/.claude/skills/` |
+| **Cursor** | `~/.cursor/skills/` | `<repo>/.cursor/skills/` |
 
-### Supported 3D MCAD / DCC Software
+```bash
+# Example: Install into cross-runtime ~/.agents/skills/ and Claude Code ~/.claude/skills/
+mkdir -p ~/.agents/skills ~/.claude/skills
+unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.agents/skills
+unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.claude/skills
+```
 
-| Track | Software | Native API / Bridge | Exchange Format |
-|---|---|---|---|
-| **Track A — Visual, CMF & Exploded Renders** | **Blender** (auto-corrects `blander`), **Maya**, **3ds Max** | `bpy`, `maya.cmds`, `pymxs` / MAXScript | **GLB** (glTF 2.0), FBX |
-| **Track B — Precision Solids & Tolerances** | **Rhino**, **SOLIDWORKS**, **Fusion 360**, **CATIA** | RhinoCommon / `rhinoscriptsyntax`, COM `win32com`, `adsk.fusion`, `pycatia` | **STEP** (AP214/AP242), `.3dm` |
+#### Option C — Install from Source (`git clone`)
+
+```bash
+git clone https://github.com/lyc00712/product-ecad-mcad-studio.git
+cp -r product-ecad-mcad-studio/product-ecad-mcad-studio ~/.gemini/config/skills/
+```
+
+### 3. Verify Installation & Optional Enhancements
+
+```bash
+# Zero third-party Python dependencies required for core scripts:
+python ~/.gemini/config/skills/product-ecad-mcad-studio/scripts/search_parts.py --help
+python ~/.gemini/config/skills/product-ecad-mcad-studio/scripts/stackup_check.py --help
+```
+
+- **Optional Python integrations** (skill degrades safely when absent):
+  ```bash
+  pip install circuit-agent-client ecadlib codetocad kicad-python jsonschema
+  ```
+- **Optional MCP servers** (used automatically when connected in host client):
+  - **PartReel MCP**: `https://mcp.partreel.com/mcp` (no API key)
+  - **MCP for Blender**: `uvx mcp-for-blender install-addon` -> enable `Interface: MCP for Blender` in Blender -> Sidebar (`N`) -> **Start MCP Server**
+- **Optional Desktop CLIs**: Blender 4.x / 5.2 LTS / 5.3+ (`blender -b --python ...`), KiCad 9+ (`kicad-cli`).
+
+See [INSTALL.md](INSTALL.md) for complete setup instructions.
 
 ---
 
-## Repository Structure
+## 🔄 End-to-End Engineering Workflow (`P0 – P6`)
+
+```text
+P0 Scope & Software      Confirm Level A (Concept) / B (Engineering) / C (Manufacturing) & MCAD/DCC targets
+        │                Auto-corrects software typos (e.g. "blander" → Blender)
+        ▼
+P1 Function & Physics    Build Function → Subsystem → Component Category tree; load assets/domain_cards/*.json
+        │                Audit and immediately correct physics violations before modeling
+        ▼
+P2 Sourcing & Provenance Local KB (kb_store.py) → PartReel API (search_parts.py) / ecadlib → Datasheet fallback
+        │                Normalize via normalize_part.py (mm units, part_domain isolation, provenance gate)
+        ▼
+P3 Deterministic Circuit Synthesize via CircuitAgent (circuit_bridge.py) or confirmed manufacturer reference
+        │                Validate netlist.schema.json (unique refs, valid endpoints, complete GND, unmatched split)
+        ▼
+P4 Cavity & Stackup Gate Split CMF enclosures, apply KiCad Y-flip & side orientation, run stackup_check.py (6 gates)
+        │
+        ▼
+P5 ECAD ↔ MCAD Handoff   Run kicad_export.py for STEP/BOM (or explicit proxy 3D board spec when KiCad is absent)
+        │
+        ▼
+P6 Verified Delivery     Native (.blend/.3dm/.step) + GLB + Exterior / Cutaway / Open / Exploded renders + BOM
+```
+
+---
+
+## 🛠️ Bundled Standalone Scripts (Zero Third-Party Dependencies)
+
+Every script under `product-ecad-mcad-studio/scripts/` supports `--help` and runs purely on Python 3.9+ stdlib (`3d_scripts/` uses Blender's bundled `bpy` when executed inside Blender, while `--help` and `--export-layout-json` also work under standard host Python):
+
+| Script | Purpose | Quick Example |
+|---|---|---|
+| `scripts/search_parts.py` | Live PartReel REST API (`parts.json` / `parts/{id}.json`), local disk cache, 3D URL presence check, asset download (`CC-BY-4.0`) | `python scripts/search_parts.py get usb_c_16p` |
+| `scripts/normalize_part.py` | Multi-source normalization to `part.schema.json`, `mm/cm/m/mil/in` conversion, provenance gate, `proxy_3d` & attribution tagging | `python scripts/normalize_part.py --input raw.json --export-unit m --strict` |
+| `scripts/kb_store.py` | Local component KB (`./.part_kb/` default, `--dir` configurable) CRUD, domain-filtered search, traceable BOM export (MD/CSV/JSON) | `python scripts/kb_store.py export-bom --format md` |
+| `scripts/circuit_bridge.py` | `circuit-agent-client` wrapper with safe degradation + strict `netlist.schema.json` & semantic validator (`unmatched` vs `not_requested`) | `python scripts/circuit_bridge.py validate netlist.json` |
+| `scripts/stackup_check.py` | Pure-Python 6-gate physical verifier: 3D AABB collision, KiCad Y-flip (`y_3d = -y_kicad`), PCB seating, thermal keep-out, HV/LV gap, coil Z-clearance | `python scripts/stackup_check.py layout.json` |
+| `scripts/kicad_export.py` | Probes `kicad-cli` via `shutil.which` + checks `kicad-python` IPC API; exports STEP/BOM or emits explicit proxy 3D board spec | `python scripts/kicad_export.py probe` |
+| `scripts/3d_scripts/build_induction_cooker.py` | Parametric Blender `bpy` builder for standard `280×350×62 mm` induction cooker (runs via headless CLI, live Blender MCP, or Blender UI) | `blender -b --python scripts/3d_scripts/build_induction_cooker.py -- --output ./out --render --export-glb` |
+| `scripts/3d_scripts/export_scene.py` | Blender 4.x / 5.x compatible GLB export, studio lighting, non-destructive half-section cutaway, and exploded-view rendering helpers | `blender -b --python scripts/3d_scripts/export_scene.py -- --help` |
+
+---
+
+## 🔌 Verified ECAD Platforms & Disambiguation
+
+| Platform / Ecosystem | Verified Behavior & Rules |
+|---|---|
+| **PartReel** | Public key-free REST API (`https://partreel.com/api/v1/parts.json` & `/parts/{id}.json`, `21,668+` parts); optional MCP `https://mcp.partreel.com/mcp`. Checks for 2D-only items before downloading; records mandatory `"PartReel"` (`CC-BY-4.0`) attribution. |
+| **CircuitAgent** | GitHub `mo9652962-ai/circuit-agent` / PyPI `circuit-agent-client` (alpha). LLM picks verified CircuitBlocks & parameters only; deterministic code builds netlists. Clearly separates `unmatched` (reported to user as gaps) from `not_requested`. |
+| **ecadlib** | PyPI `ecadlib` (MIT): BOM triage, IPC-7351B land patterns, symbol pin conventions (inputs left / outputs right / power top / ground bottom), STEP augmentation, lifecycle checks; uncertain parts flagged `hold_for_review`. |
+| **OpenParts Disambiguation** | Strictly isolates **OpenPartsLibrary** (FreeCAD *mechanical* fasteners), **openparts.nexiondev.com** (OpenSCAD directory), and **Seeed OPL** (PCBA *electronic* library) via `part_domain` (`electronic` / `electromechanical` / `mechanical`). |
+| **CodeToCAD** | PyPI `codetocad`: single Python script dispatched to Blender/Fusion/Onshape; probes backend first and falls back to native APIs. Raw float units default to meters/radians (supports `"5mm"`). |
+| **KiCad 9+** | Prioritizes official `kicad-python` (**IPC API**) and headless `kicad-cli` (`.kicad_sch`/`.kicad_pcb`/`.kicad_sym`/`.kicad_mod`); legacy SWIG `pcbnew` is deprecated since KiCad 9.0. |
+
+---
+
+## 🖥️ Multi-Software 3D MCAD / DCC Adapters
+
+| Modeling Track | Supported Software | Native API / Bridge | Cross-Tool Format |
+|---|---|---|---|
+| **Track A — Visual, CMF & Exploded Views** | **Blender** (auto-fixes `blander`), **Maya**, **3ds Max** | `bpy`, `maya.cmds`, `pymxs` / MAXScript | **GLB** (glTF 2.0), FBX |
+| **Track B — Precision Solids & Tolerances** | **Rhino**, **SOLIDWORKS**, **Fusion 360**, **CATIA** | RhinoCommon / `rhinoscriptsyntax`, COM (`win32com.client`), `adsk.core`/`adsk.fusion`, `pycatia` / COM | **STEP** (AP214 / AP242), `.3dm` |
+
+- **Hard Unit Contract**: Canonical internal unit = **`mm`**. Convert explicitly at API boundaries (`× 0.001` for Blender / SOLIDWORKS / CodeToCAD floats; `× 0.1` for Fusion 360 / Maya).
+- **Hard KiCad Coordinate Transform**: `y_3d = -(y_kicad - board_origin_y)`; top components sit on `z_pcb_top` (`rot_x = 0°`), bottom components sit on `z_pcb_bottom` (`rot_x = 180°`).
+- **Non-Destructive Editing**: Modifications to existing user CAD/3D files preserve all unrequested geometry, dimensions, scale, perspective, and orientation.
+
+---
+
+## 🛡️ Physics & Safety Guardrails
+
+1. **Zero 3D Interference**: Pairwise AABB collision check with explicit `allowed_contacts` for thermal-pad mounting (e.g., IGBT/Bridge Rectifier against aluminum heatsink).
+2. **PCB Seating Flushness**: Top/bottom components must seat within `≤ 0.5 mm` with zero FR-4 penetration.
+3. **Thermal & Airflow**: Power semiconductors (`requires_heatsink: true`) within `≤ 1.0 mm` of heatsink; heat-sensitive electrolytic capacitors `≥ 15.0 mm` from heat sources; unobstructed fan -> finned heatsink -> exhaust path.
+4. **High-Voltage Clearance & Creepage (IPC-2221 Baseline)**: Automated `≥ 6.0 mm` HV-to-LV keep-out check (`HV_AC`/`HV_DC`/`HV_SWITCH` vs `LV_*`).
+5. **Magnetic Shielding & Anti-Eddy**: Excitation coil/ferrite assembly `≥ 16.0 mm` above main PCB; radial Mn-Zn ferrite flux guides; non-metallic bottom shell.
+6. **Serviceability & Harness Routing**: Connector withdrawal clearance (`≥ 8–12 mm`) and wire bend radius (`≥ 5 × OD`).
+
+---
+
+## 📂 Repository Layout & Automated Verification
 
 ```text
 .
-├── product-ecad-mcad-studio/        # Pure, ready-to-install Open-Standard Skill package (17 files)
-│   ├── SKILL.md                     # 128 lines (<500), 13.5 KB (<24 KB), open-standard frontmatter only
-│   ├── assets/
-│   │   ├── part.schema.json
-│   │   ├── netlist.schema.json
-│   │   └── domain_cards/induction_cooker.json
-│   ├── references/
-│   │   ├── software-adapters.md
-│   │   ├── ecad-platforms.md
-│   │   ├── domain-induction-cooker.md
-│   │   ├── physics-constraints.md
-│   │   └── schemas.md
-│   └── scripts/
-│       ├── search_parts.py
-│       ├── circuit_bridge.py
-│       ├── normalize_part.py
-│       ├── kb_store.py
-│       ├── stackup_check.py
-│       ├── kicad_export.py
-│       └── 3d_scripts/
-│           ├── build_induction_cooker.py
-│           └── export_scene.py
+├── product-ecad-mcad-studio/        # Pure, install-ready Open-Standard Skill package (17 files)
+│   ├── SKILL.md                     # 128 lines (<500), 13.5 KB (<24 KB), open-standard YAML only
+│   ├── assets/                      # part.schema.json, netlist.schema.json, domain_cards/induction_cooker.json
+│   ├── references/                  # 5 progressive-disclosure reference guides
+│   └── scripts/                     # 6 stdlib Python scripts + 2 Blender bpy scripts
 ├── dev_tests/
-│   ├── validate_skill.py            # Open-spec & package purity validator (33 checks)
-│   └── test_scripts.py              # Unit, physics & live PartReel API test suite (17 cases)
-├── docs/images/                     # Rendered Blender 5.3.1 showcase visuals
-├── INSTALL.md                       # Multi-agent installation & optional dependencies
-├── VALIDATION_REPORT.md             # Full verification results
+│   ├── validate_skill.py            # 33-check Open-Spec & package purity validator
+│   └── test_scripts.py              # 17-case unit, physics, KiCad Y-flip & live PartReel API test suite
+├── docs/images/                     # Rendered Blender 5.3.1 showcase PNGs
+├── .github/workflows/validate.yml   # GitHub Actions CI running validate_skill.py & test_scripts.py
+├── INSTALL.md                       # Detailed multi-agent installation guide
+├── VALIDATION_REPORT.md             # Full benchmark & Blender verification report
 └── LICENSE                          # MIT License
 ```
 
----
-
-## Quick Installation
-
-Download the pre-packaged **`product-ecad-mcad-studio.skill`** or **`product-ecad-mcad-studio.zip`** from [Releases](https://github.com/lyc00712/product-ecad-mcad-studio/releases), or clone this repository and copy `product-ecad-mcad-studio/` into your agent's skills directory:
-
-| Agent / Runtime | User Global Path | Project / Workspace Path |
+| Verification Suite | Status | Coverage |
 |---|---|---|
-| **Google Antigravity** | `~/.gemini/config/skills/product-ecad-mcad-studio/` | `<workspace>/.agents/skills/product-ecad-mcad-studio/` |
-| **Cross-runtime standard** (Codex, Gemini CLI, Copilot CLI) | `~/.agents/skills/product-ecad-mcad-studio/` | `<repo>/.agents/skills/product-ecad-mcad-studio/` |
-| **Claude Code** | `~/.claude/skills/product-ecad-mcad-studio/` | `<repo>/.claude/skills/product-ecad-mcad-studio/` |
-| **Cursor** | `~/.cursor/skills/product-ecad-mcad-studio/` | `<repo>/.cursor/skills/product-ecad-mcad-studio/` |
-
-See [INSTALL.md](INSTALL.md) for optional `pip` packages (`circuit-agent-client`, `ecadlib`, `codetocad`, `kicad-python`) and MCP setup (PartReel MCP / Blender MCP).
+| `python -B dev_tests/validate_skill.py` | **33 / 33 PASS** | Open-Spec frontmatter, line/byte budgets, Draft 2020-12 JSON schemas, zero private/cache files, `py_compile` & `--help` exit `0` across all 8 scripts |
+| `python -B dev_tests/test_scripts.py` | **17 / 17 PASS** | Provenance gate, mm/m/in conversion, collision/floating/HV/thermal rejection, KiCad Y-flip, live PartReel fetch & disk cache, 404 anti-fabrication |
+| GitHub Actions CI (`ubuntu-latest`) | **Passing** | Automatically verifies every push & pull request |
+| Blender 5.3.1 Headless Verification | **PASS (0 errors)** | Built 190 objects across 6 collections (`280×350×62 mm`), exported `.blend` + `.glb`, rendered & visually inspected 4 Cycles views |
 
 ---
 
-## CLI Quickstart (Standalone Python)
+## 📄 License, Attribution & Safety Notice
 
-Every script supports `--help` and runs on Python 3.9+ standard library alone:
-
-```bash
-# 1. Search the live PartReel API (21,668+ components, auto-cached locally)
-python product-ecad-mcad-studio/scripts/search_parts.py search usb_c_16p --limit 5
-python product-ecad-mcad-studio/scripts/search_parts.py get usb_c_16p
-
-# 2. Normalize a component with unit conversion and strict provenance gating
-python product-ecad-mcad-studio/scripts/normalize_part.py \
-  --part-id ihw20n135r5 --mpn IHW20N135R5 --name "1350V 20A IGBT" \
-  --category igbt --domain electronic --bbox 0.0159,0.005,0.021 --input-unit m \
-  --source-type datasheet --datasheet-url https://www.infineon.com/ihw20n135r5.pdf \
-  --datasheet-page "p.13" --export-unit m --strict
-
-# 3. Export the induction cooker mm-unit layout & run all 6 physical stackup checks
-python product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py --export-layout-json layout.json
-python product-ecad-mcad-studio/scripts/stackup_check.py layout.json
-
-# 4. Build the complete 190-object induction cooker in Blender (headless CLI)
-blender -b --python product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py -- \
-  --output ./out --render --export-glb --samples 32
-
-# 5. Run the automated open-spec & functional test suites
-python dev_tests/validate_skill.py
-python dev_tests/test_scripts.py
-```
-
----
-
-## Verification Summary
-
-| Suite | Result | Highlights |
-|---|---|---|
-| `dev_tests/validate_skill.py` | **33 / 33 PASS** | Open-spec YAML frontmatter, `128 lines / 13.5 KB`, valid Draft 2020-12 JSON schemas, zero private files, all 8 scripts pass `py_compile` & `--help` |
-| `dev_tests/test_scripts.py` | **17 / 17 PASS** | Provenance blocking, mm/m/in conversion, KiCad Y-flip & top/bottom seating, overlap/HV/thermal rejection, live PartReel fetch + disk cache hit, 404 anti-fabrication |
-| Blender 5.3.1 Headless Run | **PASS (0 errors)** | Built 190 objects across 6 collections (`280×350×62 mm`), exported `.blend` + `.glb`, rendered & visually inspected 4 studio Cycles views |
-
-Full details in [VALIDATION_REPORT.md](VALIDATION_REPORT.md).
-
----
-
-## License & Attribution
-
-- Skill code, schemas, scripts, and documentation are licensed under the **[MIT License](LICENSE)**.
-- Electronic CAD assets fetched from [PartReel](https://partreel.com) are licensed under **CC-BY-4.0** and require attribution to `"PartReel"`.
-- **Electrical Safety Notice**: Mains-powered and high-voltage designs generated at Concept/Engineering levels are for design exploration and structural prototyping; Level C manufacturing deliveries require final creepage, clearance, isolation, and EMC sign-off by a licensed safety engineer (e.g., IEC 60335 / IPC-2221).
+- **License**: Released under the **[MIT License](LICENSE)**.
+- **Upstream Asset Attribution**: Electronic CAD files retrieved from [PartReel](https://partreel.com) are licensed under **CC-BY-4.0** and require attribution to `"PartReel"`.
+- **High-Voltage Safety Notice**: Mains-powered and high-voltage designs (such as 220V AC / 1000V+ resonant induction cookers) at Concept or Engineering levels are intended for prototyping and structural validation only. Any Level C manufacturing release MUST undergo final creepage, clearance, dielectric isolation, and EMC certification review by a licensed electrical safety engineer (e.g., IEC 60335-2-9 / GB 4706.29 / IPC-2221).
