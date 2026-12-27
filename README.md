@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20Verified-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v1.1.0](https://img.shields.io/badge/Release-v1.1.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v1.2.0](https://img.shields.io/badge/Release-v1.2.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v1.1.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
+**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v1.2.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,6 +49,19 @@ AI coding agents are increasingly used for hardware product concepts, BOM select
 
 ---
 
+## ✨ New in `v1.2.0` — 8-Domain Visual Anatomy Atlas, Bundled OSHWHub Gallery & Micro/Macro/Mesh Builders
+
+Distilled from **52 visually audited real hardware photos & engineering design drawings** ([OSHWHub / 立创开源硬件平台](https://oshwhub.com/) + Wikimedia Commons open-license macros) using Cortico Self-Evolution (`evo` ledger + `<=350`-token Experience Cards):
+- **38 Curated Reference Photos & OSHWHub Design Drawings Bundled Inside Skill** (`assets/reference_gallery/`, `3.61 MB`, indexed by `gallery_index.json`): covers all 8 hardware domains (13 electronic component sub-families, PCB/FPC/shield cans, displays/SIM trays, extruded aluminum enclosures & `13.0×6.1 mm` cutout tolerances, fans/heatsinks/meshes, multi-lens cameras, and modular OSHWHub schematics/PCB/CAD drawings).
+- **6 Cortico `<=350`-Token Visual Experience Cards** (`assets/experience_cards/`, `291–344` tokens each) + [`references/visual-anatomy-atlas.md`](product-ecad-mcad-studio/references/visual-anatomy-atlas.md).
+- **21 New Micro + Macro + True Through-Cut Mesh Builders** (`fine_extended_builder.py` + `build_component_atlas_demo.py`): concave SMD solder menisci, white-alumina resistors, tantalum, V-chip electrolytics, SOT-23, QFN-24, 3225 crystal, USB-C 16P hollow shell, FPC ZIF, tactile switch, SONGLE relay, 6-hole flat RF EMI shield can, 2-hole copper busbar, **9-blade cambered twisted-airfoil axial fan**, **36-blade centrifugal blower + copper fins**, **4 true through-cut mesh topologies** (honeycomb, concentric wire guard, `-42°` angled louver, 60° staggered circular speaker mesh), copper heatpipe fin-stack, VCM camera + amber FPC, Qi spiral coil, coin motor, and split-extruded aluminum cutaway.
+
+| Micro PCB Component Atlas (`28` parts · `301` objects · `0` bare boxes) | Macro Thermal, Airfoil Fan & 4 True Mesh Atlas (`11` assemblies · `145` objects) |
+| :---: | :---: |
+| ![Micro PCB Atlas v1.2.0](docs/images/v1_2/micro_pcb_atlas.png) | ![Macro Thermal & Mesh Atlas v1.2.0](docs/images/v1_2/macro_thermal_mesh_atlas.png) |
+
+---
+
 ## 🔥 Reference Showcase (v1.1.0): 2100W Standard Induction Cooker (`visible_bare_box_count = 0`)
 
 Built end-to-end by [`build_induction_cooker.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py) in **Blender 5.3.1** (`280 × 350 × 62 mm`, **487 objects** across 8 collections, **1600×1200** Cycles renders) and verified by [`stackup_check.py`](product-ecad-mcad-studio/scripts/stackup_check.py) (**35 components + 2 PCBs · 0 collisions · 0 warnings · 0 visible bare boxes**):
@@ -75,18 +88,18 @@ Built end-to-end by [`build_induction_cooker.py`](product-ecad-mcad-studio/scrip
 
 ## 📦 Download Packages & Quick Install
 
-### 1. Pre-Packaged Distribution Releases (`v1.1.0`)
+### 1. Pre-Packaged Distribution Releases (`v1.2.0`)
 
-Both packages contain the exact same **44 pure open-standard files** inside `product-ecad-mcad-studio/` (zero `__pycache__`, zero external binaries, zero client-private manifests, verified by `skill-creator` official validator):
+Both packages contain the exact same **95 pure open-standard files** inside `product-ecad-mcad-studio/` (including 38 curated visually-audited reference images & OSHWHub design drawings + 6 Cortico `<=350`-token Experience Cards + 27 stdlib/Blender scripts; zero `__pycache__`, zero client-private manifests, verified `✅ Skill is valid!` by `skill-creator`):
 
 | Package | Format & Best Use | Direct Download | Size & SHA-256 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.skill) | `148,364 B` · `338c09f0...5909` |
-| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.zip) | `148,364 B` · `338c09f0...5909` |
+| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.2.0/product-ecad-mcad-studio.skill) | `3,951,071 B` (`3.77 MB`) · `b0c79aba...b333` |
+| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.2.0/product-ecad-mcad-studio.zip) | `3,951,071 B` (`3.77 MB`) · `b0c79aba...b333` |
 
 Full SHA-256 checksum (identical for both packages):
 ```text
-338c09f070d41150ee5323ae95203347251e1f2f12f8a7abe5a3b9c25bcd5909
+b0c79aba06d74f0c76d6e6b0460c52b8a848c321239d778cbf3ffc9c569db333
 ```
 
 ### 2. One-Line Quick Install
@@ -95,7 +108,7 @@ Full SHA-256 checksum (identical for both packages):
 
 - **Windows (PowerShell — Global User Scope)**:
   ```powershell
-  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.2.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
   Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
   ```
 - **Windows (PowerShell — Current Workspace Scope)**:
@@ -105,7 +118,7 @@ Full SHA-256 checksum (identical for both packages):
 - **macOS / Linux (Bash — Global User Scope)**:
   ```bash
   curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
-    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.1.0/product-ecad-mcad-studio.zip"
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.2.0/product-ecad-mcad-studio.zip"
   mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
   ```
 
@@ -256,10 +269,10 @@ Every script under `product-ecad-mcad-studio/scripts/` supports `--help` and run
 
 | Verification Suite | Status | Coverage |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **83 / 83 PASS** | Open-Spec frontmatter (`v1.1.0`), 82 lines / 10.6 KB, 9 references, 9 JSON schemas/recipes, 10 `<350`-line `model_sources` modules, all 25 scripts `py_compile` & `--help` exit `0` |
-| `python -B dev_tests/test_scripts.py` | **15 / 15 PASS** | Fake HTML STEP rejection, live KiCad GitLab STEP download, live ambientCG v3 CC0 PBR extraction, live PartReel & 16-candidate `sourcing_hub`, Pillow PCB/marking maps, 35-component stackup `0 errors / 0 warnings` |
+| `python -B dev_tests/validate_skill.py` | **94 / 94 PASS** | Open-Spec frontmatter (`v1.2.0`), 83 lines / 11.7 KB, 10 references, 13 JSON schemas/recipes/indexes, 38 curated reference gallery images (`<512 KB`), 6 Cortico `<=350`-token Experience Cards, 10 `<350`-line `model_sources` modules, all 27 scripts `py_compile` & `--help` exit `0` |
+| `python -B dev_tests/test_scripts.py` | **15 / 15 PASS** | Fake HTML STEP rejection, live KiCad GitLab STEP download, live CC0 PBR extraction (`ambientCG v3` + `Poly Haven` auto-fallback), live PartReel & multi-source `sourcing_hub`, Pillow PCB/marking maps, 35-component stackup `0 errors / 0 warnings` |
 | GitHub Actions CI (`ubuntu-latest`) | **Passing** | Automatically verifies every push & pull request |
-| Blender 5.3.1 Headless Verification | **PASS (`0` bare boxes)** | Built 487 objects across 8 collections (`280×350×62 mm`), exported `.blend` + `.glb`, rendered & visually inspected 4 `1600×1200` Cycles views |
+| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes)** | `v1.1.0` induction cooker (487 objects, 4× `1600×1200` views) + `v1.2.0` micro PCB atlas (28 parts, 301 objects) & macro thermal/fan/4-mesh atlas (11 assemblies, 145 objects), 5-round visual QA approved |
 
 ---
 

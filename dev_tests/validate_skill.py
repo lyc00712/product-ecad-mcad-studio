@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Validate product-ecad-mcad-studio (v1.1.0) against the Agent Skills Open Specification."""
+"""Validate product-ecad-mcad-studio (v1.2.0) against the Agent Skills Open Specification."""
 
 from __future__ import annotations
 
 import json
+import math
 import py_compile
 import re
 import subprocess
@@ -51,17 +52,28 @@ def run_validation() -> int:
 
     # 1. Directory exists & purity
     record("skill_dir_exists", SKILL_DIR.is_dir(), str(SKILL_DIR))
-    forbidden_found, pycache_found, binary_cache_found = [], [], []
+    forbidden_found, pycache_found, binary_cache_found, oversized_gallery = [], [], [], []
+    gallery_dir = SKILL_DIR / "assets" / "reference_gallery"
     for p in SKILL_DIR.rglob("*"):
         if p.name in FORBIDDEN_INTERNAL_FILES or ".agents" in p.parts:
             forbidden_found.append(str(p.relative_to(SKILL_DIR)))
         if "__pycache__" in p.parts or p.suffix == ".pyc":
             pycache_found.append(str(p.relative_to(SKILL_DIR)))
-        if p.is_file() and p.suffix.lower() in {".step", ".stp", ".glb", ".blend", ".png", ".jpg", ".zip"}:
-            binary_cache_found.append(str(p.relative_to(SKILL_DIR)))
+        if p.is_file():
+            suf = p.suffix.lower()
+            if suf in {".step", ".stp", ".glb", ".blend", ".zip"}:
+                binary_cache_found.append(str(p.relative_to(SKILL_DIR)))
+            elif suf in {".png", ".jpg", ".jpeg", ".webp"}:
+                try:
+                    p.relative_to(gallery_dir)
+                    if p.stat().st_size > 512 * 1024:
+                        oversized_gallery.append(f"{p.relative_to(SKILL_DIR)} ({p.stat().st_size} B)")
+                except ValueError:
+                    binary_cache_found.append(str(p.relative_to(SKILL_DIR)))
     record("package_purity_no_forbidden_files", not forbidden_found, f"forbidden={forbidden_found}")
     record("package_purity_no_pycache", not pycache_found, f"pycache={pycache_found}")
     record("package_purity_no_external_binary_assets", not binary_cache_found, f"binaries={binary_cache_found}")
+    record("reference_gallery_size_cap_512KB", not oversized_gallery, f"oversized={oversized_gallery}")
 
     # 2. SKILL.md frontmatter & size checks
     skill_md = SKILL_DIR / "SKILL.md"
@@ -80,11 +92,38 @@ def run_validation() -> int:
 
     desc = str(fm.get("description", ""))
     record("description_length_valid", 1 <= len(desc) <= 1024, f"len={len(desc)} (limit 1..1024)")
-    record("version_1_1_0", str((fm.get("metadata") or {}).get("version")) == "1.1.0", f"metadata={fm.get('metadata')}")
+    record("version_1_2_0", str((fm.get("metadata") or {}).get("version")) == "1.2.0", f"metadata={fm.get('metadata')}")
 
-    # 3. Check 9 reference files present
+    # 3. Check 10 reference files present
     refs = sorted((SKILL_DIR / "references").glob("*.md"))
-    record("references_complete", len(refs) == 9, f"count={len(refs)}: {[r.name for r in refs]}")
+    record("references_complete", len(refs) == 10, f"count={len(refs)}: {[r.name for r in refs]}")
+
+    # 3b. Validate curated reference gallery manifest & Cortico <=350-token Experience Cards
+    g_idx_path = gallery_dir / "gallery_index.json"
+    if g_idx_path.is_file():
+        g_idx = json.loads(g_idx_path.read_text(encoding="utf-8"))
+        missing_g = [it["path"] for it in g_idx.get("images", []) if not (SKILL_DIR / it["path"]).is_file()]
+        record("reference_gallery_manifest_integrity", len(g_idx.get("images", [])) >= 30 and not missing_g, f"count={len(g_idx.get('images', []))}, missing={missing_g}")
+    else:
+        record("reference_gallery_manifest_integrity", False, "missing gallery_index.json")
+
+    ec_idx_path = SKILL_DIR / "assets" / "experience_cards" / "index.json"
+    if ec_idx_path.is_file():
+        ec_idx = json.loads(ec_idx_path.read_text(encoding="utf-8"))
+        over_budget = []
+        for card in ec_idx.get("cards", []):
+            cf = SKILL_DIR / "assets" / "experience_cards" / card["file"]
+            if not cf.is_file():
+                over_budget.append(f"missing:{card['file']}")
+                continue
+            txt = cf.read_text(encoding="utf-8")
+            cjk = sum(1 for ch in txt if "\u4e00" <= ch <= "\u9fff" or "\u3000" <= ch <= "\u303f" or "\uff00" <= ch <= "\uffef")
+            toks = int(math.ceil(cjk * 0.6 + (len(txt) - cjk) * 0.3))
+            if toks > 350:
+                over_budget.append(f"{card['file']}:{toks}>350")
+        record("cortico_experience_cards_le_350_tokens", len(ec_idx.get("cards", [])) >= 6 and not over_budget, f"cards={len(ec_idx.get('cards', []))}, over={over_budget}")
+    else:
+        record("cortico_experience_cards_le_350_tokens", False, "missing experience_cards/index.json")
 
     # 4. No hardcoded personal machine paths inside Skill package
     bad_paths = []

@@ -1,0 +1,84 @@
+{
+  "family": "structural_thermal",
+  "description": "Macro thermal, fan airfoil, centrifugal blower, true through-cut mesh/grille, camera, wireless coil, and extruded enclosure recipes (mm).",
+  "packages": {
+    "Axial_Fan_Airfoil_80": {
+      "frame_w": 80.0,
+      "frame_h": 25.0,
+      "bore_r": 37.5,
+      "hub_r": 14.5,
+      "blades": 9,
+      "mount_hole_r": 2.15,
+      "mount_offset": 35.75
+    },
+    "Blower_Fan_60": {
+      "outer_r": 29.0,
+      "height": 11.5,
+      "hub_r": 13.0,
+      "blades": 36,
+      "blade_h": 8.2,
+      "exhaust_w": 26.0
+    },
+    "Mesh_Honeycomb_64": {
+      "sx": 64.0,
+      "sy": 64.0,
+      "thickness": 2.4,
+      "border": 4.0,
+      "cell_r": 4.2,
+      "web_t": 1.3
+    },
+    "Mesh_WireGuard_80": {
+      "sx": 80.0,
+      "sy": 80.0,
+      "thickness": 2.6,
+      "rings": 6,
+      "spokes": 8,
+      "medallion_r": 11.5
+    },
+    "Mesh_Louver_64": {
+      "sx": 64.0,
+      "sy": 44.0,
+      "thickness": 4.5,
+      "border": 3.5,
+      "slats": 7,
+      "slat_angle_deg": 35.0
+    },
+    "Mesh_Perforated_64": {
+      "sx": 64.0,
+      "sy": 44.0,
+      "thickness": 1.6,
+      "border": 4.0,
+      "hole_r": 1.8,
+      "pitch": 5.2
+    },
+    "Heatpipe_FinStack_70": {
+      "base_x": 28.0,
+      "base_y": 28.0,
+      "base_z": 5.5,
+      "pipe_r": 3.0,
+      "fin_count": 20,
+      "fin_x": 42.0,
+      "fin_y": 30.0,
+      "fin_t": 0.5
+    },
+    "Camera_Module_Pro": {
+      "housing_w": 16.0,
+      "housing_h": 7.5,
+      "bezel_od": 13.6,
+      "bezel_id": 10.6,
+      "fpc_len": 16.0
+    },
+    "Qi_Wireless_Coil_44": {
+      "ferrite_d": 46.0,
+      "ferrite_t": 0.9,
+      "coil_id": 18.0,
+      "coil_od": 42.0,
+      "turns": 12,
+      "wire_d": 0.9
+    },
+    "Coin_Motor_10mm": {
+      "diameter": 10.0,
+      "height": 3.0
+    }
+  }
+}

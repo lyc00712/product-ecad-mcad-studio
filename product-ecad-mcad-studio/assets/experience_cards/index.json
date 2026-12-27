@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "format": "cortico-world-self-evolution-experience-cards",
+  "tokenBudgetMax": 350,
+  "tokenEstimator": "Math.ceil(cjk * 0.6 + other * 0.3)",
+  "distilledFrom": {
+    "oshwhubAuditedImages": 26,
+    "commonsAuditedImages": 26,
+    "curatedGalleryImages": 38,
+    "evolutionProposalId": "oshwhub-visual-anatomy-v1.2"
+  },
+  "cards": [
+    {
+      "id": "smd-passives-and-contacts",
+      "file": "smd-passives-and-contacts.md",
+      "title": "SMD Passives, Tantalum & Solder Meniscus",
+      "applicableDomains": [
+        "resistors",
+        "mlcc",
+        "tantalum",
+        "diodes",
+        "solder_joints"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/01_components/capacitors_multi_family_lineup.jpg",
+        "assets/reference_gallery/01_components/varistor_mov_disc.jpg",
+        "assets/reference_gallery/01_components/protection_ptc_polyfuse.jpg"
+      ],
+      "rawChars": 1134,
+      "rawTokens": 341,
+      "withinBudget": true
+    },
+    {
+      "id": "ic-packages-and-leads",
+      "file": "ic-packages-and-leads.md",
+      "title": "IC Packages, Transistors & Gull-Wing Leads",
+      "applicableDomains": [
+        "qfp",
+        "soic",
+        "qfn",
+        "bga",
+        "sot23",
+        "to220",
+        "to247",
+        "dip"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/01_components/ic_tqfp100_mcu_solder_macro.jpg",
+        "assets/reference_gallery/01_components/power_semiconductors_to220_to247.jpg",
+        "assets/reference_gallery/01_components/transistors_sot23_to92_to126.jpg"
+      ],
+      "rawChars": 1093,
+      "rawTokens": 328,
+      "withinBudget": true
+    },
+    {
+      "id": "connectors-switches-sensors",
+      "file": "connectors-switches-sensors.md",
+      "title": "USB-C, FPC/B2B Connectors, Switches & Relays",
+      "applicableDomains": [
+        "usb_c",
+        "usb_a",
+        "fpc_zif",
+        "jst",
+        "pin_header",
+        "tactile",
+        "relay",
+        "crystal",
+        "sensors"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/01_components/connector_micro_usb_shell_pins.jpg",
+        "assets/reference_gallery/01_components/switch_smd_tactile_macro.jpg",
+        "assets/reference_gallery/01_components/oshw_relay_optocoupler_tht_board.jpg",
+        "assets/reference_gallery/07_oshwhub_design_drawings/oshw_pcb_typec_power_routing_detail.jpg"
+      ],
+      "rawChars": 1126,
+      "rawTokens": 338,
+      "withinBudget": true
+    },
+    {
+      "id": "capacitors-magnetics-power",
+      "file": "capacitors-magnetics-power.md",
+      "title": "Electrolytics, Molded Chokes & Power Assemblies",
+      "applicableDomains": [
+        "electrolytic",
+        "mkp_film",
+        "inductors",
+        "transformers",
+        "coils",
+        "busbars"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/01_components/oshw_supercap_power_inductor_pcba.jpg",
+        "assets/reference_gallery/02_pcb_interconnects/oshw_gan65w_multiboard_slot_pcba.jpg",
+        "assets/reference_gallery/02_pcb_interconnects/oshw_esc100v_copper_busbar_pcba.jpg"
+      ],
+      "rawChars": 1146,
+      "rawTokens": 344,
+      "withinBudget": true
+    },
+    {
+      "id": "fans-heatsinks-meshes-thermal",
+      "file": "fans-heatsinks-meshes-thermal.md",
+      "title": "Airfoil Fans, Blowers, Heatsinks & True Meshes",
+      "applicableDomains": [
+        "axial_fan",
+        "blower_fan",
+        "heatsink",
+        "heatpipe",
+        "mesh_grille",
+        "wire_guard"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/05_thermal_fans_meshes/fan_centrifugal_blower_48blade.jpg",
+        "assets/reference_gallery/05_thermal_fans_meshes/grille_axial_fan_concentric_guard.jpg",
+        "assets/reference_gallery/05_thermal_fans_meshes/heatsink_cnc_anodized_14fin.jpg",
+        "assets/reference_gallery/03_display_interaction/oshw_140w_tft_display_charger.jpg"
+      ],
+      "rawChars": 1004,
+      "rawTokens": 302,
+      "withinBudget": true
+    },
+    {
+      "id": "pcb-display-enclosure-wireless",
+      "file": "pcb-display-enclosure-wireless.md",
+      "title": "PCB Surfaces, Extruded Enclosures, Displays & Cameras",
+      "applicableDomains": [
+        "pcb",
+        "fpc",
+        "enclosure",
+        "display",
+        "camera",
+        "wireless_coil",
+        "fasteners"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/04_structural_enclosures/oshw_extruded_alu_interior_slots.jpg",
+        "assets/reference_gallery/07_oshwhub_design_drawings/oshw_cad_cutout_clearance_params.jpg",
+        "assets/reference_gallery/06_imaging_wireless/camera_multi_lens_periscope_array.jpg",
+        "assets/reference_gallery/03_display_interaction/sim_microsd_tray_oring.jpg"
+      ],
+      "rawChars": 970,
+      "rawTokens": 291,
+      "withinBudget": true
+    }
+  ]
+}

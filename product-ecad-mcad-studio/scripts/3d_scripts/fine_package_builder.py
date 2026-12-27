@@ -344,7 +344,7 @@ def build_component_fine(
     pos = comp["pos_mm"]
     bbox = comp["bbox_mm"]
     marking = str(comp.get("marking") or "")
-    parent = _make_parent(name, pos, col)
+    parent = _make_parent(name, pos, col, rot_z_deg=float(comp.get("rot_z_deg", 0.0)))
     used_mats: List[str] = []
     used_tex: List[str] = []
     lead_present = True
@@ -355,18 +355,49 @@ def build_component_fine(
         if t:
             used_tex.append(Path(t).name)
 
-    # 1. SMD Passive (0402/0603/0805/1206) — chamfered dielectric + 2 wrap-around silver end caps + fillets + marking
+    # Dispatch v1.2.0 extended micro/macro/mesh/imaging/structural families cleanly
+    sdir = str(Path(__file__).resolve().parent)
+    if sdir not in sys.path:
+        sys.path.insert(0, sdir)
+    import fine_extended_builder
+    if fine_extended_builder.build_extended_component(comp, parent, col, mats, recipes, pal, _track):
+        unique_mats = sorted(set(used_mats))
+        return {
+            "ref": comp.get("ref", ""),
+            "name": name,
+            "parent": parent,
+            "asset_source": "fine_parametric_v1_2",
+            "lead_geometry_present": lead_present,
+            "material_count": len(unique_mats),
+            "materials_assigned": unique_mats,
+            "texture_maps_used": sorted(set(used_tex)),
+            "is_bare_box": False,
+            "license": "MIT (Skill Parametric Builder)",
+            "commercial_use_allowed": True,
+        }
+
+    # 1. SMD Passive (0402/0603/0805/1206) — chamfered dielectric + white alumina underside (resistors) + wrap-around silver end caps + true concave solder meniscus fillets
     if kind in ("smd_resistor", "smd_capacitor"):
         rec = (recipes.get("smd_passive") or {}).get(pkg) or {"length": bbox[0], "width": bbox[1], "height": bbox[2], "cap_band": bbox[0] * 0.24, "cap_overhang": 0.04, "bevel": 0.05}
         L, W, H, cb, ov, bv = rec["length"], rec["width"], rec["height"], rec["cap_band"], rec["cap_overhang"], rec["bevel"]
         body_mat = pal["smd_res"] if kind == "smd_resistor" else pal["mlcc"]
         body_len = max(0.3, L - 2.0 * cb + 0.08)
-        _cbox(f"{name}_Dielectric", 0.0, 0.0, 0.04, body_len, W, H - 0.04, parent, col, body_mat, bevel=bv)
+        if kind == "smd_resistor":
+            alumina = mats.get("Alumina_WhiteSubstrate", (0.90, 0.89, 0.86, 1.0), metallic=0.0, roughness=0.45)
+            _cbox(f"{name}_AluminaCore", 0.0, 0.0, 0.04, body_len, W, max(0.18, H * 0.68), parent, col, alumina, bevel=bv * 0.6)
+            _cbox(f"{name}_ResistiveGlaze", 0.0, 0.0, 0.04 + max(0.18, H * 0.64), body_len - 0.04, W * 0.94, max(0.10, H * 0.34), parent, col, body_mat, bevel=bv * 0.5)
+            _track(alumina)
+        else:
+            _cbox(f"{name}_Dielectric", 0.0, 0.0, 0.04, body_len, W, H - 0.04, parent, col, body_mat, bevel=bv)
         _track(body_mat)
-        # Left & right gleaming wrap-around silver end caps gripping PCB top
-        for side, sx_c in (("L", -(L - cb) / 2.0), ("R", (L - cb) / 2.0)):
+        # Left & right gleaming wrap-around silver end caps + curved concave solder meniscus fillets
+        _, bmesh, _, _ = _require_bpy()
+        bm_f = bmesh.new()
+        for side, sx_c, d_sgn in (("L", -(L - cb) / 2.0, -1.0), ("R", (L - cb) / 2.0, 1.0)):
             _cbox(f"{name}_EndCap_{side}", sx_c, 0.0, 0.0, cb, W + ov * 2.0, H + ov, parent, col, pal["solder"], bevel=bv * 0.8)
-            _cbox(f"{name}_SolderFillet_{side}", sx_c + (-0.12 if side == "L" else 0.12), 0.0, 0.0, cb * 0.65, W * 1.08, H * 0.35, parent, col, pal["solder"], bevel=0.04)
+            fine_extended_builder._add_concave_solder_fillet(bm_f, d_sgn * (L / 2.0), 0.0, 0.0, W * 1.06, max(0.28, cb * 0.72), H * 0.72, dir_x=d_sgn)
+        bmesh.ops.recalc_face_normals(bm_f, faces=bm_f.faces)
+        _child_mesh(f"{name}_ConcaveSolderMeniscus", bm_f, parent, col, pal["solder"], smooth=True)
         _track(pal["solder"])
         tex_key = f"smd_{marking}"
         tex_path = mats.textures.get(tex_key)
@@ -532,10 +563,12 @@ def build_component_fine(
             col=col,
             mat=pal["alu"],
         )
-        # M3 mounting screw on front (-Y) face + insulating thermal pad against heatsink (+Y face)
-        screw_z = lh + bz - 0.2 + rec["hole_z_from_tab_bot"]
-        _ccyl(f"{name}_M3_ScrewHead", 0.0, tab_y - 1.5, screw_z - 2.6, 2.6, 2.2, parent, col, pal["solder"], segs=18, axis="Y")
-        _cbox(f"{name}_ThermalPad", 0.0, by / 2.0 + 0.12, lh - 0.3, bx + 1.2, 0.35, bz + rec["tab_z"] + 0.5, parent, col, pal["thermal_pad"])
+        # Optional M3 mounting screw (only when bolted to heatsink; omit on standalone showcase so real circular hole shines!)
+        if comp.get("with_screw", True):
+            screw_z = lh + bz - 0.2 + rec["hole_z_from_tab_bot"]
+            _ccyl(f"{name}_M3_ScrewHead", 0.0, tab_y - 1.5, screw_z - 2.6, 2.6, 2.2, parent, col, pal["solder"], segs=18, axis="Y")
+            _cbox(f"{name}_ThermalPad", 0.0, by / 2.0 + 0.12, lh - 0.3, bx + 1.2, 0.35, bz + rec["tab_z"] + 0.5, parent, col, pal["thermal_pad"])
+            _track(pal["thermal_pad"])
         tex_path = mats.textures.get("ic_H20R1355")
         if tex_path:
             lmat = mats.get_textured_label(f"Mat_Laser_{name}", tex_path, (0.04, 0.04, 0.05, 1.0))
@@ -608,15 +641,16 @@ def build_component_fine(
             _ccyl(f"{name}_Lead_{idx + 1}", lx, 0.0, 0.0, 0.75, 1.6, parent, col, pal["solder"], segs=10)
         _track(pal["nylon_b"]); _track(pal["ferrite"]); _track(pal["copper"]); _track(pal["solder"])
 
-    # 12. 5x20mm Fuse in Spring Brass Clips
+    # 12. 5x20mm Fuse in Thin Stamped Spring Brass Clips
     elif kind == "fuse_clips":
-        _ccyl(f"{name}_CeramicTube", 0.0, 0.0, 2.2, 2.5, 12.0, parent, col, pal["ceramic_w"], segs=22, axis="X")
+        _ccyl(f"{name}_CeramicTube", 0.0, 0.0, 2.2, 2.45, 12.2, parent, col, pal["ceramic_w"], segs=24, axis="X")
         for side, fx in (("L", -8.0), ("R", 8.0)):
-            _ccyl(f"{name}_MetalEndCap_{side}", fx, 0.0, 2.0, 2.7, 4.6, parent, col, pal["solder"], segs=22, axis="X")
-            # U-shaped spring brass clip gripping cap and anchored to PCB
-            _cbox(f"{name}_ClipBase_{side}", fx, 0.0, 0.0, 4.8, 6.2, 1.0, parent, col, pal["brass"], bevel=0.12)
-            _cbox(f"{name}_ClipArmF_{side}", fx, -2.9, 0.8, 4.4, 0.65, 5.4, parent, col, pal["brass"], bevel=0.1)
-            _cbox(f"{name}_ClipArmB_{side}", fx, 2.9, 0.8, 4.4, 0.65, 5.4, parent, col, pal["brass"], bevel=0.1)
+            _ccyl(f"{name}_MetalEndCap_{side}", fx, 0.0, 2.0, 2.68, 4.4, parent, col, pal["solder"], segs=24, axis="X")
+            # Thin stamped spring brass clip (0.45mm sheet metal with flared top guide lips!)
+            _cbox(f"{name}_ClipBase_{side}", fx, 0.0, 0.0, 4.0, 5.8, 0.55, parent, col, pal["brass"], bevel=0.06)
+            _cbox(f"{name}_ClipArmF_{side}", fx, -2.85, 0.50, 3.6, 0.45, 5.5, parent, col, pal["brass"], bevel=0.06)
+            _cbox(f"{name}_ClipArmB_{side}", fx, 2.85, 0.50, 3.6, 0.45, 5.5, parent, col, pal["brass"], bevel=0.06)
+            _cbox(f"{name}_ClipStop_{side}", fx + (-2.0 if side == "L" else 2.0), 0.0, 0.50, 0.45, 4.4, 3.6, parent, col, pal["brass"], bevel=0.05)
         _track(pal["ceramic_w"]); _track(pal["solder"]); _track(pal["brass"])
 
     # 13. MOV Varistor 14D471K — blue dipped disc + 2 kinked tinned leads
@@ -725,32 +759,16 @@ def build_component_fine(
         _ccyl(f"{name}_HubSpecSticker", 0.0, 0.0, ht - 1.4, 12.0, 0.25, parent, col, pal["alu"], segs=32)
         _, bmesh, Matrix, _ = _require_bpy()
         n_blades = rec["blades"]
+        rad_specs = [
+            (16.0, 38.0, 13.0, 0.0),
+            (26.0, 31.0, 15.8, 2.8),
+            (36.0, 24.0, 16.8, 5.8),
+            (44.2, 19.0, 15.0, 7.6),
+        ]
         for i in range(n_blades):
             ang = 2.0 * math.pi * i / n_blades
-            bm_b = bmesh.new()
-            # Curved airfoil blade built from 4 twisted cross-sections from hub to tip
-            sec_rings = []
-            for s_idx, (rad_mm, pitch_deg, chord_mm) in enumerate(((16.0, 36.0, 13.0), (26.0, 30.0, 15.5), (36.0, 24.0, 16.5), (44.2, 20.0, 15.0))):
-                pr = math.radians(pitch_deg)
-                cp, sp = math.cos(pr), math.sin(pr)
-                hc = chord_mm / 2.0
-                ht_b = 0.85
-                sweep = (s_idx ** 1.4) * 2.2
-                ring = []
-                for lc, lz in ((-hc, -ht_b), (hc, -ht_b), (hc, ht_b), (-hc, ht_b)):
-                    ly = sweep + lc * cp
-                    lz_w = (ht * 0.52) + lc * sp + lz * cp
-                    ring.append(bm_b.verts.new((rad_mm * MM, ly * MM, lz_w * MM)))
-                sec_rings.append(ring)
-            for k in range(len(sec_rings) - 1):
-                r0, r1 = sec_rings[k], sec_rings[k + 1]
-                for vi in range(4):
-                    vj = (vi + 1) % 4
-                    bm_b.faces.new((r0[vi], r0[vj], r1[vj], r1[vi]))
-            bm_b.faces.new(tuple(reversed(sec_rings[0])))
-            bm_b.faces.new(tuple(sec_rings[-1]))
+            bm_b = fine_extended_builder._build_airfoil_blade_bm(rad_specs, ht * 0.52, camber_mm=1.6, thickness_mm=1.2)
             bmesh.ops.rotate(bm_b, verts=bm_b.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(ang, 3, "Z"))
-            bmesh.ops.recalc_face_normals(bm_b, faces=bm_b.faces)
             _child_mesh(f"{name}_ImpellerBlade_{i + 1}", bm_b, parent, col, pal["nylon_b"], smooth=True)
         _track(pal["nylon_b"]); _track(pal["alu"])
 

@@ -91,9 +91,9 @@ def generate_pcb_textures(
         dc.line((0, gy, w, gy), fill=(mask_rgb[0] + 3, mask_rgb[1] + 5, mask_rgb[2] + 3, 255), width=1)
     dc.rectangle((8, 8, w - 9, h - 9), outline=silk_white, width=3)
 
-    # 2. Routed copper power pours & signal traces under solder mask (for Main PCB)
-    board_comps = [c for c in components if c.get("pcb_name") == pname]
-    if solder_mask_color == "green":
+    # 2. Routed copper power pours & signal traces under solder mask (induction cooker Main_Power_PCB only)
+    board_comps = [c for c in components if (c.get("pcb_name") or c.get("pcb")) == pname]
+    if solder_mask_color == "green" and pname == "Main_Power_PCB":
         # High-current power bus traces connecting AC -> EMI -> Bridge -> DC-Link -> IGBT -> Coil Posts
         power_chains = [
             [(104, 94), (76, 94), (52, 94), (27.5, 88), (-2, 86)],
@@ -225,10 +225,11 @@ def generate_pcb_textures(
         dc.text((tx, ty), ref, fill=silk_white, font=fnt)
         dr.text((tx, ty), ref, fill=158, font=fnt)
 
-    # Board title block silkscreen in open corner
-    f_title = _get_font(ImageFont, max(18, int(2.8 * px_per_mm)))
-    bx, by = _to_px(pcx - psx / 2.0 + 6.0, pcy - psy / 2.0 + 5.5)
-    dc.text((bx, by), f"{pname} REV1.1  2100W", fill=silk_white, font=f_title)
+    # Board title block silkscreen in open corner (clear of corner mounting hole!)
+    f_title = _get_font(ImageFont, max(18, int(2.6 * px_per_mm)))
+    bx, by = _to_px(pcx - psx / 2.0 + 13.0, pcy - psy / 2.0 + 5.0)
+    title_str = str(pcb_info.get("title_text") or f"{pname} REV1.1  2100W")
+    dc.text((bx, by), title_str, fill=silk_white, font=f_title)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     slug = pname.lower()

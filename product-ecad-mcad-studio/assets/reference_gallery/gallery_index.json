@@ -1,0 +1,1052 @@
+{
+  "schema_version": "1.2.0",
+  "purpose": "Curated, visually-audited real hardware photos and engineering design drawings bundled inside product-ecad-mcad-studio to ground 3D micro/macro modeling.",
+  "image_count": 38,
+  "total_bytes": 3789210,
+  "max_dimension_px": 960,
+  "coverage_domains": [
+    "01_components (resistors, capacitors, inductors, crystals, diodes, transistors, opto, ICs, switches, relays, connectors, sensors, audio/vibration, protection)",
+    "02_pcb_interconnects (PCB, FPC, rigid-flex, shield cans, solder meniscus, copper busbars, spring contacts)",
+    "03_display_interaction (LCD/OLED/AMOLED, touch/cover glass, buttons/knobs, SIM trays)",
+    "04_structural_enclosures (extruded aluminum shells, clamshells, ribs, screw bosses, countersunk screws, gaskets)",
+    "05_thermal_fans_meshes (extruded/CNC heatsinks, heatpipes/vapor chambers, axial & centrifugal fans, concentric/honeycomb/louver/perforated meshes)",
+    "06_imaging_wireless (multi-lens/periscope camera modules, PCB/NFC/Qi wireless coils)",
+    "07_oshwhub_design_drawings (modular schematics, dimensioned 2D PCB layouts, Type-C oval slots, 3D CAD wireframes & cutout clearances)"
+  ],
+  "images": [
+    {
+      "id": "potentiometer_multiturn_trimit",
+      "path": "assets/reference_gallery/01_components/potentiometer_multiturn_trimit.jpg",
+      "kind": "real_photo",
+      "title_zh": "多圈精密微调电位器(Bourns)",
+      "domains": [
+        "电子元器件/电阻器/电位器"
+      ],
+      "visible_components": [
+        "multiturn_potentiometer",
+        "slotted_brass_leadscrew",
+        "gold_tht_pins"
+      ],
+      "geometry_lessons": "4:1 U形拉丝金属外罩包覆钴蓝PBT内框，下角双铆钉眼，右侧一字槽黄铜调阻螺杆，底出3根镀金直插针。",
+      "resolution": [
+        960,
+        600
+      ],
+      "bytes": 107191,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Bourns_TRIMIT_trimming_potentiometer_2016-11-06.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Bourns_TRIMIT_trimming_potentiometer_2016-11-06.jpg/960px-Bourns_TRIMIT_trimming_potentiometer_2016-11-06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "author": "Junkyardsparkle"
+    },
+    {
+      "id": "varistor_mov_disc",
+      "path": "assets/reference_gallery/01_components/varistor_mov_disc.jpg",
+      "kind": "real_photo",
+      "title_zh": "圆饼型压敏电阻MOV(S14K385)",
+      "domains": [
+        "电子元器件/电阻器/压敏电阻",
+        "电子元器件/保护元件"
+      ],
+      "visible_components": [
+        "mov_varistor",
+        "radial_leads"
+      ],
+      "geometry_lessons": "圆润倒角蓝环氧浸渍扁圆饼，引脚本体交界处呈2-3mm锥形泪滴包胶裙边，平行0.8mm径向脚。",
+      "resolution": [
+        720,
+        960
+      ],
+      "bytes": 87239,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Varistor_S14K385_photo.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Varistor_S14K385_photo.jpg/960px-Varistor_S14K385_photo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 3.0",
+      "author": "Michael Schmid"
+    },
+    {
+      "id": "capacitor_axial_film",
+      "path": "assets/reference_gallery/01_components/capacitor_axial_film.jpg",
+      "kind": "real_photo",
+      "title_zh": "轴向聚丙烯薄膜电容",
+      "domains": [
+        "电子元器件/电容器/薄膜电容"
+      ],
+      "visible_components": [
+        "film_capacitor",
+        "potted_epoxy_ends"
+      ],
+      "geometry_lessons": "高光黑聚酯卷绕筒带轴向搭接缝，端面内凹0.3mm灰白颗粒环氧灌封，中心引出镀锡飞线带微小胶月面。",
+      "resolution": [
+        960,
+        640
+      ],
+      "bytes": 50595,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Solen_polypropylene_capacitor,_around_2000_02.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Solen_polypropylene_capacitor%2C_around_2000_02.jpg/960px-Solen_polypropylene_capacitor%2C_around_2000_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "author": "Retired electrician"
+    },
+    {
+      "id": "capacitors_multi_family_lineup",
+      "path": "assets/reference_gallery/01_components/capacitors_multi_family_lineup.jpg",
+      "kind": "real_photo",
+      "title_zh": "全系列电容对比(贴片电解/直插/牛角/钽/薄膜)",
+      "domains": [
+        "电子元器件/电容器/铝电解电容",
+        "电子元器件/电容器/钽电容",
+        "电子元器件/电容器/薄膜电容"
+      ],
+      "visible_components": [
+        "smd_vchip_electrolytic",
+        "radial_electrolytic",
+        "snapin_electrolytic",
+        "smd_tantalum",
+        "stacked_smd_film"
+      ],
+      "geometry_lessons": "贴片V-chip电解带倒角黑塑座+顶半圆负极标；直插/牛角电解带热缩套管卷边+防爆铝顶；贴片钽电容倒角黑体+阳极条+底部内折J脚。",
+      "resolution": [
+        960,
+        559
+      ],
+      "bytes": 94412,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Electrolytic_capacitors-P1090328.JPG",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Electrolytic_capacitors-P1090328.JPG/960px-Electrolytic_capacitors-P1090328.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "author": "Elcap"
+    },
+    {
+      "id": "power_semiconductors_to220_to247",
+      "path": "assets/reference_gallery/01_components/power_semiconductors_to220_to247.jpg",
+      "kind": "real_photo",
+      "title_zh": "功率器件全封装(TO-220/247/TO-3/D2PAK/SOT-227)",
+      "domains": [
+        "电子元器件/晶体管/MOSFET",
+        "电子元器件/晶体管/IGBT"
+      ],
+      "visible_components": [
+        "to220ab",
+        "to220f",
+        "to247",
+        "to3",
+        "d2pak",
+        "dpak",
+        "sot227"
+      ],
+      "geometry_lessons": "TO-220/247具备顶部带孔散热背板(全塑封为沉孔绝缘套)、侧面注塑锁扣缺口、上宽下窄2:1台阶扁脚与顶出圆痕。",
+      "resolution": [
+        960,
+        671
+      ],
+      "bytes": 131241,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:MOSFET_transistors.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/MOSFET_transistors.jpg/960px-MOSFET_transistors.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "author": "Mister rf"
+    },
+    {
+      "id": "transistors_sot23_to92_to126",
+      "path": "assets/reference_gallery/01_components/transistors_sot23_to92_to126.jpg",
+      "kind": "real_photo",
+      "title_zh": "分立晶体管对比(SOT-23/TO-92/TO-126/TO-3)",
+      "domains": [
+        "电子元器件/晶体管/双极型晶体管",
+        "电子元器件/晶体管/MOSFET"
+      ],
+      "visible_components": [
+        "sot23",
+        "to92",
+        "to126",
+        "to3"
+      ],
+      "geometry_lessons": "SOT-23为2.9x1.3mm微拔模黑体+一侧2脚对侧1脚鸥翼腿；TO-92为D形截面柱+外扩15度3脚；TO-126带三叶沉孔金属内环。",
+      "resolution": [
+        960,
+        759
+      ],
+      "bytes": 137972,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Transistorer_(cropped).jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Transistorer_%28cropped%29.jpg/960px-Transistorer_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 3.0",
+      "author": "Mister rf at English Wikipedia"
+    },
+    {
+      "id": "ic_tqfp100_mcu_solder_macro",
+      "path": "assets/reference_gallery/01_components/ic_tqfp100_mcu_solder_macro.jpg",
+      "kind": "real_photo",
+      "title_zh": "TQFP-100单片机鸥翼脚与焊锡弯月面微距",
+      "domains": [
+        "电子元器件/集成电路/MCU",
+        "电路板与互连/焊锡"
+      ],
+      "visible_components": [
+        "tqfp_mcu",
+        "gull_wing_leads",
+        "solder_meniscus",
+        "pcb_traces_vias"
+      ],
+      "geometry_lessons": "45度角微倒角哑光碳黑环氧(roughness~0.55)+左下Pin-1凹圆坑；三段鸥翼脚贴铜盘形成明亮凹面焊锡弯月面；绿油下可见铜线微凸起伏。",
+      "resolution": [
+        960,
+        960
+      ],
+      "bytes": 337911,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Numark_Mixdeck_-_upper_part_-_board_1_-_Microchip_PIC24HJ256GP610-5763.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Numark_Mixdeck_-_upper_part_-_board_1_-_Microchip_PIC24HJ256GP610-5763.jpg/960px-Numark_Mixdeck_-_upper_part_-_board_1_-_Microchip_PIC24HJ256GP610-5763.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "author": "Raimond Spekking"
+    },
+    {
+      "id": "diodes_photodiodes_packages",
+      "path": "assets/reference_gallery/01_components/diodes_photodiodes_packages.jpg",
+      "kind": "real_photo",
+      "title_zh": "光电二极管多封装对比(玻璃穹顶/TO-5/SMD/裸片)",
+      "domains": [
+        "电子元器件/二极管/光电二极管",
+        "电子元器件/光电器件"
+      ],
+      "visible_components": [
+        "glass_dome_photodiode",
+        "to5_window_can",
+        "smd_optical_sensor",
+        "bare_silicon_die"
+      ],
+      "geometry_lessons": "TO-5金属管壳带卷边法兰与玻璃透光窗，内部可见蓝黑镜面硅片与银汇流条；玻璃管带半球透镜顶与扁捏尾封。",
+      "resolution": [
+        403,
+        421
+      ],
+      "bytes": 19275,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Fotodio.jpg",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Fotodio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 3.0",
+      "author": "Ulfbastel 16:23, 28. Dez 2005 (CET)"
+    },
+    {
+      "id": "opto_laser_diode_brass",
+      "path": "assets/reference_gallery/01_components/opto_laser_diode_brass.jpg",
+      "kind": "real_photo",
+      "title_zh": "车削黄铜激光二极管模组(5mW)",
+      "domains": [
+        "电子元器件/光电器件/激光二极管"
+      ],
+      "visible_components": [
+        "laser_diode_module",
+        "turned_brass_barrel",
+        "heat_shrink_leads"
+      ],
+      "geometry_lessons": "两段式车削黄铜圆筒(微车刀环纹)带前端倒角准直镜孔与尾部开槽露绿板，热缩管过渡红蓝双绞线。",
+      "resolution": [
+        960,
+        640
+      ],
+      "bytes": 42964,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:5mW_Mini_Laser_Diode_Module_01.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/5mW_Mini_Laser_Diode_Module_01.jpg/960px-5mW_Mini_Laser_Diode_Module_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "author": "Suyash Dwivedi"
+    },
+    {
+      "id": "switch_smd_tactile_macro",
+      "path": "assets/reference_gallery/01_components/switch_smd_tactile_macro.jpg",
+      "kind": "real_photo",
+      "title_zh": "4脚SMD轻触开关PCB微距实拍",
+      "domains": [
+        "电子元器件/开关与继电器/轻触开关"
+      ],
+      "visible_components": [
+        "smd_tactile_switch",
+        "nickel_steel_frame",
+        "solder_fillets"
+      ],
+      "geometry_lessons": "4.5x4.5mm黑塑底座带4角热熔柱+45度倒角冲压镀镍钢盖板+圆形卷边按键圈，左右4只鸥翼扁脚爬满高亮凹面焊锡。",
+      "resolution": [
+        960,
+        960
+      ],
+      "bytes": 187673,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Tactile_switches_on_a_printed_circuit_board-9708.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Tactile_switches_on_a_printed_circuit_board-9708.jpg/960px-Tactile_switches_on_a_printed_circuit_board-9708.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "author": "Raimond Spekking"
+    },
+    {
+      "id": "relay_solid_state_ssr",
+      "path": "assets/reference_gallery/01_components/relay_solid_state_ssr.png",
+      "kind": "real_photo",
+      "title_zh": "工业面板安装固态继电器(SSR)",
+      "domains": [
+        "电子元器件/开关与继电器/固态继电器"
+      ],
+      "visible_components": [
+        "solid_state_relay",
+        "recessed_clamp_terminals",
+        "aluminum_baseplate"
+      ],
+      "geometry_lessons": "浅灰玻纤PBT阶梯外壳+底部拉丝铝散热底板+U形安装槽，四角圆柱螺丝刀通孔直达内部镀锌压线框，带LED指示孔。",
+      "resolution": [
+        600,
+        600
+      ],
+      "bytes": 265982,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:CarloGavazzi_Solid_State_Relay.png",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/4/40/CarloGavazzi_Solid_State_Relay.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 4.0",
+      "author": "Jason Demicoli"
+    },
+    {
+      "id": "connector_micro_usb_shell_pins",
+      "path": "assets/reference_gallery/01_components/connector_micro_usb_shell_pins.jpg",
+      "kind": "real_photo",
+      "title_zh": "贴片USB母座金属壳拼缝与金触点实拍",
+      "domains": [
+        "电子元器件/连接器/USB连接器",
+        "电子元器件/连接器/Type-C连接器"
+      ],
+      "visible_components": [
+        "usb_metal_shell",
+        "puzzle_seam",
+        "gold_smd_tails"
+      ],
+      "geometry_lessons": "冲压镀镍钢壳背面含燕尾拼缝、前口卡扣方孔、弹片冲压凹点与喇叭口翻边，4只插板固定脚+2塑胶定位柱+后排细密镀金针脚。",
+      "resolution": [
+        600,
+        600
+      ],
+      "bytes": 22637,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:USB_Female_Type_C_Connector_(46356532491).jpg",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/USB_Female_Type_C_Connector_%2846356532491%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "author": "SparkFun Electronics from Boulder, USA"
+    },
+    {
+      "id": "protection_ptc_polyfuse",
+      "path": "assets/reference_gallery/01_components/protection_ptc_polyfuse.jpg",
+      "kind": "real_photo",
+      "title_zh": "径向自恢复保险丝PTC(带折弯支撑脚)",
+      "domains": [
+        "电子元器件/保护元件/自恢复保险丝"
+      ],
+      "visible_components": [
+        "ptc_resettable_fuse",
+        "kinked_standoff_leads"
+      ],
+      "geometry_lessons": "高光橘褐环氧浸渍圆饼/方片，两脚带对称欧米茄(Ω)内凹支撑折弯以控制插板离地高度。",
+      "resolution": [
+        960,
+        720
+      ],
+      "bytes": 141058,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Photo-Polyswitch.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Photo-Polyswitch.jpg/960px-Photo-Polyswitch.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "Shaddack"
+    },
+    {
+      "id": "oshw_relay_optocoupler_tht_board",
+      "path": "assets/reference_gallery/01_components/oshw_relay_optocoupler_tht_board.jpg",
+      "kind": "real_photo",
+      "title_zh": "立创光耦隔离继电器插件板实拍",
+      "domains": [
+        "电子元器件/开关与继电器/电磁继电器",
+        "电子元器件/光电器件/光电耦合器",
+        "电子元器件/连接器/端子"
+      ],
+      "visible_components": [
+        "electromagnetic_relay_srd",
+        "kf301_screw_terminal",
+        "dip4_optocoupler",
+        "axial_diode",
+        "hairpin_resistors",
+        "tht_leds"
+      ],
+      "geometry_lessons": "蓝壳松乐继电器+5.08mm蓝KF301螺旋端子+DIP-4光耦隔离区+立式发卡弯脚电阻+5mm圆头LED；警示M3安装孔周边须留>=3.5mm禁布区。",
+      "resolution": [
+        960,
+        668
+      ],
+      "bytes": 91969,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/czjz/0-96-xiao-dian-shi",
+      "image_url": "https://image.lceda.cn/pullimage/Axnjezudyy7DyeRWxD5rTUFe7z5Be3WyAboWDfWH.jpeg",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "0-96-xiao-dian-shi"
+    },
+    {
+      "id": "oshw_supercap_power_inductor_pcba",
+      "path": "assets/reference_gallery/01_components/oshw_supercap_power_inductor_pcba.jpg",
+      "kind": "real_photo",
+      "title_zh": "立创超级电容升降压板(大电流电感/XT30/STM32)",
+      "domains": [
+        "电子元器件/电感器/固定电感",
+        "电子元器件/集成电路/MCU",
+        "电子元器件/连接器/插座"
+      ],
+      "visible_components": [
+        "molded_flatwire_inductor_150",
+        "smd_electrolytic_array",
+        "xt30_connector",
+        "2512_shunt_resistor",
+        "dfn5x6_mosfet",
+        "lqfp48_stm32",
+        "jst_gh_header"
+      ],
+      "geometry_lessons": "中心15uH扁线一体成型电感为对称轴，左右镜像DFN5x6+驱动+2512合金采样电阻+黄色XT30大电流接口，四角沉金8过孔接地环安装孔。",
+      "resolution": [
+        960,
+        668
+      ],
+      "bytes": 96211,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/lccap/150",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/6f3acc27ca57411cb3d92d8e6e66fc36.jpg",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "150"
+    },
+    {
+      "id": "fpc_polyimide_ribbon",
+      "path": "assets/reference_gallery/02_pcb_interconnects/fpc_polyimide_ribbon.jpg",
+      "kind": "real_photo",
+      "title_zh": "琥珀色聚酰亚胺FPC柔性排线实拍",
+      "domains": [
+        "电路板与互连/FPC",
+        "电路板与互连/排线"
+      ],
+      "visible_components": [
+        "fpc_kapton_cable",
+        "copper_traces",
+        "stiffener_flap",
+        "pth_annular_rings"
+      ],
+      "geometry_lessons": "0.1-0.2mm半透金琥珀色聚酰亚胺薄膜下透出平行深铜走线，端头带刚性补强片与沉金/喷锡焊盘孔列。",
+      "resolution": [
+        320,
+        387
+      ],
+      "bytes": 21296,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mechanism1.jpg",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Mechanism1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 4.0",
+      "author": "Антракт"
+    },
+    {
+      "id": "oshw_black_enig_usbhub_pcba",
+      "path": "assets/reference_gallery/02_pcb_interconnects/oshw_black_enig_usbhub_pcba.jpg",
+      "kind": "real_photo",
+      "title_zh": "立创黑油沉金USB拓展坞高清PCBA俯拍",
+      "domains": [
+        "电路板与互连/PCB",
+        "电子元器件/晶体与振荡器",
+        "电子元器件/连接器/Type-C连接器"
+      ],
+      "visible_components": [
+        "black_enig_pcb",
+        "usb_c_16p",
+        "usb_a_vertical",
+        "smd_crystal_3225",
+        "ssop16_ic",
+        "sot23_6_ic",
+        "smd_electrolytic_vchip"
+      ],
+      "geometry_lessons": "哑光黑油下可见粗VBUS铜箔与底边90Ω差分对伴行GND过孔墙；3225四焊盘金属盖晶振、16P Type-C后排密脚与4插板耳片焊点清晰可见。",
+      "resolution": [
+        960,
+        438
+      ],
+      "bytes": 77477,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/course-examples/lv-ke-tuo-zhan-wu",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/37f0e28e774e4413a87381320aee6afb.jpg",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "lv-ke-tuo-zhan-wu"
+    },
+    {
+      "id": "oshw_gan65w_multiboard_slot_pcba",
+      "path": "assets/reference_gallery/02_pcb_interconnects/oshw_gan65w_multiboard_slot_pcba.jpg",
+      "kind": "real_photo",
+      "title_zh": "立创65W氮化镓多板穿槽与安规开槽实拍",
+      "domains": [
+        "电路板与互连/PCB",
+        "电子元器件/电感器/变压器",
+        "电子元器件/电容器/薄膜电容"
+      ],
+      "visible_components": [
+        "flyback_transformer_yellow_tape",
+        "toroidal_cmc",
+        "x2_safety_cap",
+        "milled_isolation_slot",
+        "daughterboard_solder_tabs",
+        "solid_polymer_cap",
+        "tinned_bus_strip"
+      ],
+      "geometry_lessons": "紧凑电源采用子板伸出沉铜插舌垂直插入主板槽孔的3D拼板结构；初级/次级间铣出实心安规空气隔离槽仅由光耦与Y电容跨越；背面开窗堆锡载流。",
+      "resolution": [
+        960,
+        667
+      ],
+      "bytes": 87786,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/edaf/shou-chi-feng-pao",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/487272bd1d524c908cb0294dcddfdf47.jpg",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "shou-chi-feng-pao"
+    },
+    {
+      "id": "oshw_esc100v_copper_busbar_pcba",
+      "path": "assets/reference_gallery/02_pcb_interconnects/oshw_esc100v_copper_busbar_pcba.jpg",
+      "kind": "real_photo",
+      "title_zh": "立创100V大电流电调实心铜排与网格阻焊板",
+      "domains": [
+        "电路板与互连/PCB",
+        "电路板与互连/焊锡",
+        "电子元器件/晶体管/MOSFET"
+      ],
+      "visible_components": [
+        "solid_copper_busbar",
+        "toll_mosfet_array",
+        "windowpane_solder_pads",
+        "thermal_via_array"
+      ],
+      "geometry_lessons": "百安级功率板在中线回流焊64.5x15mm实心裸铜排，大焊盘用棋盘格阻焊坝防连锡偏流，12颗TOLL MOSFET双排等高以便平压一体铝散热条。",
+      "resolution": [
+        960,
+        667
+      ],
+      "bytes": 205611,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/lccap/150",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/a89b7d9e542948d8baac19ff99f0c2e2.jpg",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "150"
+    },
+    {
+      "id": "oshw_lga1700_motherboard_full",
+      "path": "assets/reference_gallery/02_pcb_interconnects/oshw_lga1700_motherboard_full.jpg",
+      "kind": "real_photo",
+      "title_zh": "立创紫色LGA1700主板全套接口与VRM阵列",
+      "domains": [
+        "电路板与互连/PCB",
+        "电子元器件/集成电路/CPU",
+        "电子元器件/连接器/插座"
+      ],
+      "visible_components": [
+        "lga1700_ilm_socket",
+        "vrm_cube_chokes",
+        "ddr4_dimm_slots",
+        "pcie_x16_slot",
+        "m2_keym",
+        "bare_pch_bga_die",
+        "atx_24pin",
+        "rear_io_shield_stack"
+      ],
+      "geometry_lessons": "所有后置I/O屏蔽罩沿主板外缘统一基准探出1-2mm；L形9相VRM电感与固态电容紧贴CPU禁布区整齐成排；紫油配高对比白色几何丝印。",
+      "resolution": [
+        960,
+        667
+      ],
+      "bytes": 114038,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/oshwhub/dian-nao-zhu-ban",
+      "image_url": "https://image.lceda.cn/pullimage/Qh8KwTeI6JmAG9IKLEOJ7Pt0TzGY0VYBsbKZQRdv.jpeg",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "dian-nao-zhu-ban"
+    },
+    {
+      "id": "sim_microsd_tray_oring",
+      "path": "assets/reference_gallery/03_display_interaction/sim_microsd_tray_oring.jpg",
+      "kind": "real_photo",
+      "title_zh": "三合一SIM/TF卡托与防水密封胶圈实拍",
+      "domains": [
+        "显示与交互/卡托",
+        "结构件/密封圈"
+      ],
+      "visible_components": [
+        "sim_card_tray",
+        "elastomeric_oring_gasket",
+        "chamfer_leadin"
+      ],
+      "geometry_lessons": "精铣枪灰金属卡托内部带0.3mm托卡台阶与45度防呆缺口，前端帽盖内侧环槽嵌套哑光黑橡胶O型防水圈。",
+      "resolution": [
+        960,
+        492
+      ],
+      "bytes": 85143,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Nokia_8-SIM_%2B_memory_card_slot_PNr%C2%B00491.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Nokia_8-SIM_%2B_memory_card_slot_PNr%C2%B00491.jpg/960px-Nokia_8-SIM_%2B_memory_card_slot_PNr%C2%B00491.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 3.0 at",
+      "author": "D-Kuru"
+    },
+    {
+      "id": "oshw_140w_tft_display_charger",
+      "path": "assets/reference_gallery/03_display_interaction/oshw_140w_tft_display_charger.jpg",
+      "kind": "real_photo",
+      "title_zh": "立创140W四口数显铝壳充(亚克力面板+顶进风网)",
+      "domains": [
+        "显示与交互/显示屏",
+        "显示与交互/盖板玻璃",
+        "能源与散热/散热风扇"
+      ],
+      "visible_components": [
+        "tft_ips_display",
+        "flush_acrylic_faceplate",
+        "orange_usb_ac_combo",
+        "cnc_concentric_fan_grille"
+      ],
+      "geometry_lessons": "前贴平齐暗边亚克力/玻璃盖板隐藏螺钉并统一包围TFT彩屏与4组橙舌USB-A/C接口；顶面铝板直接CNC铣出同心圆带4辐桥风扇进风栅格。",
+      "resolution": [
+        953,
+        662
+      ],
+      "bytes": 83026,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/edaf/shou-chi-feng-pao",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/6e67c0b3eba3443e9ba7e8ee0c6a6470.jpg",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "shou-chi-feng-pao"
+    },
+    {
+      "id": "oshw_handheld_clamshell_screen",
+      "path": "assets/reference_gallery/03_display_interaction/oshw_handheld_clamshell_screen.jpg",
+      "kind": "real_photo",
+      "title_zh": "立创手持运动相机对合壳与内嵌彩屏实拍",
+      "domains": [
+        "显示与交互/显示屏",
+        "结构件/前盖板",
+        "结构件/中框"
+      ],
+      "visible_components": [
+        "clamshell_enclosure",
+        "recessed_lcd_bezel",
+        "knurled_shutter_knob"
+      ],
+      "geometry_lessons": "对合壳中线分型面清晰，LCD屏幕内嵌于1.5-2mm台阶倒角框内，顶部配滚花旋钮/快门键；警示内部LED缺导光柱遮光壁会产生漏光。",
+      "resolution": [
+        960,
+        668
+      ],
+      "bytes": 63721,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/course-examples/lv-ke-tuo-zhan-wu",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/b5a9dfa707694671b51b4be922a187da.jpg",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "lv-ke-tuo-zhan-wu"
+    },
+    {
+      "id": "oshw_extruded_alu_interior_slots",
+      "path": "assets/reference_gallery/04_structural_enclosures/oshw_extruded_alu_interior_slots.jpg",
+      "kind": "real_photo",
+      "title_zh": "立创分体挤压铝壳内腔插槽与筋条全拆解",
+      "domains": [
+        "结构件/中框",
+        "结构件/底板",
+        "结构件/内部支架"
+      ],
+      "visible_components": [
+        "split_extruded_alu_shell",
+        "pcb_slide_slots",
+        "floor_clearance_ribs",
+        "c_channel_screw_bosses",
+        "flat_endplates"
+      ],
+      "geometry_lessons": "挤压铝壳内壁一体拉出1.8-2.0mm PCB导向滑槽(架高主板3-4mm防插件脚碰壳短路)、底部双纵向加强筋、四角开口C形螺纹槽配合2mm平面端盖。",
+      "resolution": [
+        960,
+        761
+      ],
+      "bytes": 73234,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/course-examples/lv-ke-tuo-zhan-wu",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/64dd1e5087c040958cb3340f86360cbf.jpg",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "lv-ke-tuo-zhan-wu"
+    },
+    {
+      "id": "oshw_alu_hub_semi_exploded",
+      "path": "assets/reference_gallery/04_structural_enclosures/oshw_alu_hub_semi_exploded.jpg",
+      "kind": "real_photo",
+      "title_zh": "立创铝壳拓展坞半滑出装配实拍",
+      "domains": [
+        "结构件/边框",
+        "结构件/后盖",
+        "结构件/螺丝"
+      ],
+      "visible_components": [
+        "anodized_alu_upper_lower",
+        "countersunk_endplates",
+        "vertical_usb_a_fit"
+      ],
+      "geometry_lessons": "上下分体铝壳沿中线子母扣互锁，立式USB-A金属口顶面略微内缩0.3-0.5mm贴合上壳CNC矩形开孔。",
+      "resolution": [
+        960,
+        796
+      ],
+      "bytes": 69650,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/course-examples/lv-ke-tuo-zhan-wu",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/014fea3affb746da9c62d1068137f5f8.jpg",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "lv-ke-tuo-zhan-wu"
+    },
+    {
+      "id": "oshw_alu_hub_endplates_screws",
+      "path": "assets/reference_gallery/04_structural_enclosures/oshw_alu_hub_endplates_screws.jpg",
+      "kind": "real_photo",
+      "title_zh": "三色阳极铝壳端盖沉头螺钉与Type-C跑道孔",
+      "domains": [
+        "结构件/螺丝",
+        "结构件/铭牌",
+        "电子元器件/连接器/Type-C连接器"
+      ],
+      "visible_components": [
+        "countersunk_phillips_screws",
+        "obround_typec_cutout",
+        "laser_etched_endplate"
+      ],
+      "geometry_lessons": "沉头十字螺钉与端盖完全齐平(黑壳配发黑螺钉)，Type-C跑道孔周边留0.5-0.8mm径向间隙且金属口内缩0.5-1.0mm。",
+      "resolution": [
+        728,
+        960
+      ],
+      "bytes": 86756,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/course-examples/lv-ke-tuo-zhan-wu",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/19e2d06391be4019962ea443ae8d2578.jpg",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "lv-ke-tuo-zhan-wu"
+    },
+    {
+      "id": "oshw_alu_hub_isometric_finish",
+      "path": "assets/reference_gallery/04_structural_enclosures/oshw_alu_hub_isometric_finish.jpg",
+      "kind": "real_photo",
+      "title_zh": "三色铝壳等轴测挤压纹与端盖喷砂材质对比",
+      "domains": [
+        "结构件/装饰件",
+        "结构件/边框"
+      ],
+      "visible_components": [
+        "ribbed_extrusion_body",
+        "beadblasted_endplate"
+      ],
+      "geometry_lessons": "挤压筒体呈沿长度方向的各向异性拉丝光泽并用多条细纵槽巧妙隐藏上下壳分型缝；冲压/CNC端盖呈均匀喷砂哑光阳极氧化。",
+      "resolution": [
+        960,
+        363
+      ],
+      "bytes": 40993,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/course-examples/lv-ke-tuo-zhan-wu",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/77990af7813c4ce981ee0995a4023795.jpg",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "lv-ke-tuo-zhan-wu"
+    },
+    {
+      "id": "oshw_desktop_psu_knurled_louvers",
+      "path": "assets/reference_gallery/04_structural_enclosures/oshw_desktop_psu_knurled_louvers.jpg",
+      "kind": "real_photo",
+      "title_zh": "立创香槟金铝壳桌面电源(滚花旋钮+侧壁百叶槽)",
+      "domains": [
+        "结构件/边框",
+        "显示与交互/物理按键",
+        "其他功能件/防尘网"
+      ],
+      "visible_components": [
+        "knurled_anodized_knob",
+        "banana_jacks_4mm",
+        "milled_side_louver_slots",
+        "recessed_ips_window"
+      ],
+      "geometry_lessons": "香槟金阳极面板激光黑字+滚花倒角同色编码器旋钮+4mm香蕉座；左侧壁分型线上方铣出3排整齐倒角矩形散热百叶槽。",
+      "resolution": [
+        606,
+        422
+      ],
+      "bytes": 29522,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/lccap/150",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/d9c240b93b3343d3a5ce54aaa7d819dd.jpg",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "150"
+    },
+    {
+      "id": "heatsink_cnc_anodized_14fin",
+      "path": "assets/reference_gallery/05_thermal_fans_meshes/heatsink_cnc_anodized_14fin.jpg",
+      "kind": "real_photo",
+      "title_zh": "CNC阳极氧化14鳍片铝散热器俯拍",
+      "domains": [
+        "能源与散热/散热片"
+      ],
+      "visible_components": [
+        "extruded_cnc_heatsink",
+        "chamfered_fin_tips",
+        "mounting_relief_slots"
+      ],
+      "geometry_lessons": "14片平行鳍片(节距3.8-4.0mm、片厚1.8mm、槽宽2.0mm)，鳍片前端45度倒角+CNC腰形避让槽，喷砂阳极铝呈现清晰鳍顶高光线。",
+      "resolution": [
+        600,
+        600
+      ],
+      "bytes": 48258,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Aluminum_Heatsink_Case_for_Raspberry_Pi_4_-_Blue.jpg",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Aluminum_Heatsink_Case_for_Raspberry_Pi_4_-_Blue.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "author": "SparkFun Electronics"
+    },
+    {
+      "id": "fan_centrifugal_blower_48blade",
+      "path": "assets/reference_gallery/05_thermal_fans_meshes/fan_centrifugal_blower_48blade.jpg",
+      "kind": "real_photo",
+      "title_zh": "笔记本离心涡轮鼓风机(48片前弯薄叶+蜗壳)",
+      "domains": [
+        "能源与散热/散热风扇",
+        "能源与散热/热管"
+      ],
+      "visible_components": [
+        "centrifugal_blower_impeller",
+        "forward_curved_blades",
+        "spiral_volute_shroud",
+        "copper_exhaust_fins",
+        "micro_jst_4pin"
+      ],
+      "geometry_lessons": "28mm平轮毂环绕48-50片极薄(~0.4mm)前弯弧形离心叶片，外覆渐扩阿基米德螺旋蜗壳与薄铁上盖，出风口直吹密集裸铜散热鳍片栈。",
+      "resolution": [
+        960,
+        720
+      ],
+      "bytes": 240878,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Centrifugal_Fan.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Centrifugal_Fan.jpg/960px-Centrifugal_Fan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "author": "Saud"
+    },
+    {
+      "id": "grille_axial_fan_concentric_guard",
+      "path": "assets/reference_gallery/05_thermal_fans_meshes/grille_axial_fan_concentric_guard.jpg",
+      "kind": "real_photo",
+      "title_zh": "方形轴流风扇同心圆防护网罩(6环+8辐+卡扣脚)",
+      "domains": [
+        "其他功能件/扬声器网罩",
+        "其他功能件/防尘网",
+        "能源与散热/散热风扇"
+      ],
+      "visible_components": [
+        "concentric_fan_guard",
+        "radial_struts",
+        "barbed_snap_pins"
+      ],
+      "geometry_lessons": "圆角方框+中心实心圆牌+6圈等距同心矩形截面护环(厚1.5-2mm)+8根十字/斜向加强辐条+四角开叉倒钩快装卡扣脚。",
+      "resolution": [
+        960,
+        539
+      ],
+      "bytes": 62904,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Fan_Guards_for_Industrial_Cooling_Fans.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Fan_Guards_for_Industrial_Cooling_Fans.jpg/960px-Fan_Guards_for_Industrial_Cooling_Fans.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "author": "Gardteconline1"
+    },
+    {
+      "id": "oshw_3dprint_fan_grille_oled_dht11",
+      "path": "assets/reference_gallery/05_thermal_fans_meshes/oshw_3dprint_fan_grille_oled_dht11.jpg",
+      "kind": "real_photo",
+      "title_zh": "立创3D打印温控风扇2.0(顶格栅+OLED+DHT11)",
+      "domains": [
+        "能源与散热/散热风扇",
+        "电子元器件/传感器/温度传感器",
+        "电子元器件/传感器/湿度传感器",
+        "显示与交互/OLED"
+      ],
+      "visible_components": [
+        "printed_concentric_grille",
+        "axial_fan_under_grille",
+        "dht11_grid_sensor",
+        "oled_096_breakout",
+        "slide_switch",
+        "brass_hex_standoff"
+      ],
+      "geometry_lessons": "SLA光敏树脂一体打印3环同心顶栅格(环厚>=2mm防变形)+4颗盘头螺钉锁内部轴流扇；蓝色网格笼DHT11外置顶后方避免机内自发热干扰。",
+      "resolution": [
+        960,
+        667
+      ],
+      "bytes": 45760,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/roudragon/san-re-feng-shan-2-0",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/ba2ca206f8af4fbba0aeb1f5a384d34f.jpg",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "san-re-feng-shan-2-0"
+    },
+    {
+      "id": "camera_multi_lens_periscope_array",
+      "path": "assets/reference_gallery/06_imaging_wireless/camera_multi_lens_periscope_array.jpg",
+      "kind": "real_photo",
+      "title_zh": "旗舰多摄与潜望长焦摄像头模组微距",
+      "domains": [
+        "成像与无线/摄像头模组",
+        "成像与无线/镜头",
+        "结构件/摄像头装饰盖"
+      ],
+      "visible_components": [
+        "pvd_camera_bezel_rings",
+        "stepped_lens_baffles",
+        "periscope_prism_window",
+        "frosted_led_flash"
+      ],
+      "geometry_lessons": "独立PVD金属微倒角镜环凸出0.6mm，内部多层同心阶梯消光镜筒套住凸面镜片，潜望长焦呈2:3圆角矩形棱镜窗，镀膜玻璃带青蓝/品红增透反光。",
+      "resolution": [
+        615,
+        960
+      ],
+      "bytes": 98017,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:SAMSUNG_Galaxy_S22_Ultra_REAR_CAMERA_MODULES.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/SAMSUNG_Galaxy_S22_Ultra_REAR_CAMERA_MODULES.jpg/960px-SAMSUNG_Galaxy_S22_Ultra_REAR_CAMERA_MODULES.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "author": "Dinkun Chen"
+    },
+    {
+      "id": "oshw_schematic_usb2_hub_full",
+      "path": "assets/reference_gallery/07_oshwhub_design_drawings/oshw_schematic_usb2_hub_full.jpg",
+      "kind": "design_schematic",
+      "title_zh": "立创EDA标准模块化原理图设计规范",
+      "domains": [
+        "设计图/原理图"
+      ],
+      "visible_components": [
+        "schematic_block_boxes",
+        "usbc_cc_pulldowns",
+        "ch334r_hub",
+        "ch217k_current_limit",
+        "downstream_bulk_caps"
+      ],
+      "geometry_lessons": "按功能域分框绘制(Type-C输入/HUB核心与晶振限流/4路输出)，直接锁定完整BOM清单实现0猜测3D数字孪生映射。",
+      "resolution": [
+        847,
+        602
+      ],
+      "bytes": 98139,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/course-examples/lv-ke-tuo-zhan-wu",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/cbe206aa05bd4da6905858c0e1030c7a.png",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "lv-ke-tuo-zhan-wu"
+    },
+    {
+      "id": "oshw_pcb_layout_85x31_8mm_dims",
+      "path": "assets/reference_gallery/07_oshwhub_design_drawings/oshw_pcb_layout_85x31_8mm_dims.jpg",
+      "kind": "design_pcb_layout",
+      "title_zh": "立创EDA完整2D PCB尺寸布局与滑槽禁布设计图",
+      "domains": [
+        "设计图/PCB布局图"
+      ],
+      "visible_components": [
+        "pcb_outline_85x31_8mm",
+        "slide_rail_edge_keepout",
+        "diff_pair_via_fence",
+        "oval_shield_slots"
+      ],
+      "geometry_lessons": "精确标注85.0x31.8mm板框与首口24.5mm中心距；上下长边预留1.5-2.0mm滑槽禁布带供铝壳滑入，底边差分对全程GND过孔护栏。",
+      "resolution": [
+        960,
+        451
+      ],
+      "bytes": 128264,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/course-examples/lv-ke-tuo-zhan-wu",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/7c26e484c9034013afe9f95fdfce9860.png",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "lv-ke-tuo-zhan-wu"
+    },
+    {
+      "id": "oshw_pcb_typec_power_routing_detail",
+      "path": "assets/reference_gallery/07_oshwhub_design_drawings/oshw_pcb_typec_power_routing_detail.jpg",
+      "kind": "design_pcb_layout",
+      "title_zh": "立创Type-C长圆槽焊盘与电源去耦局部布线图",
+      "domains": [
+        "设计图/PCB局部布线"
+      ],
+      "visible_components": [
+        "plated_oval_slots",
+        "vbus_wide_pour",
+        "crystal_keepout",
+        "sot23_6_layout"
+      ],
+      "geometry_lessons": "Type-C与USB-A机械固定耳均采用镀铜长圆槽而非圆孔；去耦电容紧贴电源入口与IC引脚，晶振下方留禁布隔离。",
+      "resolution": [
+        631,
+        368
+      ],
+      "bytes": 49115,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/course-examples/lv-ke-tuo-zhan-wu",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/6b05c94d8604468ba1a9940555a3ede2.png",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "lv-ke-tuo-zhan-wu"
+    },
+    {
+      "id": "oshw_cad_extruded_enclosure_3d",
+      "path": "assets/reference_gallery/07_oshwhub_design_drawings/oshw_cad_extruded_enclosure_3d.jpg",
+      "kind": "design_enclosure_cad",
+      "title_zh": "立创铝壳拓展坞3D结构带边线CAD设计预览",
+      "domains": [
+        "设计图/3D外壳CAD"
+      ],
+      "visible_components": [
+        "cad_wireframe_flutes",
+        "countersink_cones",
+        "obround_slot_wall_thickness"
+      ],
+      "geometry_lessons": "直观展示侧面5-6条纵向挤压筋、顶面两侧3条细槽、端盖90度沉孔锥面、跑道孔直边+半圆拓扑以及1.5-2.0mm真实壁厚。",
+      "resolution": [
+        960,
+        767
+      ],
+      "bytes": 123378,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/course-examples/lv-ke-tuo-zhan-wu",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/bc4db92e75c448d6b62c1ef8cf39b829.png",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "lv-ke-tuo-zhan-wu"
+    },
+    {
+      "id": "oshw_cad_cutout_clearance_params",
+      "path": "assets/reference_gallery/07_oshwhub_design_drawings/oshw_cad_cutout_clearance_params.jpg",
+      "kind": "design_enclosure_cad",
+      "title_zh": "嘉立创外壳CAD精确开孔公差参数图(13.0x6.1mm)",
+      "domains": [
+        "设计图/开孔公差CAD"
+      ],
+      "visible_components": [
+        "usba_cutout_13x6_1mm",
+        "center_offset_17_5mm",
+        "k4_35x26_extrusion"
+      ],
+      "geometry_lessons": "实测工程开孔基准：标准USB-A母座对应铝壳开孔13.0x6.1mm(单边间隙0.25-0.5mm)，精确居中于35mm壳宽(偏移17.5mm)。",
+      "resolution": [
+        960,
+        513
+      ],
+      "bytes": 41914,
+      "source": "OSHWHub (立创开源硬件平台)",
+      "source_url": "https://oshwhub.com/course-examples/lv-ke-tuo-zhan-wu",
+      "image_url": "https://image.lceda.cn/oshwhub/pullImage/f56c0885c24f4444b8c007ed630141c2.png",
+      "license": "OSHWHub Open-Source Hardware Reference",
+      "author": "lv-ke-tuo-zhan-wu"
+    }
+  ]
+}

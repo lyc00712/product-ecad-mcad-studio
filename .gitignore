@@ -8,6 +8,7 @@ venv/
 # Local KB, downloaded 3D asset caches, Track-A reference photos & user inbox
 .part_kb/
 .ecad_assets/
+.evo_data/
 refs/
 inbox_models/
 dev_tests/test_artifacts/
@@ -19,6 +20,7 @@ dev_tests/blender_output/
 docs/images/v1_1/*.blend
 docs/images/v1_1/*.glb
 docs/images/v1_1/*.json
+docs/images/v1_2/*.json
 
 # OS junk
 .DS_Store

@@ -1,12 +1,22 @@
-# Validation & Verification Report: `product-ecad-mcad-studio` (v1.1.0)
+# Validation & Verification Report: `product-ecad-mcad-studio` (v1.2.0)
 
-- **Skill Package Path**: `product-ecad-mcad-studio/`
+- **Skill Package Path**: `product-ecad-mcad-studio/` (`95` pure open-standard files; packaged `.skill`/`.zip`: `3,951,071 B`, SHA-256 `b0c79aba06d74f0c76d6e6b0460c52b8a848c321239d778cbf3ffc9c569db333`)
 - **Specification Target**: [Agent Skills Open Specification](https://agentskills.io/specification)
-- **Verification Environment**: Windows 11, Python 3.12.10 (Pillow 13.0.0), Blender 5.3.1
+- **Verification Environment**: Windows 11, Python 3.12.10 (Pillow 13.0.0), Blender 5.3.1, Cortico Self-Evolution (`evo` ledger `oshwhub-visual-anatomy-v1.2` = `pass`)
+
+## 0. `v1.2.0` Visual Anatomy & Micro/Macro/Mesh Evolution Summary
+
+- **Real Hardware Visual Study**: Audited **52** high-resolution hardware photos & engineering design drawings (OSHWHub `oshwhub.com` + Wikimedia Commons open-license macros) across all 8 domains.
+- **Bundled Reference Gallery**: **38** curated visually-audited photos & OSHWHub schematics/PCB/CAD drawings (`3.61 MB`, every image `<512 KB`, 100% indexed in `assets/reference_gallery/gallery_index.json`).
+- **Cortico Experience Cards**: **6** compact cards (`291–344` tokens each, strictly `<=350` tokens) in `assets/experience_cards/index.json` + `references/visual-anatomy-atlas.md`.
+- **Automated Suites**: `dev_tests/validate_skill.py` **94 / 94 PASS** (`SKILL.md`: 83 lines / 11,683 B, 10 references, 13 JSONs, 27 scripts); `dev_tests/test_scripts.py` **15 / 15 PASS**; `skill-creator` validator **`✅ Skill is valid!`**.
+- **Blender 5.3.1 `v1.2.0` Atlas Renders (`1600×1200` Cycles, 5-Round Visual QA = 100% PASS, `visible_bare_box_count = 0`)**:
+  - `docs/images/v1_2/micro_pcb_atlas.png` — 28 micro PCB components (301 objects), white courtyards & refdes silkscreen, exposed silver pads, concave SMD solder menisci, SONGLE relay, MKP X2, unobstructed holed TO-220, 6-hole flat RF shield can, 2-hole copper busbar, hollow USB-C 16P, true-gold pin header.
+  - `docs/images/v1_2/macro_thermal_mesh_atlas.png` — 11 macro thermal/mesh/structural assemblies (145 objects): 9-blade cambered twisted-airfoil axial fan, 36-blade centrifugal blower + copper fins, concentric wire guard, hexagonal honeycomb mesh, `-42°` angled louver grille, 60° staggered perforated speaker mesh, copper heatpipe fin-stack, VCM camera + amber FPC, Qi spiral coil, coin motor, and split-extruded aluminum cutaway with slid-in PCB.
 
 ---
 
-## 1. Open-Standard & Package Purity Validation (`dev_tests/validate_skill.py`)
+## 1. Open-Standard & Package Purity Validation (`dev_tests/validate_skill.py`) — v1.1.0 Baseline & v1.2.0 Superset
 
 | Check Category | Result | Evidence |
 |---|---|---|
