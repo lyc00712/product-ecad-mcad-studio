@@ -20,6 +20,13 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 MM = 0.001
 SKILL_ROOT = Path(__file__).resolve().parent.parent.parent
 RECIPES_DIR = SKILL_ROOT / "assets" / "package_recipes"
+PBR_TABLE_PATH = SKILL_ROOT / "assets" / "pbr_physical_table.json"
+
+
+def load_pbr_table() -> Dict[str, Any]:
+    if PBR_TABLE_PATH.is_file():
+        return json.loads(PBR_TABLE_PATH.read_text(encoding="utf-8"))
+    return {}
 
 
 def _require_bpy():
@@ -42,13 +49,14 @@ def load_recipes() -> Dict[str, Any]:
 
 
 class FineMaterialBank:
-    """Shared PBR materials & image-textured marking materials (Blender 4.x/5.x safe)."""
+    """Physically calibrated anti-plastic PBR shader bank (OpenPBR F82 + CC0 physically-based-api + micro-surface nodes)."""
 
     def __init__(self, texture_paths: Optional[Dict[str, str]] = None, pbr_maps: Optional[Dict[str, Dict[str, str]]] = None):
         bpy, _, _, _ = _require_bpy()
         self.bpy = bpy
         self.textures = texture_paths or {}
         self.pbr_maps = pbr_maps or {}
+        self.pbr_table = load_pbr_table()
         self._cache: Dict[str, Any] = {}
 
         # Import model_importer helper for CC0 PBR wiring
@@ -57,6 +65,154 @@ class FineMaterialBank:
             sys.path.insert(0, sdir)
         import model_importer
         self.importer = model_importer
+
+    @staticmethod
+    def _rgba_mix_sockets(mix_node):
+        in_fac = mix_node.inputs[0]
+        in_a = next((s for s in mix_node.inputs if s.name == "A" and s.enabled), mix_node.inputs[6])
+        in_b = next((s for s in mix_node.inputs if s.name == "B" and s.enabled), mix_node.inputs[7])
+        out_r = next((s for s in mix_node.outputs if s.name == "Result" and s.enabled), mix_node.outputs[2])
+        return in_fac, in_a, in_b, out_r
+
+    @staticmethod
+    def _infer_surface_profile(name: str, metallic: float, roughness: float) -> str:
+        low = name.lower()
+        if "pcb" in low or "soldermask" in low:
+            return "pcb_soldermask"
+        if "lens" in low or "glass" in low:
+            return "glass_optical"
+        if "led" in low:
+            return "led_emissive"
+        if "solder" in low or "tin" in low:
+            return "solder_reflow"
+        if "anod" in low:
+            return "anodized_alu"
+        if "copper" in low and "enamel" in low:
+            return "enameled_copper"
+        if "gold" in low:
+            return "gold_plated"
+        if "nickel" in low or "steel" in low or "shield" in low:
+            return "nickel_steel"
+        if metallic >= 0.7:
+            return "brushed_metal"
+        if "ferrite" in low or "inductor" in low:
+            return "ferrite_sintered"
+        if "epoxy" in low or "smd_res" in low or "ic_" in low:
+            return "ic_epoxy"
+        if "mlcc" in low or "mov_" in low:
+            return "ceramic_glazed"
+        if "alumina" in low or "ceramic" in low or "crystal" in low:
+            return "ceramic_matte"
+        if "rubber" in low or "silicone" in low or "thermalpad" in low:
+            return "rubber_matte"
+        if any(k in low for k in ("mkp", "relay", "kapton", "fpc", "tantalum", "elec_")):
+            return "polymer_satin"
+        return "polymer_matte"
+
+    def _wire_micro_surface(
+        self,
+        mat,
+        bsdf,
+        color: Tuple[float, float, float, float],
+        metallic: float,
+        roughness: float,
+        profile: str,
+        enable_bevel: bool = True,
+    ) -> None:
+        """Build Object-space procedural micro-roughness, micro-bump, AO crevice & Bevel edge catchlights."""
+        nodes = mat.node_tree.nodes
+        links = mat.node_tree.links
+
+        if profile in ("glass_optical", "led_emissive"):
+            return
+
+        # Profile physical parameters: (scale_vec, noise_detail, noise_rough, distortion, r_lo, r_hi, bump_str, bump_dist, bevel_r, ao_floor, ao_dist)
+        cfg = {
+            "brushed_metal":    ((420.0, 26.0, 420.0),  8.0, 0.62, 0.15, max(0.10, roughness - 0.065), min(0.65, roughness + 0.065), 0.042, 0.00030, 0.00018, 0.80, 0.006),
+            "nickel_steel":     ((260.0, 72.0, 260.0),  7.0, 0.60, 0.12, max(0.11, roughness - 0.055), min(0.55, roughness + 0.055), 0.032, 0.00025, 0.00015, 0.82, 0.005),
+            "solder_reflow":    ((520.0, 520.0, 520.0), 6.0, 0.55, 0.45, max(0.09, roughness - 0.060), min(0.42, roughness + 0.050), 0.036, 0.00022, 0.00008, 0.78, 0.004),
+            "enameled_copper":  ((300.0, 300.0, 300.0), 6.0, 0.55, 0.18, max(0.11, roughness - 0.045), min(0.40, roughness + 0.045), 0.024, 0.00020, 0.00012, 0.82, 0.005),
+            "gold_plated":      ((360.0, 120.0, 360.0), 5.0, 0.52, 0.10, max(0.09, roughness - 0.040), min(0.32, roughness + 0.040), 0.020, 0.00018, 0.00012, 0.84, 0.004),
+            "anodized_alu":     ((1500.0, 1500.0, 1500.0), 8.0, 0.68, 0.05, max(0.18, roughness - 0.050), min(0.52, roughness + 0.055), 0.048, 0.00024, 0.00020, 0.78, 0.007),
+            "ic_epoxy":         ((2200.0, 2200.0, 2200.0), 10.0, 0.74, 0.08, max(0.44, roughness - 0.060), min(0.72, roughness + 0.090), 0.075, 0.00025, 0.00012, 0.68, 0.005),
+            "ferrite_sintered": ((1650.0, 1650.0, 1650.0), 11.0, 0.80, 0.15, max(0.54, roughness - 0.060), min(0.82, roughness + 0.090), 0.105, 0.00038, 0.00016, 0.65, 0.006),
+            "ceramic_glazed":   ((420.0, 420.0, 420.0), 6.0, 0.58, 0.20, max(0.16, roughness - 0.050), min(0.45, roughness + 0.060), 0.026, 0.00020, 0.00010, 0.78, 0.004),
+            "ceramic_matte":    ((1800.0, 1800.0, 1800.0), 9.0, 0.70, 0.10, max(0.46, roughness - 0.060), min(0.74, roughness + 0.080), 0.058, 0.00025, 0.00014, 0.74, 0.005),
+            "polymer_matte":    ((1400.0, 1400.0, 1400.0), 8.0, 0.66, 0.08, max(0.36, roughness - 0.060), min(0.68, roughness + 0.080), 0.052, 0.00025, 0.00016, 0.72, 0.006),
+            "polymer_satin":    ((560.0, 560.0, 560.0), 6.0, 0.56, 0.10, max(0.18, roughness - 0.045), min(0.48, roughness + 0.055), 0.022, 0.00020, 0.00014, 0.78, 0.006),
+            "rubber_matte":     ((1900.0, 1900.0, 1900.0), 9.0, 0.76, 0.12, max(0.66, roughness - 0.060), min(0.92, roughness + 0.070), 0.078, 0.00030, 0.00018, 0.68, 0.006),
+            "pcb_soldermask":   ((620.0, 620.0, 620.0), 5.0, 0.52, 0.05, max(0.22, roughness - 0.050), min(0.44, roughness + 0.050), 0.026, 0.00018, 0.00012, 0.80, 0.005),
+        }.get(profile)
+        if cfg is None:
+            return
+
+        sc_vec, n_det, n_rgh, n_dist, r_lo, r_hi, b_str, b_dist, bev_r, ao_floor, ao_dist = cfg
+
+        tex_coord = nodes.new("ShaderNodeTexCoord")
+        mapping = nodes.new("ShaderNodeMapping")
+        mapping.inputs["Scale"].default_value = sc_vec
+        links.new(tex_coord.outputs["Object"], mapping.inputs["Vector"])
+
+        noise = nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = 1.0
+        noise.inputs["Detail"].default_value = n_det
+        noise.inputs["Roughness"].default_value = n_rgh
+        if "Distortion" in noise.inputs:
+            noise.inputs["Distortion"].default_value = n_dist
+        links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
+
+        # 1. Procedural micro-roughness variation (never flat scalar!)
+        mr_rough = nodes.new("ShaderNodeMapRange")
+        mr_rough.inputs["From Min"].default_value = 0.28
+        mr_rough.inputs["From Max"].default_value = 0.72
+        mr_rough.inputs["To Min"].default_value = r_lo
+        mr_rough.inputs["To Max"].default_value = r_hi
+        links.new(noise.outputs["Fac"], mr_rough.inputs["Value"])
+        links.new(mr_rough.outputs["Result"], bsdf.inputs["Roughness"])
+
+        # 2. Micro-bump + Cycles Bevel micro-edge catchlight
+        bump = nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = b_str
+        bump.inputs["Distance"].default_value = b_dist
+        links.new(noise.outputs["Fac"], bump.inputs["Height"])
+
+        if enable_bevel and bev_r > 0.0:
+            try:
+                bevel = nodes.new("ShaderNodeBevel")
+                bevel.samples = 4
+                bevel.inputs["Radius"].default_value = bev_r
+                links.new(bevel.outputs["Normal"], bump.inputs["Normal"])
+            except Exception:
+                pass
+        links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+        # 3. Subtle Ambient Occlusion crevice grounding + tiny albedo variation
+        try:
+            ao = nodes.new("ShaderNodeAmbientOcclusion")
+            ao.samples = 8
+            ao.inputs["Distance"].default_value = ao_dist
+            ao.inputs["Color"].default_value = color
+            mr_ao = nodes.new("ShaderNodeMapRange")
+            mr_ao.inputs["From Min"].default_value = 0.0
+            mr_ao.inputs["From Max"].default_value = 1.0
+            mr_ao.inputs["To Min"].default_value = ao_floor
+            mr_ao.inputs["To Max"].default_value = 1.0
+            links.new(ao.outputs["AO"], mr_ao.inputs["Value"])
+
+            mix_col = nodes.new("ShaderNodeMix")
+            mix_col.data_type = "RGBA"
+            mix_col.blend_type = "MULTIPLY"
+            in_fac, in_a, in_b, out_r = self._rgba_mix_sockets(mix_col)
+            in_fac.default_value = 1.0
+            in_a.default_value = color
+            comb = nodes.new("ShaderNodeCombineColor")
+            links.new(mr_ao.outputs["Result"], comb.inputs["Red"])
+            links.new(mr_ao.outputs["Result"], comb.inputs["Green"])
+            links.new(mr_ao.outputs["Result"], comb.inputs["Blue"])
+            links.new(comb.outputs["Color"], in_b)
+            links.new(out_r, bsdf.inputs["Base Color"])
+        except Exception:
+            bsdf.inputs["Base Color"].default_value = color
 
     def get(
         self,
@@ -68,6 +224,15 @@ class FineMaterialBank:
         emission: Optional[Tuple[float, float, float, float]] = None,
         emission_strength: float = 0.0,
         pbr_key: Optional[str] = None,
+        f82_tint: Optional[Tuple[float, float, float, float]] = None,
+        ior: float = 1.50,
+        specular_ior_level: Optional[float] = None,
+        anisotropic: float = 0.0,
+        coat_roughness: float = 0.14,
+        coat_ior: float = 1.52,
+        coat_tint: Optional[Tuple[float, float, float, float]] = None,
+        sheen: float = 0.0,
+        surface_profile: Optional[str] = None,
     ):
         if name in self._cache:
             return self._cache[name]
@@ -76,17 +241,63 @@ class FineMaterialBank:
             mat.use_nodes = True
         nodes = mat.node_tree.nodes
         links = mat.node_tree.links
-        bsdf = next((n for n in nodes if n.type == "BSDF_PRINCIPLED"), None) or nodes.new("ShaderNodeBsdfPrincipled")
-        out = next((n for n in nodes if n.type == "OUTPUT_MATERIAL"), None) or nodes.new("ShaderNodeOutputMaterial")
-        if not any(lk.from_node == bsdf and lk.to_node == out for lk in links):
-            links.new(bsdf.outputs[0], out.inputs[0])
+        # Rebuild clean node tree to prevent stale stacked links
+        nodes.clear()
+        bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+        out = nodes.new("ShaderNodeOutputMaterial")
+        links.new(bsdf.outputs[0], out.inputs[0])
+
+        profile = surface_profile or self._infer_surface_profile(name, metallic, roughness)
 
         bsdf.inputs["Base Color"].default_value = color
         bsdf.inputs["Metallic"].default_value = metallic
         bsdf.inputs["Roughness"].default_value = roughness
+        if "IOR" in bsdf.inputs:
+            bsdf.inputs["IOR"].default_value = ior
+
+        # Calibrate dielectric Specular IOR Level to eliminate oily plastic sheen
+        if specular_ior_level is None:
+            spec_defaults = {
+                "ic_epoxy": 0.34,
+                "ferrite_sintered": 0.32,
+                "rubber_matte": 0.28,
+                "ceramic_matte": 0.36,
+                "polymer_matte": 0.38,
+                "polymer_satin": 0.44,
+                "ceramic_glazed": 0.46,
+                "pcb_soldermask": 0.48,
+            }
+            specular_ior_level = spec_defaults.get(profile, 0.50)
+        for sk in ("Specular IOR Level", "Specular"):
+            if sk in bsdf.inputs:
+                bsdf.inputs[sk].default_value = specular_ior_level
+
+        # OpenPBR F82 grazing metallic edge tint (Blender 4.x/5.x RGBA Specular Tint socket)
+        if f82_tint is not None and "Specular Tint" in bsdf.inputs:
+            st = bsdf.inputs["Specular Tint"]
+            try:
+                if hasattr(st.default_value, "__len__") and len(st.default_value) == 4:
+                    st.default_value = f82_tint
+            except Exception:
+                pass
+
+        if anisotropic > 0.0 and "Anisotropic" in bsdf.inputs:
+            bsdf.inputs["Anisotropic"].default_value = anisotropic
         for ck in ("Coat Weight", "Clearcoat"):
             if ck in bsdf.inputs:
                 bsdf.inputs[ck].default_value = coat
+        for crk in ("Coat Roughness", "Clearcoat Roughness"):
+            if crk in bsdf.inputs:
+                bsdf.inputs[crk].default_value = coat_roughness
+        if "Coat IOR" in bsdf.inputs:
+            bsdf.inputs["Coat IOR"].default_value = coat_ior
+        if coat_tint is not None and "Coat Tint" in bsdf.inputs:
+            bsdf.inputs["Coat Tint"].default_value = coat_tint
+        if sheen > 0.0 and "Sheen Weight" in bsdf.inputs:
+            bsdf.inputs["Sheen Weight"].default_value = sheen
+            if "Sheen Roughness" in bsdf.inputs:
+                bsdf.inputs["Sheen Roughness"].default_value = 0.65
+
         if emission is not None:
             for ek in ("Emission Color", "Emission"):
                 if ek in bsdf.inputs:
@@ -95,20 +306,32 @@ class FineMaterialBank:
                 bsdf.inputs["Emission Strength"].default_value = emission_strength
         mat.diffuse_color = color
 
+        # Procedural micro-surface detail (micro-roughness + bump + AO + Bevel)
         if pbr_key and pbr_key in self.pbr_maps and self.pbr_maps[pbr_key]:
-            # Wire CC0 roughness/normal (keep calibrated metallic tint on metals)
             maps = dict(self.pbr_maps[pbr_key])
             if metallic > 0.7:
                 maps.pop("color", None)
             self.importer.apply_pbr_texture_set(mat, maps, uv_scale=(2.0, 2.0, 2.0), base_metallic=metallic, normal_strength=0.35)
+        else:
+            self._wire_micro_surface(mat, bsdf, color, metallic, roughness, profile)
 
         self._cache[name] = mat
         return mat
 
-    def get_textured_label(self, name: str, image_path: Optional[str], fallback_color: Tuple[float, float, float, float], roughness: float = 0.34, coat: float = 0.15):
+    def get_textured_label(
+        self,
+        name: str,
+        image_path: Optional[str],
+        fallback_color: Tuple[float, float, float, float],
+        roughness: float = 0.46,
+        coat: float = 0.04,
+        surface_profile: Optional[str] = None,
+        alpha_stencil: bool = True,
+    ):
         if name in self._cache:
             return self._cache[name]
-        mat = self.get(name, fallback_color, metallic=0.0, roughness=roughness, coat=coat)
+        prof = surface_profile or self._infer_surface_profile(name, 0.0, roughness)
+        mat = self.get(name, fallback_color, metallic=0.0, roughness=roughness, coat=coat, surface_profile=prof)
         if image_path and Path(image_path).exists():
             nodes = mat.node_tree.nodes
             links = mat.node_tree.links
@@ -116,36 +339,50 @@ class FineMaterialBank:
             img = self.bpy.data.images.load(image_path, check_existing=True)
             tex = nodes.new("ShaderNodeTexImage")
             tex.image = img
-            links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+            # Feed label texture into AO multiplier if present so printed faces retain crevice shading
+            ao_mix = next((n for n in nodes if n.type == "MIX" and getattr(n, "blend_type", "") == "MULTIPLY"), None)
+            if ao_mix is not None:
+                _, in_a, _, _ = self._rgba_mix_sockets(ao_mix)
+                links.new(tex.outputs["Color"], in_a)
+            else:
+                links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+            if alpha_stencil and "Alpha" in bsdf.inputs and "Alpha" in tex.outputs:
+                links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
+                if hasattr(mat, "blend_method"):
+                    try:
+                        mat.blend_method = "BLEND"
+                    except Exception:
+                        pass
         return mat
 
     def core_palette(self) -> Dict[str, Any]:
+        # Grounded in AntonPalmqvist/physically-based-api (CC0-1.0) linear sRGB + OpenPBR F82
         return {
-            "solder": self.get("Solder_Tin", (0.78, 0.80, 0.83, 1.0), metallic=0.95, roughness=0.22),
-            "alu": self.get("Aluminum_Brushed", (0.80, 0.82, 0.85, 1.0), metallic=0.94, roughness=0.24, pbr_key="brushed_metal"),
-            "copper": self.get("Copper_Enameled", (0.86, 0.40, 0.15, 1.0), metallic=0.95, roughness=0.20),
-            "brass": self.get("Brass_Terminal", (0.84, 0.65, 0.23, 1.0), metallic=0.93, roughness=0.24),
-            "epoxy": self.get("Body_Epoxy_Matte", (0.036, 0.038, 0.044, 1.0), metallic=0.0, roughness=0.38),
-            "smd_res": self.get("SMD_Resistor_DarkCoat", (0.045, 0.048, 0.055, 1.0), metallic=0.0, roughness=0.36),
-            "mlcc": self.get("MLCC_TanCeramic", (0.70, 0.50, 0.25, 1.0), metallic=0.0, roughness=0.26, coat=0.30),
-            "ferrite": self.get("Ferrite_MnZn_Dark", (0.085, 0.090, 0.100, 1.0), metallic=0.20, roughness=0.56),
-            "pbt": self.get("PBT_Bakelite_Tray", (0.24, 0.12, 0.065, 1.0), metallic=0.0, roughness=0.42),
-            "nylon_w": self.get("Nylon_White", (0.88, 0.87, 0.82, 1.0), metallic=0.0, roughness=0.40),
-            "nylon_b": self.get("Nylon_Black", (0.032, 0.034, 0.038, 1.0), metallic=0.0, roughness=0.44),
-            "thermal_pad": self.get("ThermalPad_Silicone", (0.38, 0.64, 0.76, 1.0), metallic=0.0, roughness=0.60),
-            "mov_blue": self.get("MOV_BlueCeramic", (0.08, 0.28, 0.72, 1.0), metallic=0.0, roughness=0.26, coat=0.45),
-            "ceramic_w": self.get("Fuse_CeramicWhite", (0.86, 0.85, 0.80, 1.0), metallic=0.0, roughness=0.44),
-            "kapton": self.get("Transformer_KaptonYellow", (0.90, 0.66, 0.05, 1.0), metallic=0.0, roughness=0.22, coat=0.35),
-            "mkp_y": self.get("MKP_Yellow", (0.88, 0.68, 0.07, 1.0), metallic=0.0, roughness=0.28),
-            "mkp_b": self.get("MKP_Black", (0.055, 0.058, 0.065, 1.0), metallic=0.0, roughness=0.28),
-            "mkp_r": self.get("MKP_Red", (0.60, 0.11, 0.08, 1.0), metallic=0.0, roughness=0.28),
-            "rubber": self.get("Rubber_Dark", (0.022, 0.022, 0.025, 1.0), metallic=0.0, roughness=0.82),
-            "silicone_w": self.get("Silicone_White", (0.88, 0.87, 0.84, 1.0), metallic=0.0, roughness=0.56),
-            "wire_red": self.get("Wire_HV_Red", (0.76, 0.08, 0.06, 1.0), metallic=0.0, roughness=0.38),
-            "wire_brown": self.get("Wire_HV_Brown", (0.36, 0.16, 0.07, 1.0), metallic=0.0, roughness=0.40),
-            "wire_blk": self.get("Wire_Signal_Black", (0.03, 0.032, 0.036, 1.0), metallic=0.0, roughness=0.44),
-            "wire_ribbon": self.get("Wire_Ribbon_Grey", (0.52, 0.54, 0.58, 1.0), metallic=0.0, roughness=0.46),
-            "led_red": self.get("LED_RedGlow", (0.95, 0.03, 0.01, 1.0), roughness=0.18, emission=(1.0, 0.04, 0.01, 1.0), emission_strength=4.8),
+            "solder": self.get("Solder_Tin", (0.760, 0.780, 0.810, 1.0), metallic=1.0, roughness=0.18, f82_tint=(0.860, 0.880, 0.910, 1.0), surface_profile="solder_reflow"),
+            "alu": self.get("Aluminum_Brushed", (0.916, 0.923, 0.924, 1.0), metallic=1.0, roughness=0.25, f82_tint=(0.910, 0.936, 0.959, 1.0), anisotropic=0.55, pbr_key="brushed_metal", surface_profile="brushed_metal"),
+            "copper": self.get("Copper_Enameled", (0.932, 0.623, 0.522, 1.0), metallic=1.0, roughness=0.20, f82_tint=(0.982, 0.947, 0.945, 1.0), coat=0.68, coat_roughness=0.11, coat_ior=1.56, coat_tint=(0.90, 0.44, 0.14, 1.0), surface_profile="enameled_copper"),
+            "brass": self.get("Brass_Terminal", (0.910, 0.778, 0.423, 1.0), metallic=1.0, roughness=0.22, f82_tint=(0.952, 0.979, 1.0, 1.0), anisotropic=0.30, surface_profile="brushed_metal"),
+            "epoxy": self.get("Body_Epoxy_Matte", (0.024, 0.026, 0.030, 1.0), metallic=0.0, roughness=0.58, ior=1.54, specular_ior_level=0.30, surface_profile="ic_epoxy"),
+            "smd_res": self.get("SMD_Resistor_DarkCoat", (0.030, 0.033, 0.038, 1.0), metallic=0.0, roughness=0.54, ior=1.54, specular_ior_level=0.30, surface_profile="ic_epoxy"),
+            "mlcc": self.get("MLCC_TanCeramic", (0.580, 0.390, 0.185, 1.0), metallic=0.0, roughness=0.28, ior=1.50, specular_ior_level=0.44, coat=0.38, coat_roughness=0.15, surface_profile="ceramic_glazed"),
+            "ferrite": self.get("Ferrite_MnZn_Dark", (0.048, 0.052, 0.058, 1.0), metallic=0.08, roughness=0.66, ior=1.65, specular_ior_level=0.30, surface_profile="ferrite_sintered"),
+            "pbt": self.get("PBT_Bakelite_Tray", (0.190, 0.092, 0.048, 1.0), metallic=0.0, roughness=0.52, ior=1.54, specular_ior_level=0.36, surface_profile="polymer_matte"),
+            "nylon_w": self.get("Nylon_White", (0.800, 0.785, 0.735, 1.0), metallic=0.0, roughness=0.48, ior=1.53, specular_ior_level=0.36, surface_profile="polymer_matte"),
+            "nylon_b": self.get("Nylon_Black", (0.020, 0.022, 0.026, 1.0), metallic=0.0, roughness=0.54, ior=1.53, specular_ior_level=0.32, surface_profile="polymer_matte"),
+            "thermal_pad": self.get("ThermalPad_Silicone", (0.340, 0.580, 0.700, 1.0), metallic=0.0, roughness=0.68, ior=1.48, specular_ior_level=0.30, sheen=0.16, surface_profile="rubber_matte"),
+            "mov_blue": self.get("MOV_BlueCeramic", (0.065, 0.240, 0.660, 1.0), metallic=0.0, roughness=0.26, ior=1.50, specular_ior_level=0.46, coat=0.48, coat_roughness=0.14, surface_profile="ceramic_glazed"),
+            "ceramic_w": self.get("Fuse_CeramicWhite", (0.850, 0.840, 0.795, 1.0), metallic=0.0, roughness=0.56, ior=1.50, specular_ior_level=0.36, surface_profile="ceramic_matte"),
+            "kapton": self.get("Transformer_KaptonYellow", (0.830, 0.440, 0.040, 1.0), metallic=0.0, roughness=0.22, ior=1.50, specular_ior_level=0.48, coat=0.45, coat_roughness=0.12, surface_profile="polymer_satin"),
+            "mkp_y": self.get("MKP_Yellow", (0.840, 0.620, 0.065, 1.0), metallic=0.0, roughness=0.34, ior=1.492, specular_ior_level=0.42, surface_profile="polymer_satin"),
+            "mkp_b": self.get("MKP_Black", (0.048, 0.050, 0.056, 1.0), metallic=0.0, roughness=0.36, ior=1.492, specular_ior_level=0.40, surface_profile="polymer_satin"),
+            "mkp_r": self.get("MKP_Red", (0.560, 0.095, 0.070, 1.0), metallic=0.0, roughness=0.34, ior=1.492, specular_ior_level=0.42, surface_profile="polymer_satin"),
+            "rubber": self.get("Rubber_Dark", (0.023, 0.023, 0.025, 1.0), metallic=0.0, roughness=0.78, ior=1.50, specular_ior_level=0.28, sheen=0.18, surface_profile="rubber_matte"),
+            "silicone_w": self.get("Silicone_White", (0.850, 0.840, 0.810, 1.0), metallic=0.0, roughness=0.64, ior=1.48, specular_ior_level=0.30, sheen=0.15, surface_profile="rubber_matte"),
+            "wire_red": self.get("Wire_HV_Red", (0.720, 0.070, 0.055, 1.0), metallic=0.0, roughness=0.42, ior=1.542, specular_ior_level=0.40, surface_profile="polymer_satin"),
+            "wire_brown": self.get("Wire_HV_Brown", (0.340, 0.145, 0.062, 1.0), metallic=0.0, roughness=0.44, ior=1.542, specular_ior_level=0.40, surface_profile="polymer_satin"),
+            "wire_blk": self.get("Wire_Signal_Black", (0.028, 0.030, 0.034, 1.0), metallic=0.0, roughness=0.48, ior=1.542, specular_ior_level=0.36, surface_profile="polymer_matte"),
+            "wire_ribbon": self.get("Wire_Ribbon_Grey", (0.480, 0.500, 0.540, 1.0), metallic=0.0, roughness=0.50, ior=1.542, specular_ior_level=0.38, surface_profile="polymer_matte"),
+            "led_red": self.get("LED_RedGlow", (0.95, 0.03, 0.01, 1.0), roughness=0.18, emission=(1.0, 0.04, 0.01, 1.0), emission_strength=4.2, surface_profile="led_emissive"),
         }
 
 
@@ -190,19 +427,26 @@ def _cbox(name: str, cx: float, cy: float, z0: float, sx: float, sy: float, sz: 
     return _child_mesh(name, bm, parent, col, mat)
 
 
-def _ccyl(name: str, cx: float, cy: float, z0: float, r: float, h: float, parent, col, mat, segs: int = 28, axis: str = "Z"):
-    _, bmesh, Matrix, _ = _require_bpy()
+def _ccyl(name: str, cx: float, cy: float, z0: float, r: float, h: float, parent, col, mat, segs: int = 28, axis: str = "Z", smooth_caps: bool = False):
+    _, bmesh, Matrix, Vector = _require_bpy()
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=segs, radius1=r * MM, radius2=r * MM, depth=h * MM)
     if axis == "X":
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2.0, 3, "Y"))
         bmesh.ops.translate(bm, vec=(cx * MM, cy * MM, (z0 + r) * MM), verts=bm.verts)
+        ax_vec = Vector((1.0, 0.0, 0.0))
     elif axis == "Y":
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2.0, 3, "X"))
         bmesh.ops.translate(bm, vec=(cx * MM, cy * MM, (z0 + r) * MM), verts=bm.verts)
+        ax_vec = Vector((0.0, 1.0, 0.0))
     else:
         bmesh.ops.translate(bm, vec=(cx * MM, cy * MM, (z0 + h / 2.0) * MM), verts=bm.verts)
-    return _child_mesh(name, bm, parent, col, mat, smooth=True)
+        ax_vec = Vector((0.0, 0.0, 1.0))
+    bm.normal_update()
+    # Smooth ONLY curved cylindrical side walls; keep flat end caps sharp so cylinders never shade like balls!
+    for f in bm.faces:
+        f.smooth = True if smooth_caps else (abs(f.normal.dot(ax_vec)) < 0.72)
+    return _child_mesh(name, bm, parent, col, mat, smooth=False)
 
 
 def _cring(name: str, cx: float, cy: float, z0: float, ro: float, ri: float, h: float, parent, col, mat, segs: int = 40):
@@ -223,7 +467,110 @@ def _cring(name: str, cx: float, cy: float, z0: float, ro: float, ri: float, h: 
         bm.faces.new((vto[i], vto[j], vti[j], vti[i]))
         bm.faces.new((vbi[i], vbi[j], vbo[j], vbo[i]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return _child_mesh(name, bm, parent, col, mat, smooth=True)
+    bm.normal_update()
+    # Smooth ONLY curved inner/outer ring walls; keep flat top/bottom faces crisp (fixes puffy buzzer/cap edges!)
+    for f in bm.faces:
+        f.smooth = abs(f.normal.z) < 0.72
+    return _child_mesh(name, bm, parent, col, mat, smooth=False)
+
+
+def build_realistic_pcb_board(
+    name: str,
+    pcb_w: float,
+    pcb_d: float,
+    pcb_t: float,
+    center_mm: Sequence[float],
+    col,
+    mats: FineMaterialBank,
+    pcb_tex: Dict[str, Any],
+    solder_mask_color: str = "green",
+    corner_chamfer_mm: float = 0.85,
+):
+    """Build a multi-material industrial 3D PCB: 4-map PBR top/bottom + woven tan FR-4 fiberglass cut edges."""
+    bpy, bmesh, _, _ = _require_bpy()
+    bm = bmesh.new()
+    hw, hd = pcb_w / 2.0, pcb_d / 2.0
+    ch = min(corner_chamfer_mm, hw * 0.15, hd * 0.15)
+    pts = [
+        (-hw + ch, -hd), (hw - ch, -hd), (hw, -hd + ch), (hw, hd - ch),
+        (hw - ch, hd), (-hw + ch, hd), (-hw, hd - ch), (-hw, -hd + ch),
+    ]
+    z_bot = center_mm[2] - pcb_t / 2.0
+    z_top = center_mm[2] + pcb_t / 2.0
+    vb = [bm.verts.new(((center_mm[0] + px) * MM, (center_mm[1] + py) * MM, z_bot * MM)) for px, py in pts]
+    vt = [bm.verts.new(((center_mm[0] + px) * MM, (center_mm[1] + py) * MM, z_top * MM)) for px, py in pts]
+    f_bot = bm.faces.new(tuple(reversed(vb)))
+    f_top = bm.faces.new(tuple(vt))
+    f_bot.material_index = 0
+    f_top.material_index = 0
+    for i in range(len(pts)):
+        j = (i + 1) % len(pts)
+        fs = bm.faces.new((vb[i], vb[j], vt[j], vt[i]))
+        fs.material_index = 1  # Woven tan-amber FR-4 fiberglass cut side wall!
+
+    uv_l = bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        for lp in f.loops:
+            u = ((lp.vert.co.x / MM - center_mm[0]) + hw) / pcb_w
+            v = ((lp.vert.co.y / MM - center_mm[1]) + hd) / pcb_d
+            lp[uv_l].uv = (max(0.0, min(1.0, u)), max(0.0, min(1.0, v)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(f"{name}_Mesh")
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    col.objects.link(obj)
+
+    base_col = {"black": (0.025, 0.028, 0.032, 1.0), "blue": (0.02, 0.06, 0.16, 1.0)}.get(solder_mask_color.lower(), (0.018, 0.135, 0.048, 1.0))
+    pcb_mat = mats.get(f"Mat_PCB_{name}", base_col, metallic=0.0, roughness=0.34, coat=0.22, coat_roughness=0.20, ior=1.52, specular_ior_level=0.45, surface_profile="pcb_soldermask")
+
+    # Wire full 4-map PBR (basecolor sRGB + metallic Non-Color + roughness Non-Color + bump Non-Color)
+    nodes = pcb_mat.node_tree.nodes
+    links = pcb_mat.node_tree.links
+    bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+    bc_path = pcb_tex.get("basecolor_path") or pcb_tex.get("basecolor")
+    mt_path = pcb_tex.get("metallic_path") or pcb_tex.get("metallic")
+    rg_path = pcb_tex.get("roughness_path") or pcb_tex.get("roughness")
+    bp_path = pcb_tex.get("bump_path") or pcb_tex.get("bump")
+
+    if bc_path and Path(bc_path).exists():
+        t_bc = nodes.new("ShaderNodeTexImage")
+        t_bc.image = bpy.data.images.load(bc_path, check_existing=True)
+        ao_mix = next((n for n in nodes if n.type == "MIX" and getattr(n, "blend_type", "") == "MULTIPLY"), None)
+        if ao_mix is not None:
+            _, in_a, _, _ = FineMaterialBank._rgba_mix_sockets(ao_mix)
+            links.new(t_bc.outputs["Color"], in_a)
+        else:
+            links.new(t_bc.outputs["Color"], bsdf.inputs["Base Color"])
+    if mt_path and Path(mt_path).exists():
+        t_m = nodes.new("ShaderNodeTexImage")
+        t_m.image = bpy.data.images.load(mt_path, check_existing=True)
+        t_m.image.colorspace_settings.name = "Non-Color"
+        links.new(t_m.outputs["Color"], bsdf.inputs["Metallic"])
+    if rg_path and Path(rg_path).exists():
+        t_r = nodes.new("ShaderNodeTexImage")
+        t_r.image = bpy.data.images.load(rg_path, check_existing=True)
+        t_r.image.colorspace_settings.name = "Non-Color"
+        links.new(t_r.outputs["Color"], bsdf.inputs["Roughness"])
+    if bp_path and Path(bp_path).exists():
+        t_b = nodes.new("ShaderNodeTexImage")
+        t_b.image = bpy.data.images.load(bp_path, check_existing=True)
+        t_b.image.colorspace_settings.name = "Non-Color"
+        pcb_bump = nodes.new("ShaderNodeBump")
+        pcb_bump.inputs["Strength"].default_value = 0.16
+        pcb_bump.inputs["Distance"].default_value = 0.00028
+        links.new(t_b.outputs["Color"], pcb_bump.inputs["Height"])
+        # Chain onto existing Bevel/Bump normal if present
+        cur_n = bsdf.inputs["Normal"].links[0].from_socket if bsdf.inputs["Normal"].is_linked else None
+        if cur_n is not None:
+            links.new(cur_n, pcb_bump.inputs["Normal"])
+        links.new(pcb_bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+    # Slot 1: Authentic matte woven tan-amber FR-4 fiberglass cut perimeter edge
+    fr4_edge = mats.get("FR4_Fiberglass_Edge", (0.440, 0.375, 0.195, 1.0), metallic=0.0, roughness=0.68, ior=1.52, specular_ior_level=0.32, surface_profile="ceramic_matte")
+    obj.data.materials.append(pcb_mat)
+    obj.data.materials.append(fr4_edge)
+    return obj
 
 
 def _uv_label_quad(name: str, cx: float, cy: float, z_top: float, sx: float, sy: float, parent, col, mat, facing: str = "Z"):
@@ -433,9 +780,10 @@ def build_component_fine(
         bmesh.ops.recalc_face_normals(bm_sl, faces=bm_sl.faces)
         tex_key = "elec_470uF_25V" if "470" in marking else "elec_220uF_16V"
         tex_path = mats.textures.get(tex_key)
-        smat = mats.get_textured_label(f"Mat_Sleeve_{tex_key}", tex_path, (0.06, 0.20, 0.54, 1.0), roughness=0.24, coat=0.45)
+        smat = mats.get_textured_label(f"Mat_Sleeve_{tex_key}", tex_path, (0.06, 0.20, 0.54, 1.0), roughness=0.26, coat=0.38, alpha_stencil=False)
         _child_mesh(f"{name}_ShrinkSleeve", bm_sl, parent, col, smat, smooth=True)
-        # Exposed brushed aluminum top rim + recessed K / cross pressure-relief score grooves
+        # Authentic crimped waist groove near base + rolled rim + recessed K-vent aluminum top
+        _cring(f"{name}_WaistCrimp", 0.0, 0.0, z_bot + 1.1, r * 0.96, r * 0.88, 0.55, parent, col, pal["alu"], segs=36)
         _cring(f"{name}_TopCrimpRim", 0.0, 0.0, z_top, r * 0.99, r * 0.80, 0.55, parent, col, smat, segs=36)
         _ccyl(f"{name}_AluTopDisc", 0.0, 0.0, z_top - 0.1, r * 0.82, 0.55, parent, col, pal["alu"], segs=32)
         # Cross/K score relief grooves engraved into top aluminum cap
@@ -594,39 +942,55 @@ def build_component_fine(
             _track(lmat, tex_path)
         _track(pal["epoxy"]); _track(pal["solder"]); _track(pal["thermal_pad"])
 
-    # 9. Extruded AL6063 Finned Heatsink — solid base + front mounting wall + 12 parallel extruded fins!
+    # 9. Extruded AL6063 Finned Heatsink — strictly honors comp["bbox_mm"] (never overflows compact enclosures!)
     elif kind == "heatsink":
         rec = (recipes.get("power_packages") or {}).get("Heatsink_AL6063_96x34x23")
-        sx, sy, sz = rec["sx"], rec["sy"], rec["sz"]
-        bt, wt, nf, ft = rec["base_t"], rec["back_wall_t"], rec["fin_count"], rec["fin_t"]
-        _cbox(f"{name}_BasePlate", 0.0, 0.0, 0.0, sx, sy, bt, parent, col, pal["alu"], bevel=0.25)
-        _cbox(f"{name}_FrontMountWall", 0.0, -sy / 2.0 + wt / 2.0, 0.0, sx, wt, sz, parent, col, pal["alu"], bevel=0.30)
-        y0 = -sy / 2.0 + wt + ft / 2.0 + 0.6
-        y1 = sy / 2.0 - ft / 2.0 - 0.4
+        sx = float(bbox[0]) if bbox[0] > 0 else float(rec["sx"])
+        sy = float(bbox[1]) if bbox[1] > 0 else float(rec["sy"])
+        sz = float(bbox[2]) if bbox[2] > 0 else float(rec["sz"])
+        bt = min(float(rec["base_t"]), max(1.4, sz * 0.16))
+        wt = min(float(rec["back_wall_t"]), max(1.6, sy * 0.22))
+        ft = min(float(rec["fin_t"]), max(0.75, sy * 0.08))
+        avail_y = max(2.0, sy - wt - 0.8)
+        nf = max(4, min(int(rec["fin_count"]), int(avail_y / max(1.5, ft * 2.05)) + 1))
+        _cbox(f"{name}_BasePlate", 0.0, 0.0, 0.0, sx, sy, bt, parent, col, pal["alu"], bevel=min(0.25, bt * 0.15))
+        # Mount wall along +Y (or -Y for induction cooker >= 50 mm wide) so compact TO-220 behind it contacts cleanly
+        wall_y = (-sy / 2.0 + wt / 2.0) if sx >= 40.0 else (sy / 2.0 - wt / 2.0)
+        _cbox(f"{name}_MountWall", 0.0, wall_y, 0.0, sx, wt, sz, parent, col, pal["alu"], bevel=min(0.25, wt * 0.15))
+        if sx >= 40.0:
+            y0 = -sy / 2.0 + wt + ft / 2.0 + 0.5
+            y1 = sy / 2.0 - ft / 2.0 - 0.35
+        else:
+            y0 = -sy / 2.0 + ft / 2.0 + 0.35
+            y1 = sy / 2.0 - wt - ft / 2.0 - 0.5
         for i in range(nf):
             fy = y0 + (y1 - y0) * (i / max(1, nf - 1))
-            _cbox(f"{name}_ExtrudedFin_{i + 1:02d}", 0.0, fy, bt - 0.1, sx, ft, sz - bt + 0.1, parent, col, pal["alu"], bevel=0.12)
-        for idx, lx in enumerate((-sx * 0.38, sx * 0.38)):
-            _ccyl(f"{name}_MountPin_{idx + 1}", lx, 0.0, -0.4, 1.1, 1.2, parent, col, pal["solder"], segs=12)
+            _cbox(f"{name}_ExtrudedFin_{i + 1:02d}", 0.0, fy, bt - 0.1, sx, ft, sz - bt + 0.1, parent, col, pal["alu"], bevel=min(0.10, ft * 0.15))
+        for idx, lx in enumerate((-sx * 0.36, sx * 0.36)):
+            _ccyl(f"{name}_MountPin_{idx + 1}", lx, 0.0, -0.4, min(1.1, sx * 0.06), 1.2, parent, col, pal["solder"], segs=12)
         _track(pal["alu"]); _track(pal["solder"])
 
-    # 10. Common-Mode Toroid EMI Choke — bobbin base + ferrite ring + 18 individual copper windings + 4 leads
+    # 10. Common-Mode Toroid EMI Choke — strictly scales inside comp["bbox_mm"] with copper bifilar turns + 4 leads
     elif kind == "cm_choke":
         rec = (recipes.get("electromechanical") or {}).get("CM_Choke_Toroid")
-        _cbox(f"{name}_BobbinBase", 0.0, 0.0, 0.3, rec["base_x"], rec["base_y"], rec["base_z"], parent, col, pal["nylon_b"], bevel=0.35)
-        _cring(f"{name}_FerriteToroid", 0.0, 0.0, rec["base_z"] + 0.4, rec["core_od"] / 2.0, rec["core_id"] / 2.0, rec["core_h"], parent, col, pal["ferrite"], segs=32)
-        # Dual bifilar copper winding turns wrapping left and right halves of the ferrite core
-        r_mid = (rec["core_od"] + rec["core_id"]) / 4.0
-        r_tube = (rec["core_od"] - rec["core_id"]) / 4.0 + 0.9
-        z_mid = rec["base_z"] + 0.4 + rec["core_h"] / 2.0
+        rec_h = float(rec["base_z"]) + 0.4 + float(rec["core_h"]) + 1.0
+        sc = min(float(bbox[0]) / float(rec["base_x"]), float(bbox[1]) / float(rec["base_y"]), float(bbox[2]) / rec_h)
+        sc = min(1.0, max(0.35, sc))
+        bx, by, bz = float(rec["base_x"]) * sc, float(rec["base_y"]) * sc, float(rec["base_z"]) * sc
+        cod, cid, ch = float(rec["core_od"]) * sc, float(rec["core_id"]) * sc, float(rec["core_h"]) * sc
+        wd = max(0.35, float(rec["wire_dia"]) * sc)
+        _cbox(f"{name}_BobbinBase", 0.0, 0.0, 0.25, bx, by, bz, parent, col, pal["nylon_b"], bevel=0.30 * sc)
+        _cring(f"{name}_FerriteToroid", 0.0, 0.0, bz + 0.35, cod / 2.0, cid / 2.0, ch, parent, col, pal["ferrite"], segs=32)
+        r_mid = (cod + cid) / 4.0
+        z_mid = bz + 0.35 + ch / 2.0
         for side_idx, ang_start in enumerate((math.radians(25), math.radians(205))):
-            for t in range(rec["turns_per_side"]):
+            for t in range(int(rec["turns_per_side"])):
                 ang = ang_start + math.radians(t * 14.5)
                 wx = r_mid * math.cos(ang)
                 wy = r_mid * math.sin(ang)
-                _ccyl(f"{name}_CopperTurn_{side_idx}_{t}", wx, wy, z_mid - rec["core_h"] / 2.0 - 0.6, rec["wire_dia"] * 0.72, rec["core_h"] + 1.2, parent, col, pal["copper"], segs=10)
-        for idx, (lx, ly) in enumerate(((-8.0, -6.5), (8.0, -6.5), (-8.0, 6.5), (8.0, 6.5))):
-            _ccyl(f"{name}_Pin_{idx + 1}", lx, ly, 0.0, 0.65, 1.2, parent, col, pal["solder"], segs=10)
+                _ccyl(f"{name}_CopperTurn_{side_idx}_{t}", wx, wy, z_mid - ch / 2.0 - 0.5 * sc, wd * 0.72, ch + 1.0 * sc, parent, col, pal["copper"], segs=10)
+        for idx, (lx, ly) in enumerate(((-bx * 0.36, -by * 0.32), (bx * 0.36, -by * 0.32), (-bx * 0.36, by * 0.32), (bx * 0.36, by * 0.32))):
+            _ccyl(f"{name}_Pin_{idx + 1}", lx, ly, 0.0, 0.60 * sc, 1.2 * sc, parent, col, pal["solder"], segs=10)
         _track(pal["nylon_b"]); _track(pal["ferrite"]); _track(pal["copper"]); _track(pal["solder"])
 
     # 11. DC Bus Drum Choke — base + ferrite drum + 10 copper turns + 2 heavy leads
@@ -641,24 +1005,52 @@ def build_component_fine(
             _ccyl(f"{name}_Lead_{idx + 1}", lx, 0.0, 0.0, 0.75, 1.6, parent, col, pal["solder"], segs=10)
         _track(pal["nylon_b"]); _track(pal["ferrite"]); _track(pal["copper"]); _track(pal["solder"])
 
-    # 12. 5x20mm Fuse in Thin Stamped Spring Brass Clips
+    # 12. 5x20mm Fuse in Forked Spring Brass Clips (borosilicate glass tube revealing internal fuse filament + nickel end caps!)
     elif kind == "fuse_clips":
-        _ccyl(f"{name}_CeramicTube", 0.0, 0.0, 2.2, 2.45, 12.2, parent, col, pal["ceramic_w"], segs=24, axis="X")
-        for side, fx in (("L", -8.0), ("R", 8.0)):
-            _ccyl(f"{name}_MetalEndCap_{side}", fx, 0.0, 2.0, 2.68, 4.4, parent, col, pal["solder"], segs=24, axis="X")
-            # Thin stamped spring brass clip (0.45mm sheet metal with flared top guide lips!)
-            _cbox(f"{name}_ClipBase_{side}", fx, 0.0, 0.0, 4.0, 5.8, 0.55, parent, col, pal["brass"], bevel=0.06)
-            _cbox(f"{name}_ClipArmF_{side}", fx, -2.85, 0.50, 3.6, 0.45, 5.5, parent, col, pal["brass"], bevel=0.06)
-            _cbox(f"{name}_ClipArmB_{side}", fx, 2.85, 0.50, 3.6, 0.45, 5.5, parent, col, pal["brass"], bevel=0.06)
-            _cbox(f"{name}_ClipStop_{side}", fx + (-2.0 if side == "L" else 2.0), 0.0, 0.50, 0.45, 4.4, 3.6, parent, col, pal["brass"], bevel=0.05)
-        _track(pal["ceramic_w"]); _track(pal["solder"]); _track(pal["brass"])
+        glass_tube = mats.get("Fuse_BorosilicateGlass", (0.96, 0.98, 0.98, 1.0), metallic=0.0, roughness=0.04, ior=1.52, coat=0.85, coat_roughness=0.03, surface_profile="glass_optical")
+        # Wire transmission for realistic clear glass tube showing internal fuse element
+        bsdf_g = next((n for n in glass_tube.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf_g is not None:
+            for tk in ("Transmission Weight", "Transmission"):
+                if tk in bsdf_g.inputs:
+                    bsdf_g.inputs[tk].default_value = 0.92
+        _ccyl(f"{name}_GlassTube", 0.0, 0.0, 2.2, 2.45, 11.8, parent, col, glass_tube, segs=28, axis="X")
+        _ccyl(f"{name}_InternalFuseWire", 0.0, 0.0, 4.45, 0.18, 13.0, parent, col, pal["solder"], segs=10, axis="X")
+        for side, fx in (("L", -7.8), ("R", 7.8)):
+            _ccyl(f"{name}_NickelEndCap_{side}", fx, 0.0, 2.0, 2.66, 4.6, parent, col, pal["solder"], segs=28, axis="X")
+            _cbox(f"{name}_ClipBase_{side}", fx, 0.0, 0.0, 4.2, 5.9, 0.55, parent, col, pal["brass"], bevel=0.06)
+            _cbox(f"{name}_ClipArmF_{side}", fx, -2.85, 0.50, 3.8, 0.45, 5.4, parent, col, pal["brass"], bevel=0.06)
+            _cbox(f"{name}_ClipArmB_{side}", fx, 2.85, 0.50, 3.8, 0.45, 5.4, parent, col, pal["brass"], bevel=0.06)
+            # Flared spring-retaining guide ears at top of clips
+            _cbox(f"{name}_ClipEarF_{side}", fx, -3.20, 5.65, 3.4, 0.75, 0.45, parent, col, pal["brass"], bevel=0.05)
+            _cbox(f"{name}_ClipEarB_{side}", fx, 3.20, 5.65, 3.4, 0.75, 0.45, parent, col, pal["brass"], bevel=0.05)
+            _cbox(f"{name}_ClipStop_{side}", fx + (-2.1 if side == "L" else 2.1), 0.0, 0.50, 0.45, 4.4, 3.8, parent, col, pal["brass"], bevel=0.05)
+        _track(glass_tube); _track(pal["solder"]); _track(pal["brass"])
 
-    # 13. MOV Varistor 14D471K — blue dipped disc + 2 kinked tinned leads
+    # 13. MOV Varistor 14D471K — TRUE beveled flat circular pancake disc (NEVER a sphere!) + dipped leg boots + kinked radial leads + alpha laser mark
     elif kind == "mov_disc":
-        _ccyl(f"{name}_BlueDisc", 0.0, 0.0, 2.8, 7.1, 4.8, parent, col, pal["mov_blue"], segs=28, axis="Y")
+        _, bmesh, Matrix, _ = _require_bpy()
+        bm_d = bmesh.new()
+        bmesh.ops.create_cone(bm_d, cap_ends=True, cap_tris=False, segments=36, radius1=7.0 * MM, radius2=7.0 * MM, depth=4.2 * MM)
+        bmesh.ops.bevel(bm_d, geom=bm_d.edges[:], offset=1.15 * MM, segments=3, affect="EDGES", clamp_overlap=True)
+        bmesh.ops.rotate(bm_d, verts=bm_d.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2.0, 3, "X"))
+        bmesh.ops.translate(bm_d, vec=(0.0, 0.0, (2.9 + 7.0) * MM), verts=bm_d.verts)
+        bmesh.ops.recalc_face_normals(bm_d, faces=bm_d.faces)
+        bm_d.normal_update()
+        # Keep central flat disc faces crisp while bevel shoulder stays smoothly rounded!
+        for f in bm_d.faces:
+            f.smooth = abs(f.normal.y) < 0.92
+        _child_mesh(f"{name}_FlatPancakeDisc", bm_d, parent, col, pal["mov_blue"], smooth=False)
         for idx, lx in enumerate((-3.75, 3.75)):
+            # Dipped-epoxy shoulder boots over upper radial leads
+            _ccyl(f"{name}_EpoxyLegBoot_{idx + 1}", lx, 0.0, 2.2, 0.95, 2.6, parent, col, pal["mov_blue"], segs=12)
             _ccyl(f"{name}_Lead_{idx + 1}", lx, 0.0, 0.0, 0.45, 4.2, parent, col, pal["solder"], segs=10)
             _ccyl(f"{name}_Fillet_{idx + 1}", lx, 0.0, 0.0, 0.9, 0.35, parent, col, pal["solder"], segs=12)
+        tex_path = mats.textures.get("mov_14D471K")
+        if tex_path:
+            mmat = mats.get_textured_label(f"Mat_MOV_{name}", tex_path, (0.065, 0.240, 0.660, 1.0), roughness=0.30, coat=0.35, alpha_stencil=True)
+            _uv_label_quad(f"{name}_FacePrint", 0.0, -2.14, 9.9, 8.8, 8.8, parent, col, mmat, facing="Y_FRONT")
+            _track(mmat, tex_path)
         _track(pal["mov_blue"]); _track(pal["solder"])
 
     # 14. Current Transformer — hollowed toroidal housing + busbar pass-through + secondary pins
@@ -679,7 +1071,10 @@ def build_component_fine(
         _cbox(f"{name}_BackWall", 0.0, sy / 2.0 - 1.2, sz * 0.5, sx, 2.4, sz * 0.5, parent, col, pal["nylon_b"], bevel=0.2)
         for idx, px in enumerate((-4.75, 4.75)):
             _cbox(f"{name}_BrassCage_{idx + 1}", px, -0.5, sz * 0.35, 6.2, 6.8, 5.2, parent, col, pal["brass"], bevel=0.2)
-            _ccyl(f"{name}_ClampScrew_{idx + 1}", px, -0.5, sz * 0.72, 2.6, 3.2, parent, col, pal["solder"], segs=16)
+            _ccyl(f"{name}_ClampScrew_{idx + 1}", px, -0.5, sz * 0.72, 2.6, 2.8, parent, col, pal["solder"], segs=20)
+            # Crisp recessed Phillips cross slot on screw head
+            _cbox(f"{name}_ScrewSlotA_{idx + 1}", px, -0.5, sz * 0.72 + 2.68, 3.4, 0.55, 0.22, parent, col, pal["epoxy"])
+            _cbox(f"{name}_ScrewSlotB_{idx + 1}", px, -0.5, sz * 0.72 + 2.68, 0.55, 3.4, 0.22, parent, col, pal["epoxy"])
             _ccyl(f"{name}_PCBPin_{idx + 1}", px, 0.0, 0.0, 0.9, 1.5, parent, col, pal["solder"], segs=10)
         _track(pal["nylon_b"]); _track(pal["brass"]); _track(pal["solder"])
 
@@ -706,28 +1101,34 @@ def build_component_fine(
         _ccyl(f"{name}_M4HexScrew", 0.0, 0.0, 10.5, 3.6, 2.4, parent, col, pal["solder"], segs=6)
         _track(pal["brass"]); _track(pal["solder"])
 
-    # 18. EE16 Auxiliary SMPS Transformer — ferrite E-core + yellow Kapton tape + bobbin + 8 pins
+    # 18. EE16 Auxiliary/GaN SMPS Transformer — strictly respects comp["bbox_mm"] with ferrite E-core + yellow Kapton tape + 8 pins
     elif kind == "transformer_ee16":
-        _cbox(f"{name}_BobbinBase", 0.0, 0.0, 0.5, 16.4, 14.0, 2.2, parent, col, pal["nylon_b"], bevel=0.25)
-        _cbox(f"{name}_FerriteOuter", 0.0, 0.0, 2.5, 16.0, 5.2, 13.5, parent, col, pal["ferrite"], bevel=0.35)
-        _cbox(f"{name}_KaptonWinding", 0.0, 0.0, 4.0, 12.2, 12.6, 10.2, parent, col, pal["kapton"], bevel=0.55)
+        sx = float(bbox[0]) if bbox[0] > 0 else 16.4
+        sy = float(bbox[1]) if bbox[1] > 0 else 14.0
+        sz = float(bbox[2]) if bbox[2] > 0 else 16.0
+        _cbox(f"{name}_BobbinBase", 0.0, 0.0, 0.4, sx, sy, sz * 0.14, parent, col, pal["nylon_b"], bevel=0.22)
+        _cbox(f"{name}_FerriteOuter", 0.0, 0.0, sz * 0.16, sx * 0.96, sy * 0.38, sz * 0.82, parent, col, pal["ferrite"], bevel=0.30)
+        _cbox(f"{name}_KaptonWinding", 0.0, 0.0, sz * 0.25, sx * 0.75, sy * 0.88, sz * 0.64, parent, col, pal["kapton"], bevel=0.45)
         for i in range(4):
-            ox = (i - 1.5) * 3.8
-            for sy_p in (-5.5, 5.5):
+            ox = (i - 1.5) * (sx * 0.23)
+            for sy_p in (-sy * 0.38, sy * 0.38):
                 _ccyl(f"{name}_Pin_{i}_{int(sy_p)}", ox, sy_p, 0.0, 0.42, 1.4, parent, col, pal["solder"], segs=10)
         _track(pal["nylon_b"]); _track(pal["ferrite"]); _track(pal["kapton"]); _track(pal["solder"])
 
-    # 19. Piezo Buzzer — matte black cylinder WITH real top acoustic aperture revealing internal brass disc + 2 pins
+    # 19. Piezo Buzzer — sharp matte-black PBT drum WITH crisp Ø2.8mm acoustic aperture revealing brass disc + white '+' polarity mark
     elif kind == "buzzer":
         r = bbox[0] / 2.0
         ht = bbox[2]
-        _ccyl(f"{name}_InnerPiezoDisc", 0.0, 0.0, ht - 2.0, r * 0.72, 0.5, parent, col, pal["brass"], segs=24)
-        _cring(f"{name}_OuterShellWall", 0.0, 0.0, 0.4, r, r - 1.1, ht - 1.2, parent, col, pal["epoxy"], segs=32)
-        _cring(f"{name}_TopApertureCap", 0.0, 0.0, ht - 0.8, r, 1.7, 0.8, parent, col, pal["epoxy"], segs=32)
-        _ccyl(f"{name}_BottomSeal", 0.0, 0.0, 0.4, r - 0.2, 1.2, parent, col, pal["epoxy"], segs=28)
+        _ccyl(f"{name}_InnerPiezoDisc", 0.0, 0.0, ht - 1.8, r * 0.70, 0.45, parent, col, pal["brass"], segs=28)
+        _cring(f"{name}_OuterShellWall", 0.0, 0.0, 0.4, r, r - 1.0, ht - 1.1, parent, col, pal["nylon_b"], segs=40)
+        _cring(f"{name}_TopApertureCap", 0.0, 0.0, ht - 0.75, r, 1.45, 0.75, parent, col, pal["nylon_b"], segs=40)
+        _ccyl(f"{name}_BottomSeal", 0.0, 0.0, 0.4, r - 0.15, 1.1, parent, col, pal["epoxy"], segs=32)
+        # Subtle white '+' polarity indicator near top rim
+        _cbox(f"{name}_PlusH", -r * 0.56, 0.0, ht - 0.02, 1.4, 0.30, 0.06, parent, col, pal["nylon_w"])
+        _cbox(f"{name}_PlusV", -r * 0.56, 0.0, ht - 0.02, 0.30, 1.4, 0.06, parent, col, pal["nylon_w"])
         for idx, lx in enumerate((-3.25, 3.25)):
             _ccyl(f"{name}_Pin_{idx + 1}", lx, 0.0, 0.0, 0.42, 1.4, parent, col, pal["solder"], segs=10)
-        _track(pal["epoxy"]); _track(pal["brass"]); _track(pal["solder"])
+        _track(pal["nylon_b"]); _track(pal["brass"]); _track(pal["solder"])
 
     # 20. Heatsink NTC Ring Lug + Glass Bead
     elif kind == "ntc_lug":

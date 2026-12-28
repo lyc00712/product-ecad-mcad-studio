@@ -106,29 +106,163 @@ def ensure_principled_material(
     return mat
 
 
-def setup_studio_environment(scene, floor_z_m: float = 0.0, add_backdrop: bool = True) -> None:
-    """Create neutral studio lighting, soft world background, and an optional shadow-catcher floor."""
-    bpy, _, Vector = _require_bpy()
-
-    # World shader (node.type lookup)
+def setup_world_studio_hdri(
+    scene,
+    hdri_path: Optional[Path] = None,
+    strength: float = 0.80,
+    rotation_z_deg: float = 55.0,
+    rotation_x_deg: float = 22.0,
+) -> str:
+    """Configure a real CC0 studio HDRI (EXR/HDR) or high-contrast procedural HDR softbox dome fallback."""
+    bpy, _, _ = _require_bpy()
     if scene.world is None:
         scene.world = bpy.data.worlds.new("StudioWorld")
     world = scene.world
     if world.node_tree is None:
         world.use_nodes = True
-    bg = next((n for n in world.node_tree.nodes if n.type == "BACKGROUND"), None)
-    if bg is not None:
-        bg.inputs[0].default_value = (0.09, 0.10, 0.12, 1.0)
-        bg.inputs[1].default_value = 0.45
+    nodes = world.node_tree.nodes
+    links = world.node_tree.links
+    nodes.clear()
 
-    # Color management (AgX if available, else Filmic / Standard)
+    out = nodes.new("ShaderNodeOutputWorld")
+    bg = nodes.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = strength
+    links.new(bg.outputs["Background"], out.inputs["Surface"])
+
+    if hdri_path is not None and Path(hdri_path).is_file():
+        tc = nodes.new("ShaderNodeTexCoord")
+        mp = nodes.new("ShaderNodeMapping")
+        # Slight X-tilt moves ceiling softbox off the vertical mirror vector of horizontal PCB metal planes
+        mp.inputs["Rotation"].default_value = (math.radians(rotation_x_deg), 0.0, math.radians(rotation_z_deg))
+        env = nodes.new("ShaderNodeTexEnvironment")
+        env.image = bpy.data.images.load(str(Path(hdri_path).resolve()), check_existing=True)
+        links.new(tc.outputs["Generated"], mp.inputs["Vector"])
+        links.new(mp.outputs["Vector"], env.inputs["Vector"])
+        links.new(env.outputs["Color"], bg.inputs["Color"])
+        return f"hdri:{Path(hdri_path).name}"
+
+    # Offline HDR procedural studio softbox dome: dark negative-fill walls + bright warm/cool softbox strips
+    tc = nodes.new("ShaderNodeTexCoord")
+    mp = nodes.new("ShaderNodeMapping")
+    mp.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(rotation_z_deg))
+    links.new(tc.outputs["Generated"], mp.inputs["Vector"])
+    sep = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(mp.outputs["Vector"], sep.inputs["Vector"])
+
+    # Overhead cyclorama softbox (Z > 0.62)
+    top_band = nodes.new("ShaderNodeMapRange")
+    top_band.inputs["From Min"].default_value = 0.58
+    top_band.inputs["From Max"].default_value = 0.88
+    top_band.inputs["To Min"].default_value = 0.0
+    top_band.inputs["To Max"].default_value = 1.0
+    links.new(sep.outputs["Z"], top_band.inputs["Value"])
+
+    # Left warm key softbox strip (X < -0.45 and 0.15 < Z < 0.72)
+    left_x = nodes.new("ShaderNodeMapRange")
+    left_x.inputs["From Min"].default_value = -0.35
+    left_x.inputs["From Max"].default_value = -0.78
+    left_x.inputs["To Min"].default_value = 0.0
+    left_x.inputs["To Max"].default_value = 1.0
+    links.new(sep.outputs["X"], left_x.inputs["Value"])
+
+    z_mid = nodes.new("ShaderNodeMapRange")
+    z_mid.inputs["From Min"].default_value = 0.08
+    z_mid.inputs["From Max"].default_value = 0.42
+    z_mid.inputs["To Min"].default_value = 0.0
+    z_mid.inputs["To Max"].default_value = 1.0
+    links.new(sep.outputs["Z"], z_mid.inputs["Value"])
+
+    left_mask = nodes.new("ShaderNodeMath")
+    left_mask.operation = "MULTIPLY"
+    links.new(left_x.outputs["Result"], left_mask.inputs[0])
+    links.new(z_mid.outputs["Result"], left_mask.inputs[1])
+
+    # Right cool fill reflection strip (X > 0.48)
+    right_x = nodes.new("ShaderNodeMapRange")
+    right_x.inputs["From Min"].default_value = 0.42
+    right_x.inputs["From Max"].default_value = 0.82
+    right_x.inputs["To Min"].default_value = 0.0
+    right_x.inputs["To Max"].default_value = 1.0
+    links.new(sep.outputs["X"], right_x.inputs["Value"])
+
+    right_mask = nodes.new("ShaderNodeMath")
+    right_mask.operation = "MULTIPLY"
+    links.new(right_x.outputs["Result"], right_mask.inputs[0])
+    links.new(z_mid.outputs["Result"], right_mask.inputs[1])
+
+    def _rgba_mix(mix_n):
+        return (
+            mix_n.inputs[0],
+            next((s for s in mix_n.inputs if s.name == "A" and s.enabled), mix_n.inputs[6]),
+            next((s for s in mix_n.inputs if s.name == "B" and s.enabled), mix_n.inputs[7]),
+            next((s for s in mix_n.outputs if s.name == "Result" and s.enabled), mix_n.outputs[2]),
+        )
+
+    m1 = nodes.new("ShaderNodeMix")
+    m1.data_type = "RGBA"
+    f1, a1, b1, r1 = _rgba_mix(m1)
+    a1.default_value = (0.045, 0.050, 0.060, 1.0)  # dark negative-fill studio wall
+    b1.default_value = (2.60, 2.65, 2.75, 1.0)     # overhead neutral softbox
+    links.new(top_band.outputs["Result"], f1)
+
+    m2 = nodes.new("ShaderNodeMix")
+    m2.data_type = "RGBA"
+    f2, a2, b2, r2 = _rgba_mix(m2)
+    b2.default_value = (3.80, 3.60, 3.30, 1.0)     # 5600K warm key reflection strip
+    links.new(left_mask.outputs["Value"], f2)
+    links.new(r1, a2)
+
+    m3 = nodes.new("ShaderNodeMix")
+    m3.data_type = "RGBA"
+    f3, a3, b3, r3 = _rgba_mix(m3)
+    b3.default_value = (1.75, 1.92, 2.15, 1.0)     # 6500K cool fill reflection strip
+    links.new(right_mask.outputs["Value"], f3)
+    links.new(r2, a3)
+
+    links.new(r3, bg.inputs["Color"])
+    return "procedural_hdr_studio_dome"
+
+
+def setup_studio_environment(
+    scene,
+    floor_z_m: float = 0.0,
+    add_backdrop: bool = True,
+    hdri_path: Optional[Path] = None,
+    hdri_rotation_deg: float = 55.0,
+    look: str = "AgX - Medium High Contrast",
+    exposure: float = -0.68,
+) -> str:
+    """Create natural HDRI/softbox studio lighting, shaped spread lights, AgX look & grounded floor."""
+    bpy, _, Vector = _require_bpy()
+
+    # Calibrate real 32-bit studio EXRs (mean ~0.67, peaks ~70.0) to 0.22 strength with 22-deg X-tilt to avoid flat-top glare
+    env_mode = setup_world_studio_hdri(scene, hdri_path=hdri_path, strength=0.22 if hdri_path else 0.52, rotation_z_deg=hdri_rotation_deg, rotation_x_deg=22.0)
+
+    # Color management: AgX + calibrated contrast look (Blender 4.x / 5.x prefixed look names)
     for view_name in ("AgX", "Filmic", "Standard"):
         try:
             scene.view_settings.view_transform = view_name
             break
         except TypeError:
             continue
-    scene.view_settings.exposure = -0.35
+    for look_name in (look, "AgX - Medium High Contrast", "AgX - Base Contrast", "None"):
+        try:
+            scene.view_settings.look = look_name
+            break
+        except TypeError:
+            continue
+    scene.view_settings.exposure = exposure
+
+    # Cycles physical bounce & anti-firefly tuning for rich metallic reflections
+    if hasattr(scene, "cycles"):
+        scene.cycles.max_bounces = 8
+        scene.cycles.diffuse_bounces = 4
+        scene.cycles.glossy_bounces = 6
+        scene.cycles.transmission_bounces = 6
+        if hasattr(scene.cycles, "sample_clamp_indirect"):
+            scene.cycles.sample_clamp_indirect = 8.0
+        if hasattr(scene.cycles, "sample_clamp_direct"):
+            scene.cycles.sample_clamp_direct = 0.0
 
     # Studio collection
     col = bpy.data.collections.get("99_Studio_Rig")
@@ -136,14 +270,27 @@ def setup_studio_environment(scene, floor_z_m: float = 0.0, add_backdrop: bool =
         col = bpy.data.collections.new("99_Studio_Rig")
         scene.collection.children.link(col)
 
-    def _add_area_light(name: str, loc: Tuple[float, float, float], target: Tuple[float, float, float], energy: float, size: float, color: Tuple[float, float, float]):
+    def _add_area_light(
+        name: str,
+        loc: Tuple[float, float, float],
+        target: Tuple[float, float, float],
+        energy: float,
+        size_x: float,
+        size_y: float,
+        color: Tuple[float, float, float],
+        spread_deg: float = 75.0,
+    ):
         old = bpy.data.objects.get(name)
         if old is not None:
             bpy.data.objects.remove(old, do_unlink=True)
         ldata = bpy.data.lights.new(name=name, type="AREA")
+        ldata.shape = "RECTANGLE"
         ldata.energy = energy
-        ldata.size = size
+        ldata.size = size_x
+        ldata.size_y = size_y
         ldata.color = color
+        if hasattr(ldata, "spread"):
+            ldata.spread = math.radians(spread_deg)
         lobj = bpy.data.objects.new(name=name, object_data=ldata)
         col.objects.link(lobj)
         lobj.location = loc
@@ -151,10 +298,15 @@ def setup_studio_environment(scene, floor_z_m: float = 0.0, add_backdrop: bool =
         lobj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
         return lobj
 
-    _add_area_light("Studio_KeyLight", (0.44, -0.50, 0.56), (0.0, 0.0, 0.03), energy=30.0, size=0.45, color=(1.0, 0.98, 0.95))
-    _add_area_light("Studio_FillLight", (-0.54, -0.34, 0.38), (0.0, 0.0, 0.03), energy=12.0, size=0.60, color=(0.88, 0.94, 1.0))
-    _add_area_light("Studio_RimLight", (0.05, 0.58, 0.46), (0.0, 0.0, 0.03), energy=20.0, size=0.50, color=(0.95, 0.97, 1.0))
-    _add_area_light("Studio_TopSoftbox", (0.0, 0.0, 0.78), (0.0, 0.0, 0.03), energy=8.5, size=0.65, color=(1.0, 1.0, 1.0))
+    # Natural key-to-fill studio rig scaled cleanly against real EXR HDRI vs offline procedural dome
+    k_mul = 0.55 if hdri_path else 1.0
+    _add_area_light("Studio_KeyLight", (0.44, -0.48, 0.52), (0.0, 0.0, 0.03), energy=22.0 * k_mul, size_x=0.46, size_y=0.34, color=(1.0, 0.965, 0.915), spread_deg=66.0)
+    _add_area_light("Studio_FillLight", (-0.56, -0.32, 0.36), (0.0, 0.0, 0.03), energy=5.5 * k_mul, size_x=0.65, size_y=0.50, color=(0.90, 0.95, 1.0), spread_deg=95.0)
+    _add_area_light("Studio_RimLight", (0.34, 0.44, 0.42), (0.0, 0.0, 0.03), energy=14.0 * k_mul, size_x=0.48, size_y=0.20, color=(0.92, 0.96, 1.0), spread_deg=56.0)
+    # Remove legacy overhead flat floodlight if present
+    old_top = bpy.data.objects.get("Studio_TopSoftbox")
+    if old_top is not None:
+        bpy.data.objects.remove(old_top, do_unlink=True)
 
     if add_backdrop:
         old_floor = bpy.data.objects.get("Studio_Floor")
@@ -167,9 +319,12 @@ def setup_studio_environment(scene, floor_z_m: float = 0.0, add_backdrop: bool =
         mesh.update()
         floor = bpy.data.objects.new("Studio_Floor", mesh)
         col.objects.link(floor)
-        floor.data.materials.append(
-            ensure_principled_material("Mat_StudioFloor", (0.28, 0.29, 0.32, 1.0), metallic=0.0, roughness=0.78)
-        )
+        fmat = ensure_principled_material("Mat_StudioFloor", (0.14, 0.15, 0.17, 1.0), metallic=0.0, roughness=0.72)
+        bsdf = next((n for n in fmat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is not None and "Specular IOR Level" in bsdf.inputs:
+            bsdf.inputs["Specular IOR Level"].default_value = 0.30
+        floor.data.materials.append(fmat)
+    return env_mode
 
 
 def ensure_camera(scene, name: str = "Studio_Camera"):

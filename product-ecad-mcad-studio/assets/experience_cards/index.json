@@ -183,6 +183,46 @@
       "rawChars": 1097,
       "rawTokens": 330,
       "withinBudget": true
+    },
+    {
+      "id": "photoreal-pbr-and-agx-lighting",
+      "file": "photoreal-pbr-and-agx-lighting.md",
+      "title": "Anti-Plastic Electronics PBR, OpenPBR F82 & Studio HDRI/AgX Lighting",
+      "applicableDomains": [
+        "pbr_materials",
+        "shader_nodes",
+        "studio_hdri",
+        "agx_lighting",
+        "lookdev_qa"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/01_components/ic_tqfp100_mcu_solder_macro.jpg",
+        "assets/reference_gallery/01_components/power_semiconductors_to220_to247.jpg",
+        "assets/reference_gallery/04_structural_enclosures/oshw_alu_hub_isometric_finish.jpg"
+      ],
+      "rawChars": 1137,
+      "rawTokens": 342,
+      "withinBudget": true
+    },
+    {
+      "id": "enclosure-containment-and-self-design",
+      "file": "enclosure-containment-and-self-design.md",
+      "title": "Strict Enclosure Containment, 3D Spatial Layout & Industrial PCBA Self-Design",
+      "applicableDomains": [
+        "enclosure_containment",
+        "zero_clipping",
+        "port_cutouts",
+        "3d_spatial_layout",
+        "self_architecture"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/04_structural_enclosures/oshw_extruded_alu_interior_slots.jpg",
+        "assets/reference_gallery/07_oshwhub_design_drawings/oshw_cad_cutout_clearance_params.jpg",
+        "assets/reference_gallery/02_pcb_interconnects/oshw_gan65w_multiboard_slot_pcba.jpg"
+      ],
+      "rawChars": 1137,
+      "rawTokens": 342,
+      "withinBudget": true
     }
   ]
 }

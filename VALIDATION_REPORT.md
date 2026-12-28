@@ -1,8 +1,31 @@
-# Validation & Verification Report: `product-ecad-mcad-studio` (v1.4.0)
+# Validation & Verification Report: `product-ecad-mcad-studio` (v1.6.0)
 
-- **Skill Package Path**: `product-ecad-mcad-studio/` (`104` pure open-standard files; packaged `.skill`/`.zip`: `3,987,798 B`, SHA-256 `462343bd8f3eae17dc64acc51786b3669a81c84382a6e5a06d7ecf3e41df9b09`)
+- **Skill Package Path**: `product-ecad-mcad-studio/` (`111` pure open-standard files; packaged `.skill`/`.zip`: `4,033,009 B`, SHA-256 `2f441c37502311a67ea0f5c5c6f7b1991ed946f3417cad74b6c31ea51a51d938`)
 - **Specification Target**: [Agent Skills Open Specification](https://agentskills.io/specification)
-- **Verification Environment**: Windows 11, Python 3.12.10 (Pillow 13.0.0), Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `oshwhub-visual-anatomy-v1.2`, `gadgetguide-electronics-kb-v1.3`, `electronics-integration-principles-v1.4` = all `pass`)
+- **Verification Environment**: Windows 11, Python 3.12.10 (Pillow 13.0.0), Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `oshwhub-visual-anatomy-v1.2`, `gadgetguide-electronics-kb-v1.3`, `electronics-integration-principles-v1.4`, `photoreal-pbr-agx-lighting-v1.5`, `industrial-fidelity-and-containment-v1.6` = all `pass`)
+
+## -4. `v1.6.0` Industrial 4-Map PBR PCBs, Zero-Clipping Hard Containment, Zero-Sticker Stencils & 140W GaN Hub Summary
+
+- **4-Map Industrial PCB & RGBA Alpha-Stencil Pipeline**: Rewrote `pcb_texture_gen.py` to generate UV-aligned `basecolor`, `metallic` (`Metallic=1.0` ENIG/HASL pads, stitched vias, fiducials), `roughness`, and `bump` (35 µm copper trace + fiberglass weave relief) for *any* board, paired with `build_realistic_pcb_board()` multi-material woven tan FR-4 cut edges; replaced opaque rectangular stickers in `texture_gen.py` & `FineMaterialBank.get_textured_label()` with RGBA transparent-background alpha stencils (`alpha == 0` outside ink).
+- **Real-World Component Rebuilds & Strict `bbox_mm` Scaling**: Rebuilt `mov_disc` (flat beveled pancake disc + dipped leg boots + `14D471K`), `buzzer` (crisp drum + recessed brass disc), `em_relay` (Songle blue PBT + direct white silkscreen), `fuse_clips` (borosilicate glass tube + internal filament + flared brass spring clips), `shielded_smd_inductor` (`150` carbonyl-iron body), `screw_terminal` (recessed Phillips cross-slots), `fpc_zif`, and `extruded_alu_section` (populated green PCB inside extruded shell). Fixed curved-wall-only auto-smooth and enforced strict `bbox_mm` scaling inside `fine_package_builder.py` (`heatsink`, `cm_choke`, `transformer_ee16`) after visual QA caught a compact-enclosure heatsink overflow bug.
+- **Hard Containment Gates & Complete 140W GaN Smart Hub**: Upgraded `stackup_check.py` with inner-cavity derivation (`enclosure_outer_mm` + `wall_thickness_mm`), `enclosure_wall_clipping`, `pcb_underside_clipping`, `port_cutout_misaligned`, and `enclosure_structures` collision checks; authored `references/enclosure-containment-and-3d-layout.md`, 10th Cortico Experience Card `enclosure-containment-and-self-design.md` (`342 / 350` tokens), and `scripts/3d_scripts/build_smart_power_hub.py` (`114 × 74 × 32 mm`, `38` components, `2` PCBs with double-sided SMT & front OLED UI board, `0 errors`, `0 warnings`).
+- **Blender 5.3.1 Visual & Quantitative QA (`docs/images/v1_6/`, `1600×1200` Cycles 48 spp, `studio_small_09_1k.exr`, 3 Critic rounds)**:
+  - `hub_exterior.png` — contrast `112.6`, clipped white `0.004%`, CNC cutouts & OLED verified.
+  - `hub_internal_open.png` — contrast `145.2`, clipped white `0.833%`, `0` bare boxes, `0` wall clipping.
+  - `hub_pcb_closeup.png` — contrast `171.9`, clipped white `0.872%`, crisp 4-map ENIG traces, vias, copper busbar, toroid, EE16 & compact 5-fin heatsink.
+  - `hub_half_section.png` — contrast `180.1`, clipped white `0.339%`, tan FR-4 cut edges & zero wall clipping proven in cutaway.
+  - `micro_pcb_atlas.png` (`36` parts, `365` objects) — contrast `91.2`, clipped white `0.076%`, `0` bare boxes, `0` sticker seams.
+  - `macro_thermal_mesh_atlas.png` (`11` assemblies, `171` objects) — contrast `130.4`, clipped white `0.000%`, `0` bare boxes.
+- **Automated Suites (`v1.6.0`)**: `dev_tests/validate_skill.py` **104 / 104 PASS**; `dev_tests/test_scripts.py` **23 / 23 PASS**; `skill-creator` validator **`✅ Skill is valid!`**.
+
+## -3. `v1.5.0` Anti-Plastic PBR Shaders, OpenPBR F82 & CC0 Studio HDRI + AgX Lighting Summary
+
+- **Measured CC0 Physical Table & Lookdev Docs**: Extracted 20 metals (linear sRGB + OpenPBR F82 tint), 18 dielectrics (exact IOR), 14 electronics shader presets, and 5 studio CCT presets from `AntonPalmqvist/physically-based-api` (CC0-1.0) into `assets/pbr_physical_table.json`; added `references/pbr-materials-and-shaders.md`, `references/lighting-and-agx-lookdev.md`, and 9th Cortico Experience Card `photoreal-pbr-and-agx-lighting.md` (`342 / 350` tokens).
+- **Live Shader & HDRI Lighting Upgrades**: Upgraded `FineMaterialBank` (`fine_package_builder.py`), `fine_extended_builder.py`, and `model_importer.py` with Object-space multi-scale micro-roughness, micro-`Bump`, crevice `Ambient Occlusion`, Cycles `ShaderNodeBevel` micro-edge glints, OpenPBR F82 metallic `Specular Tint`, and reduced dielectric `Specular IOR Level` (`0.28–0.36`); added Poly Haven CC0 studio HDRI fetching (`--type hdri`) to `fetch_pbr_material.py` and upgraded `export_scene.py` + `build_component_atlas_demo.py` with tilted studio HDRI + procedural HDR softbox dome fallback, off-axis shaped `RECTANGLE` `AREA` lights (`spread 54°–68°`), `"AgX - Medium High Contrast"`, and `glossy_bounces = 6`.
+- **Blender 5.3.1 Visual & Quantitative QA (`docs/images/v1_5/`, 3 Critic Rounds, `1600×1200` Cycles 56 spp, `studio_small_09_1k.exr`)**:
+  - `docs/images/v1_5/micro_pcb_atlas.png` — `p10=87.2`, `p50=123.1`, `p90=182.0`, contrast `94.9`, clipped white `0.138%` (down from `6.601%` in Round 1), `0` bare boxes.
+  - `docs/images/v1_5/macro_thermal_mesh_atlas.png` — `p10=29.8`, `p50=131.2`, `p90=160.4`, contrast `130.7` (more than `2×` v1.2.0's `63.8`), clipped white `0.112%`, `0` bare boxes.
+- **Automated Suites (`v1.5.0`)**: `dev_tests/validate_skill.py` **102 / 102 PASS**; `dev_tests/test_scripts.py` **21 / 21 PASS**; `skill-creator` validator **`✅ Skill is valid!`**.
 
 ## -2. `v1.4.0` Electronics Integration Architecture & High-Density 3D Co-Integration Summary
 

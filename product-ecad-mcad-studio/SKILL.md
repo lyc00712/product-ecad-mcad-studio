@@ -5,21 +5,22 @@ license: MIT
 compatibility: "Python 3.9+ stdlib for all core scripts. Optional: Pillow (surface & PCB PNG textures), Blender 4.x/5.x (CLI or Blender MCP), KiCad 9+ (kicad-cli / kicad-python), easyeda2kicad (AGPL external CLI), circuit-agent-client, ecadlib, codetocad, PartReel MCP."
 metadata:
   author: product-ecad-mcad-studio
-  version: "1.4.0"
+  version: "1.6.0"
 ---
 
-# Product ECAD-MCAD Studio (v1.4.0)
+# Product ECAD-MCAD Studio (v1.6.0)
 
 Design and verify industrial hardware products across appearance (ID), multi-source electronics (ECAD), and high-detail 3D structure (MCAD/DCC) with zero forced host-MCP lock-in.
 
 ## Core Operating Rules (Highest-Priority Red Lines)
 
-1. **Envelope vs Visual Separation — ZERO Visible Bare Boxes**: Simple `proxy_3d` bounding boxes are permitted ONLY as **invisible collision envelopes** (`hide_viewport=True, hide_render=True`). Unless the user explicitly selects `blockout` draft mode, **`visible_bare_box_count` MUST equal `0`** in every final render.
-2. **Strict Visual Resolution Order**: Always resolve every component in order: **(a) verified external multi-material 3D model** (via `scripts/model_sources/asset_resolver.py`) -> **(b) fine parametric multi-part package builder** (`scripts/3d_scripts/fine_package_builder.py` with explicit metallic leads/end-caps/fins/chamfers + marking textures). Never substitute a single-material bare box.
-3. **Bundled Reference Gallery & Cache-Only External Asset Policy**: Keep this Skill package strictly portable and lightweight—store ONLY code, JSON schemas/recipes, docs, Cortico `<=350`-token Experience Cards (`assets/experience_cards/`), and curated visually-audited reference images (`assets/reference_gallery/`, indexed by `gallery_index.json`). Save all newly downloaded 3D models (`.step`/`.glb`/`.wrl`), PBR maps, and per-project photos inside project-local gitignored caches (`.ecad_assets/`, `refs/`, `inbox_models/`). Never `git clone` multi-GB upstream model repos into the Skill.
-4. **Prefer Active MCP; Always Work Standalone**: Use connected host MCP servers (PartReel MCP, Blender MCP) when available; otherwise execute bundled `scripts/` directly using Python stdlib.
-5. **Black-Box Scripts & Zero Fabrication**: Run `python scripts/<tool>.py --help` before invoking any script. Never invent pinouts, LCSC `C` codes, package dimensions, or URLs; mark insufficient provenance `unverified` and ask the user.
-6. **Canonical Units, KiCad Y-Flip & Non-Destructive Edits**: Keep all schemas, KB records, and stackup math in **`mm`**. Convert explicitly at API boundaries (`× 0.001` for Blender / SOLIDWORKS / CodeToCAD floats; `× 0.1` for Fusion 360 / Maya). Flip KiCad Y-down to 3D Z-up (`y_3d = -y_kicad`) and flip bottom parts `180°`. Preserve untouched dimensions/orientation when editing user models.
+1. **Envelope vs Visual Separation — ZERO Visible Bare Boxes & ZERO Sticker Seams**: Simple `proxy_3d` bounding boxes are permitted ONLY as **invisible collision envelopes** (`hide_viewport=True, hide_render=True`). Unless the user explicitly selects `blockout` draft mode, **`visible_bare_box_count` MUST equal `0`**, every PCB MUST use 4-map PBR (`basecolor/metallic/roughness/bump` + woven tan FR-4 cut edges), and component markings MUST use RGBA alpha stencils (zero rectangular sticker borders).
+2. **Strict Enclosure Containment — ZERO Wall Clipping / Mesh Penetration**: Every PCB, component, lead, heatsink, fan, and wire harness MUST reside strictly inside `enclosure_inner_mm` (`enclosure_outer_mm` inset by `wall_thickness_mm`), clear of internal ribs/bosses (`enclosure_structures`), with edge ports aligned strictly inside declared `port_openings` (`0.25–0.50 mm` clearance/side). Verify `0 errors` via `scripts/stackup_check.py` AND visually audit half-section cutaways.
+3. **Strict Visual Resolution Order**: Always resolve every component in order: **(a) verified external multi-material 3D model** (via `scripts/model_sources/asset_resolver.py`) -> **(b) fine parametric multi-part package builder** (`scripts/3d_scripts/fine_package_builder.py` with real-photo-verified anatomy, metallic leads/end-caps/fins/chamfers + alpha-stencil markings). Never substitute a single-material bare box.
+4. **Bundled Reference Gallery & Cache-Only External Asset Policy**: Keep this Skill package strictly portable and lightweight—store ONLY code, JSON schemas/recipes, docs, Cortico `<=350`-token Experience Cards (`assets/experience_cards/`), and curated visually-audited reference images (`assets/reference_gallery/`, indexed by `gallery_index.json`). Save all newly downloaded 3D models (`.step`/`.glb`/`.wrl`), PBR maps, HDRIs, and per-project photos inside project-local gitignored caches (`.ecad_assets/`, `refs/`, `inbox_models/`). Never `git clone` multi-GB upstream model repos into the Skill.
+5. **Prefer Active MCP; Always Work Standalone**: Use connected host MCP servers (PartReel MCP, Blender MCP) when available; otherwise execute bundled `scripts/` directly using Python stdlib.
+6. **Black-Box Scripts & Zero Fabrication**: Run `python scripts/<tool>.py --help` before invoking any script. Never invent pinouts, LCSC `C` codes, package dimensions, or URLs; mark insufficient provenance `unverified` and ask the user.
+7. **Canonical Units, KiCad Y-Flip & Non-Destructive Edits**: Keep all schemas, KB records, and stackup math in **`mm`**. Convert explicitly at API boundaries (`× 0.001` for Blender / SOLIDWORKS / CodeToCAD floats; `× 0.1` for Fusion 360 / Maya). Flip KiCad Y-down to 3D Z-up (`y_3d = -y_kicad`) and flip bottom parts `180°`. Preserve untouched dimensions/orientation when editing user models.
 
 ## Progressive Reference Routing
 
@@ -31,7 +32,9 @@ Load ONLY the reference file needed for the active branch:
 | Multi-source 3D search order, Host Agent WebSearch backfill protocol, `verify.py` authenticity checks & `suspicious_box_model` fallback | `references/sourcing-playbook.md` |
 | 8-domain real hardware visual anatomy (resistors, caps, inductors, crystals, diodes, transistors, ICs, switches/relays, connectors, sensors, audio/vibration, protection, PCB/FPC/shields, displays, enclosures, fans/heatsinks/meshes, cameras/wireless) & OSHWHub design drawings | `references/visual-anatomy-atlas.md` + `assets/experience_cards/index.json` + `assets/reference_gallery/gallery_index.json` |
 | Multi-part parametric geometry rules (SMD concave fillets, tantalum, V-chip/radial electrolytics, QFP/SOIC/QFN/SOT-23, USB-C, FPC ZIF, tactile, RF shield, airfoil fans, blowers, honeycomb/wire-guard/louver/perforated meshes) | `references/package-geometry-recipes.md` + `assets/package_recipes/*.json` |
-| Track-A reference photo inspection gate, Pillow component/PCB silkscreen generation, ambientCG v3 / Poly Haven CC0 PBR & BSDF sockets | `references/textures-and-reference-images.md` |
+| Track-A reference photo inspection gate, Pillow component/PCB silkscreen generation, ambientCG v3 / Poly Haven CC0 PBR & HDRIs, BSDF sockets | `references/textures-and-reference-images.md` |
+| Anti-plastic physically based electronics shaders (CC0 `physically-based-api` linear albedo + OpenPBR F82 tint + micro-roughness/bump/AO/Bevel) & studio HDRI + AgX lighting | `references/pbr-materials-and-shaders.md` + `references/lighting-and-agx-lookdev.md` + `assets/pbr_physical_table.json` + `assets/experience_cards/photoreal-pbr-and-agx-lighting.md` |
+| Strict enclosure inner-wall containment, zero wall-clipping, CNC port-cutout alignment, 3D volumetric internal packaging & self-architecting product design blueprint | `references/enclosure-containment-and-3d-layout.md` + `assets/experience_cards/enclosure-containment-and-self-design.md` |
 | Choosing/bridging Blender, Rhino, Maya, 3ds Max, SOLIDWORKS, Fusion 360, CATIA; dual-track STEP vs GLB; KiCad coordinate transforms | `references/software-adapters.md` |
 | PartReel, CircuitAgent, ecadlib, OpenParts disambiguation (`OpenPartsLibrary` vs OpenSCAD vs Seeed OPL), CodeToCAD, KiCad 9+ | `references/ecad-platforms.md` |
 | Designing/comparing flagship smartphones, fanless ultrabooks, or active-cooled Pro laptops (envelope, thermal, battery, optics, I/O benchmarks & grounded comparison tables) | `references/consumer-electronics-specs.md` + `assets/electronics_kb/consumer_gadgets_kb.json` + `assets/domain_cards/{smartphone_flagship,laptop_ultrabook}.json` |
@@ -43,9 +46,9 @@ Load ONLY the reference file needed for the active branch:
 ## Bundled Scripts Inventory (Always Run `--help` First)
 
 - **Multi-Source 3D & Sourcing**: `scripts/sourcing_hub.py`, `scripts/model_sources/asset_resolver.py`, `scripts/model_sources/verify.py`, `scripts/model_sources/{local_kicad,kicad_gitlab,lcsc_easyeda,partreel,ultralibrarian,traceparts,sketchfab}.py`, `scripts/search_parts.py` (compat)
-- **Visual Reference & CC0 PBR**: `scripts/fetch_reference_images.py` (Track A -> `refs/`), `scripts/fetch_pbr_material.py` (ambientCG v3 & Poly Haven -> `.ecad_assets/materials/`)
+- **Visual Reference, CC0 PBR & Studio HDRIs**: `scripts/fetch_reference_images.py` (Track A -> `refs/`), `scripts/fetch_pbr_material.py` (ambientCG v3 & Poly Haven CC0 PBR maps -> `.ecad_assets/materials/` & `--type hdri` studio HDRIs -> `.ecad_assets/hdris/`)
 - **Data, Comparison, Integration, Netlist & Physical Verification**: `scripts/integration_audit.py` (4-domain tri-state integration gate & 3D packing density metrics), `scripts/compare_specs.py` (grounded consumer-electronics KB lookup & comparison), `scripts/normalize_part.py`, `scripts/kb_store.py`, `scripts/circuit_bridge.py`, `scripts/stackup_check.py`, `scripts/kicad_export.py`
-- **3D Fine Craft & Rendering (`scripts/3d_scripts/`)**: `fine_package_builder.py`, `fine_extended_builder.py`, `model_importer.py`, `texture_gen.py`, `pcb_texture_gen.py`, `build_induction_cooker.py`, `build_component_atlas_demo.py`, `export_scene.py`
+- **3D Fine Craft & Rendering (`scripts/3d_scripts/`)**: `fine_package_builder.py`, `fine_extended_builder.py`, `model_importer.py`, `texture_gen.py`, `pcb_texture_gen.py`, `build_induction_cooker.py`, `build_smart_power_hub.py`, `build_component_atlas_demo.py`, `export_scene.py`
 
 ---
 
@@ -72,16 +75,16 @@ Read `references/sourcing-playbook.md`, `references/asset-licenses.md`, and `ref
 2. Explicitly separate and report `unmatched` vs `not_requested`, and validate with `scripts/circuit_bridge.py validate <netlist.json>`.
 3. For multi-rail or high-density products, run `scripts/integration_audit.py audit <spec.json>` to verify interface baseline (`N1/N2/N3/N7/N5`), power-tree DAG (`PW7/PW8/PW9/PW13/PW14/PW16`), stackup/return-path priority, and DFT/derating/FMEA/WCCA guardrails (`D4/D12/F13/F14/W8/W9/W14/W17`) using tri-state reporting (`missing != pass`, never fill `0`).
 
-### P4 — High-Density 3D Assembly, Surface Textures & Physical Stackup Gate
-Read `references/package-geometry-recipes.md`, `references/integration-architecture.md`, `references/textures-and-reference-images.md`, and `references/physics-constraints.md`:
-1. Generate component marking textures (`texture_gen.py`), UV-aligned PCB solder-mask/pad/silkscreen maps (`pcb_texture_gen.py`), and fetch CC0 PBR materials (`fetch_pbr_material.py`) into `.ecad_assets/`.
-2. Assemble every part via `model_importer.py` (scale/origin calibration, multi-material restoration, `suspicious_box_model` rejection, LOD1 decimate, instancing) or `fine_package_builder.py` (explicit metallic leads/end-caps/fins/holes/wires). Apply product-appropriate **3D co-integration** (double-sided SMT with bottom under-IC decoupling MLCCs, mezzanine/sandwich stacked PCBs, rigid-flex/FPC folds, orthogonal slotted multi-boards, L/U-shaped PCB+battery cavity nesting, EMI-shield-to-midframe thermal bridges, and accessible DFT test-point columns). Keep simple bboxes ONLY in a hidden collision collection.
+### P4 — High-Density 3D Assembly, Anti-Plastic Shaders & Physical Stackup Gate
+Read `references/package-geometry-recipes.md`, `references/pbr-materials-and-shaders.md`, `references/integration-architecture.md`, `references/textures-and-reference-images.md`, and `references/physics-constraints.md`:
+1. Generate component marking textures (`texture_gen.py`), UV-aligned PCB solder-mask/pad/silkscreen maps (`pcb_texture_gen.py`), and fetch CC0 PBR materials + Poly Haven studio HDRI (`fetch_pbr_material.py --type hdri`) into `.ecad_assets/`.
+2. Assemble every part via `model_importer.py` (scale/origin calibration, multi-material restoration, `suspicious_box_model` rejection, LOD1 decimate, instancing) or `fine_package_builder.py` (CC0 measured albedos + OpenPBR F82 metallic tint + Object-space micro-roughness/bump/AO/Bevel—NEVER flat scalar plastic BSDFs). Apply product-appropriate **3D co-integration** (double-sided SMT with bottom under-IC decoupling MLCCs, mezzanine/sandwich stacked PCBs, rigid-flex/FPC folds, orthogonal slotted multi-boards, L/U-shaped PCB+battery cavity nesting, EMI-shield-to-midframe thermal bridges, and accessible DFT test-point columns). Keep simple bboxes ONLY in a hidden collision collection.
 3. Run `scripts/stackup_check.py <layout.json>` and `scripts/integration_audit.py metrics <layout.json>` to pass all physical & integration gates (`0 errors`): zero collision, PCB seating (`≤ 0.5 mm`), heatsink contact (`≤ 1.0 mm`), electrolytic thermal keep-out (`≥ 15 mm`), thermal-coupling & decoupling-loop proximity, DFT probe-column access, IPC-2221 HV-to-LV keep-out (`≥ 6.0 mm`), coil-to-PCB magnetic Z-clearance (`≥ 16 mm`), and harness bend radius.
 
 ### P5 — ECAD↔MCAD Handoff
 Run `scripts/kicad_export.py probe` and `export-step` for STEP/BOM integration; when `kicad-cli` is absent, use the proxy board spec and declare that copper traces & ERC/DRC were not generated.
 
-### P6 — Visual Verification, Fidelity Ledger & Delivery
-1. Render high-resolution (`≥ 1600×1200`) views: **exterior**, **internal overview**, **PCB macro close-up** (showing silver end-caps, gull-wing leads, TO-220 pins, heatsink fins, and PCB silkscreen), and **exploded view**, plus native `.blend`/CAD + `.glb`/`.step`.
-2. **Mandatory Visual Self-Audit**: Open every rendered PNG with your vision tool (`read_file`) to inspect for bare boxes, dull/missing metallic contacts, floating/piercing leads, or misaligned silkscreen. Fix defects and re-render until it reads like real hardware.
+### P6 — Natural Studio Lighting, Visual Verification, Fidelity Ledger & Delivery
+1. Configure natural studio lighting (`references/lighting-and-agx-lookdev.md`): Poly Haven CC0 studio HDRI (or procedural HDR softbox dome) + shaped `RECTANGLE` `AREA` lights (`spread 60–75°`, 3.5:1 key:fill), `"AgX"` + `"AgX - Medium High Contrast"`, `glossy_bounces >= 6`. Render high-resolution (`≥ 1600×1200`) views: **exterior**, **internal overview**, **PCB macro close-up**, and **exploded view**, plus native `.blend`/CAD + `.glb`/`.step`.
+2. **Mandatory Visual Self-Audit**: Open every rendered PNG with your vision tool (`read_file`) to inspect for bare boxes, **plastic sheen on IC epoxy/nylon/ferrite**, flat/grey metals lacking HDRI reflections, floating/piercing leads, ungrounded shadows, or blown-out highlights. Fix defects and re-render until it reads like real hardware photography.
 3. Deliver the **《元器件精细度对账表》** (ref, model source, metallic lead geometry present, material count, textures used, license & commercial status, `visible_bare_box_count = 0`), traceable BOM, and any unverified/NC/HV disclaimers.

@@ -43,10 +43,29 @@ def _get_bsdf_input(bsdf, names: Sequence[str]):
 
 
 def ensure_standard_materials() -> Dict[str, Any]:
-    """Create canonical multi-material electronics PBR palette (node.type safe)."""
+    """Create canonical anti-plastic electronics PBR palette (delegates to FineMaterialBank CC0 + OpenPBR F82 shaders)."""
     bpy, _ = _require_bpy()
+    try:
+        sdir = str(Path(__file__).resolve().parent)
+        if sdir not in sys.path:
+            sys.path.insert(0, sdir)
+        import fine_package_builder as fpb
 
-    def _mk(name: str, col: Tuple[float, float, float, float], met: float = 0.0, rough: float = 0.4, coat: float = 0.0):
+        pal = fpb.FineMaterialBank().core_palette()
+        return {
+            "Solder_Tin": pal["solder"],
+            "Aluminum_Brushed": pal["alu"],
+            "Copper_Enameled": pal["copper"],
+            "Brass_Terminal": pal["brass"],
+            "Body_Epoxy_Matte": pal["epoxy"],
+            "Ferrite_MnZn_Dark": pal["ferrite"],
+            "Nylon_White": pal["nylon_w"],
+            "MLCC_TanCeramic": pal["mlcc"],
+        }
+    except Exception:
+        pass
+
+    def _mk(name: str, col: Tuple[float, float, float, float], met: float = 0.0, rough: float = 0.48, coat: float = 0.0, spec: float = 0.38):
         mat = bpy.data.materials.get(name) or bpy.data.materials.new(name=name)
         if mat.node_tree is None:
             mat.use_nodes = True
@@ -59,19 +78,20 @@ def ensure_standard_materials() -> Dict[str, Any]:
         _set_bsdf_input(bsdf, ("Base Color",), col)
         _set_bsdf_input(bsdf, ("Metallic",), met)
         _set_bsdf_input(bsdf, ("Roughness",), rough)
+        _set_bsdf_input(bsdf, ("Specular IOR Level", "Specular"), spec)
         _set_bsdf_input(bsdf, ("Coat Weight", "Clearcoat"), coat)
         mat.diffuse_color = col
         return mat
 
     return {
-        "Solder_Tin": _mk("Solder_Tin", (0.78, 0.80, 0.83, 1.0), met=0.95, rough=0.24),
-        "Aluminum_Brushed": _mk("Aluminum_Brushed", (0.80, 0.82, 0.85, 1.0), met=0.94, rough=0.25),
-        "Copper_Enameled": _mk("Copper_Enameled", (0.86, 0.40, 0.16, 1.0), met=0.95, rough=0.21),
-        "Brass_Terminal": _mk("Brass_Terminal", (0.83, 0.65, 0.24, 1.0), met=0.93, rough=0.25),
-        "Body_Epoxy_Matte": _mk("Body_Epoxy_Matte", (0.036, 0.038, 0.043, 1.0), met=0.0, rough=0.38),
-        "Ferrite_MnZn_Dark": _mk("Ferrite_MnZn_Dark", (0.09, 0.095, 0.105, 1.0), met=0.18, rough=0.56),
-        "Nylon_White": _mk("Nylon_White", (0.88, 0.87, 0.82, 1.0), met=0.0, rough=0.40),
-        "MLCC_TanCeramic": _mk("MLCC_TanCeramic", (0.68, 0.49, 0.26, 1.0), met=0.0, rough=0.28, coat=0.25),
+        "Solder_Tin": _mk("Solder_Tin", (0.76, 0.78, 0.81, 1.0), met=1.0, rough=0.18),
+        "Aluminum_Brushed": _mk("Aluminum_Brushed", (0.916, 0.923, 0.924, 1.0), met=1.0, rough=0.25),
+        "Copper_Enameled": _mk("Copper_Enameled", (0.932, 0.623, 0.522, 1.0), met=1.0, rough=0.20, coat=0.68),
+        "Brass_Terminal": _mk("Brass_Terminal", (0.910, 0.778, 0.423, 1.0), met=1.0, rough=0.22),
+        "Body_Epoxy_Matte": _mk("Body_Epoxy_Matte", (0.032, 0.034, 0.038, 1.0), met=0.0, rough=0.56, spec=0.34),
+        "Ferrite_MnZn_Dark": _mk("Ferrite_MnZn_Dark", (0.068, 0.072, 0.080, 1.0), met=0.08, rough=0.66, spec=0.32),
+        "Nylon_White": _mk("Nylon_White", (0.84, 0.825, 0.775, 1.0), met=0.0, rough=0.48, spec=0.38),
+        "MLCC_TanCeramic": _mk("MLCC_TanCeramic", (0.62, 0.43, 0.21, 1.0), met=0.0, rough=0.28, coat=0.42, spec=0.46),
     }
 
 

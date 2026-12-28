@@ -34,17 +34,18 @@ Generates exact 1:1 physical-scale textures aligned to the PCB top face (`[0, 1]
 - **Mid-range shots**: Simplified wrap-around silver end-cap geometry + shared UV marking texture.
 - **Repeated identical parts**: Share Blender mesh datablocks & image textures to minimize memory footprint.
 
-### 4. CC0 PBR Material Fetcher (`scripts/fetch_pbr_material.py`)
-Pure Python `urllib` client downloading CC0 textures into `.ecad_assets/materials/`:
+### 4. CC0 PBR Material & Studio HDRI Fetcher (`scripts/fetch_pbr_material.py`)
+Pure Python `urllib` client downloading CC0 textures into `.ecad_assets/materials/` and CC0 studio HDRIs into `.ecad_assets/hdris/`:
 - **ambientCG v3** (v2 is deprecated):
   - `GET https://ambientcg.com/api/v3/assets?type=material&q=<query>&limit=5&include=downloads,maps`
   - Selects `1K-JPG` or `2K-JPG` zip download, verifies `zipfile.is_zipfile`, extracts `Color`, `NormalGL`, `Roughness`, and optional `Metalness`.
-- **Poly Haven**:
-  - `GET https://api.polyhaven.com/assets?type=textures` and `GET https://api.polyhaven.com/files/<id>` with a custom `User-Agent` header and defensive key lookup (`Diffuse`/`col`, `nor_gl`, `Rough`, `Metal`).
+- **Poly Haven PBR & Studio HDRIs**:
+  - Materials: `GET https://api.polyhaven.com/assets?type=textures` and `/files/<id>` (`Diffuse`/`col`, `nor_gl`, `Rough`, `Metal`).
+  - Studio HDRIs: `python scripts/fetch_pbr_material.py --source polyhaven --type hdri download studio_small_09 --resolution 1k` validates EXR/HDR magic headers and caches into `.ecad_assets/hdris/polyhaven/` for `export_scene.setup_world_studio_hdri()`.
   - Record `"Powered by Poly Haven / ambientCG (CC0)"` in project credits.
 
-### 5. Blender 4.x / 5.x Safe Principled BSDF Wiring
-Always look up Principled BSDF by `node.type == "BSDF_PRINCIPLED"` and probe socket names dynamically:
+### 5. Blender 4.x / 5.x Safe Anti-Plastic Principled BSDF Wiring
+See `references/pbr-materials-and-shaders.md` and `references/lighting-and-agx-lookdev.md` for full CC0 values (`assets/pbr_physical_table.json`), OpenPBR F82 metallic edge tint (`Specular Tint`), `Specular IOR Level` glare reduction, Object-space micro-roughness/bump/AO/Bevel wiring, and `"AgX - Medium High Contrast"` studio lighting. Always look up Principled BSDF by `node.type == "BSDF_PRINCIPLED"` and probe socket names dynamically:
 - `"Transmission Weight"` (4.x/5.x) vs `"Transmission"` (3.x)
 - `"Coat Weight"` (4.x/5.x) vs `"Clearcoat"` (3.x)
 - `"Specular IOR Level"` (4.x/5.x) vs `"Specular"` (3.x)

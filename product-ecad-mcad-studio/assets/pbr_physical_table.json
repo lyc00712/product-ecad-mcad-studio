@@ -1,0 +1,841 @@
+{
+  "schema_version": "1.5.0",
+  "provenance": {
+    "source": "AntonPalmqvist/physically-based-api (deploy/v2/materials.json & lightsources.json)",
+    "url": "https://github.com/AntonPalmqvist/physically-based-api",
+    "license": "CC0-1.0",
+    "color_space": "srgb-linear (clamped to [0, 1] for Blender Principled BSDF Base Color & OpenPBR F82 Specular Tint)"
+  },
+  "metals": {
+    "Aluminum": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.916,
+        0.923,
+        0.924
+      ],
+      "f82_specular_tint_linear": [
+        0.91,
+        0.936,
+        0.959
+      ],
+      "reference_roughness": 0.0
+    },
+    "Aluminum (Anodized Black)": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.05,
+        0.05,
+        0.05
+      ],
+      "f82_specular_tint_linear": [
+        0.91,
+        0.936,
+        0.959
+      ],
+      "reference_roughness": 0.3
+    },
+    "Aluminum (Anodized Blue)": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.03,
+        0.42,
+        0.6
+      ],
+      "f82_specular_tint_linear": [
+        0.91,
+        0.936,
+        0.959
+      ],
+      "reference_roughness": 0.3
+    },
+    "Brass": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.91,
+        0.778,
+        0.423
+      ],
+      "f82_specular_tint_linear": [
+        0.952,
+        0.979,
+        1.0
+      ],
+      "reference_roughness": 0.0
+    },
+    "Chromium": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.654,
+        0.685,
+        0.701
+      ],
+      "f82_specular_tint_linear": [
+        0.688,
+        0.728,
+        0.798
+      ],
+      "reference_roughness": 0.0
+    },
+    "Cobalt": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.699,
+        0.704,
+        0.671
+      ],
+      "f82_specular_tint_linear": [
+        0.727,
+        0.772,
+        0.823
+      ],
+      "reference_roughness": 0.0
+    },
+    "Copper": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.932,
+        0.623,
+        0.522
+      ],
+      "f82_specular_tint_linear": [
+        0.982,
+        0.947,
+        0.945
+      ],
+      "reference_roughness": 0.0
+    },
+    "Gold": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        1.0,
+        0.773,
+        0.307
+      ],
+      "f82_specular_tint_linear": [
+        0.971,
+        1.0,
+        0.994
+      ],
+      "reference_roughness": 0.0
+    },
+    "Iron": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.53,
+        0.513,
+        0.494
+      ],
+      "f82_specular_tint_linear": [
+        0.765,
+        0.767,
+        0.802
+      ],
+      "reference_roughness": 0.0
+    },
+    "Lead": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.626,
+        0.64,
+        0.693
+      ],
+      "f82_specular_tint_linear": [
+        0.758,
+        0.773,
+        0.799
+      ],
+      "reference_roughness": 0.0
+    },
+    "Magnesium": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.956,
+        0.953,
+        0.95
+      ],
+      "f82_specular_tint_linear": [
+        0.954,
+        0.964,
+        0.977
+      ],
+      "reference_roughness": 0.0
+    },
+    "Nickel": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.697,
+        0.641,
+        0.563
+      ],
+      "f82_specular_tint_linear": [
+        0.815,
+        0.834,
+        0.871
+      ],
+      "reference_roughness": 0.0
+    },
+    "Palladium": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.734,
+        0.7036,
+        0.662
+      ],
+      "f82_specular_tint_linear": [
+        0.811,
+        0.836,
+        0.872
+      ],
+      "reference_roughness": 0.0
+    },
+    "Platinum": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.765,
+        0.73,
+        0.676
+      ],
+      "f82_specular_tint_linear": [
+        0.793,
+        0.815,
+        0.84
+      ],
+      "reference_roughness": 0.0
+    },
+    "Silicon": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.345,
+        0.369,
+        0.426
+      ],
+      "f82_specular_tint_linear": [
+        0.72,
+        0.701,
+        0.663
+      ],
+      "reference_roughness": 0.0
+    },
+    "Silver": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.991,
+        0.985,
+        0.974
+      ],
+      "f82_specular_tint_linear": [
+        0.994,
+        0.995,
+        0.998
+      ],
+      "reference_roughness": 0.0
+    },
+    "Stainless Steel": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.669,
+        0.639,
+        0.598
+      ],
+      "f82_specular_tint_linear": [
+        0.789,
+        0.823,
+        0.87
+      ],
+      "reference_roughness": 0.0
+    },
+    "Titanium": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.441,
+        0.4,
+        0.361
+      ],
+      "f82_specular_tint_linear": [
+        0.865,
+        0.906,
+        0.946
+      ],
+      "reference_roughness": 0.0
+    },
+    "Tungsten": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.537,
+        0.536,
+        0.519
+      ],
+      "f82_specular_tint_linear": [
+        0.695,
+        0.704,
+        0.714
+      ],
+      "reference_roughness": 0.0
+    },
+    "Zinc": {
+      "category": "Metal",
+      "metallic": 1.0,
+      "base_color_linear": [
+        0.808,
+        0.844,
+        0.865
+      ],
+      "f82_specular_tint_linear": [
+        0.762,
+        0.833,
+        0.896
+      ],
+      "reference_roughness": 0.0
+    }
+  },
+  "dielectrics": {
+    "Glass (Borosilicate)": {
+      "category": "Crystal",
+      "metallic": 0.0,
+      "base_color_linear": [
+        0.988,
+        0.992,
+        0.985
+      ],
+      "ior": 1.52,
+      "reference_roughness": 0.0,
+      "transmission": 1.0
+    },
+    "Glass (Soda-lime)": {
+      "category": "Crystal",
+      "metallic": 0.0,
+      "base_color_linear": [
+        0.984,
+        0.995,
+        0.995
+      ],
+      "ior": 1.52,
+      "reference_roughness": 0.0,
+      "transmission": 1.0
+    },
+    "Sapphire": {
+      "category": "Crystal",
+      "metallic": 0.0,
+      "base_color_linear": [
+        0.086,
+        0.323,
+        0.855
+      ],
+      "ior": 1.7682,
+      "reference_roughness": 0.0,
+      "transmission": 1.0
+    },
+    "Quartz": {
+      "category": "Crystal",
+      "metallic": 0.0,
+      "base_color_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "ior": 1.54,
+      "reference_roughness": 0.0,
+      "transmission": 1.0
+    },
+    "Plastic (Acrylic)": {
+      "category": "Plastic",
+      "metallic": 0.0,
+      "base_color_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "ior": 1.4905,
+      "reference_roughness": 0.0,
+      "transmission": 1.0
+    },
+    "Plastic (PC)": {
+      "category": "Plastic",
+      "metallic": 0.0,
+      "base_color_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "ior": 1.5848,
+      "reference_roughness": 0.0,
+      "transmission": 1.0
+    },
+    "Plastic (PET)": {
+      "category": "Plastic",
+      "metallic": 0.0,
+      "base_color_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "ior": 1.575,
+      "reference_roughness": 0.0,
+      "transmission": 1.0
+    },
+    "Plastic (PLA)": {
+      "category": "Plastic",
+      "metallic": 0.0,
+      "base_color_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "ior": 1.4586,
+      "reference_roughness": 0.0,
+      "transmission": 1.0
+    },
+    "Plastic (PP)": {
+      "category": "Plastic",
+      "metallic": 0.0,
+      "base_color_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "ior": 1.492,
+      "reference_roughness": 0.0,
+      "transmission": 1.0
+    },
+    "Plastic (PUR)": {
+      "category": "Plastic",
+      "metallic": 0.0,
+      "base_color_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "ior": 1.6,
+      "reference_roughness": 0.0,
+      "transmission": 1.0
+    },
+    "Plastic (PVC)": {
+      "category": "Plastic",
+      "metallic": 0.0,
+      "base_color_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "ior": 1.542,
+      "reference_roughness": 0.0,
+      "transmission": 1.0
+    },
+    "Porcelain": {
+      "category": "Manmade",
+      "metallic": 0.0,
+      "base_color_linear": [
+        0.745,
+        0.745,
+        0.723
+      ],
+      "ior": 1.5,
+      "reference_roughness": 0.0
+    },
+    "Tire": {
+      "category": "Manmade",
+      "metallic": 0.0,
+      "base_color_linear": [
+        0.023,
+        0.023,
+        0.023
+      ],
+      "ior": 1.5,
+      "reference_roughness": 0.7
+    },
+    "Charcoal": {
+      "category": "Organic",
+      "metallic": 0.0,
+      "base_color_linear": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "ior": 1.5,
+      "reference_roughness": 1.0
+    },
+    "Car Paint": {
+      "category": "Manmade",
+      "metallic": 0.0,
+      "base_color_linear": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "ior": 1.5,
+      "reference_roughness": 0.0
+    },
+    "Amber": {
+      "category": "Organic",
+      "metallic": 0.0,
+      "base_color_linear": [
+        0.83,
+        0.288,
+        0.036
+      ],
+      "ior": 1.5,
+      "reference_roughness": 0.0,
+      "transmission": 1.0
+    },
+    "Rust": {
+      "category": "Manmade",
+      "metallic": 0.0,
+      "base_color_linear": [
+        0.181,
+        0.057,
+        0.017
+      ],
+      "ior": 1.5,
+      "reference_roughness": 1.0
+    },
+    "Gray Card": {
+      "category": "Manmade",
+      "metallic": 0.0,
+      "base_color_linear": [
+        0.18,
+        0.18,
+        0.18
+      ],
+      "ior": 1.5,
+      "reference_roughness": 0.9
+    }
+  },
+  "electronics_presets": {
+    "Solder_Tin": {
+      "ref": "Lead+Silver alloy (SAC305)",
+      "base_color_linear": [
+        0.76,
+        0.78,
+        0.81
+      ],
+      "f82_specular_tint_linear": [
+        0.86,
+        0.88,
+        0.91
+      ],
+      "metallic": 1.0,
+      "roughness_range": [
+        0.13,
+        0.24
+      ],
+      "surface_profile": "solder_reflow"
+    },
+    "Aluminum_Brushed": {
+      "ref": "Aluminum",
+      "base_color_linear": [
+        0.916,
+        0.923,
+        0.924
+      ],
+      "f82_specular_tint_linear": [
+        0.91,
+        0.936,
+        0.959
+      ],
+      "metallic": 1.0,
+      "roughness_range": [
+        0.19,
+        0.31
+      ],
+      "anisotropic": 0.55,
+      "surface_profile": "brushed_metal"
+    },
+    "Nickel_Steel_Shell": {
+      "ref": "Nickel / Stainless Steel",
+      "base_color_linear": [
+        0.683,
+        0.64,
+        0.58
+      ],
+      "f82_specular_tint_linear": [
+        0.802,
+        0.828,
+        0.87
+      ],
+      "metallic": 1.0,
+      "roughness_range": [
+        0.18,
+        0.3
+      ],
+      "anisotropic": 0.32,
+      "surface_profile": "nickel_steel"
+    },
+    "Copper_Bare": {
+      "ref": "Copper",
+      "base_color_linear": [
+        0.932,
+        0.623,
+        0.522
+      ],
+      "f82_specular_tint_linear": [
+        0.982,
+        0.947,
+        0.945
+      ],
+      "metallic": 1.0,
+      "roughness_range": [
+        0.16,
+        0.27
+      ],
+      "anisotropic": 0.38,
+      "surface_profile": "brushed_metal"
+    },
+    "Copper_Enameled": {
+      "ref": "Copper + Polyimide/PUR Coat",
+      "base_color_linear": [
+        0.932,
+        0.623,
+        0.522
+      ],
+      "f82_specular_tint_linear": [
+        0.982,
+        0.947,
+        0.945
+      ],
+      "metallic": 1.0,
+      "roughness_range": [
+        0.16,
+        0.25
+      ],
+      "coat_weight": 0.68,
+      "coat_roughness": 0.11,
+      "coat_ior": 1.56,
+      "coat_tint_linear": [
+        0.9,
+        0.44,
+        0.14
+      ],
+      "surface_profile": "enameled_copper"
+    },
+    "Brass_Terminal": {
+      "ref": "Brass",
+      "base_color_linear": [
+        0.91,
+        0.778,
+        0.423
+      ],
+      "f82_specular_tint_linear": [
+        0.952,
+        0.979,
+        1.0
+      ],
+      "metallic": 1.0,
+      "roughness_range": [
+        0.17,
+        0.28
+      ],
+      "anisotropic": 0.3,
+      "surface_profile": "brushed_metal"
+    },
+    "Gold_ENIG_Pin": {
+      "ref": "Gold",
+      "base_color_linear": [
+        1.0,
+        0.773,
+        0.307
+      ],
+      "f82_specular_tint_linear": [
+        0.971,
+        1.0,
+        0.994
+      ],
+      "metallic": 1.0,
+      "roughness_range": [
+        0.12,
+        0.2
+      ],
+      "anisotropic": 0.2,
+      "surface_profile": "gold_plated"
+    },
+    "Titanium_Natural": {
+      "ref": "Titanium",
+      "base_color_linear": [
+        0.441,
+        0.4,
+        0.361
+      ],
+      "f82_specular_tint_linear": [
+        0.865,
+        0.906,
+        0.946
+      ],
+      "metallic": 1.0,
+      "roughness_range": [
+        0.22,
+        0.34
+      ],
+      "anisotropic": 0.48,
+      "surface_profile": "brushed_metal"
+    },
+    "Body_Epoxy_Matte": {
+      "ref": "Silica-filled IC transfer-mold epoxy",
+      "base_color_linear": [
+        0.032,
+        0.034,
+        0.038
+      ],
+      "metallic": 0.0,
+      "ior": 1.54,
+      "specular_ior_level": 0.34,
+      "roughness_range": [
+        0.48,
+        0.64
+      ],
+      "surface_profile": "ic_epoxy"
+    },
+    "Ferrite_MnZn_Dark": {
+      "ref": "Sintered Mn-Zn ferrite ceramic",
+      "base_color_linear": [
+        0.068,
+        0.072,
+        0.08
+      ],
+      "metallic": 0.08,
+      "ior": 1.65,
+      "specular_ior_level": 0.32,
+      "roughness_range": [
+        0.58,
+        0.74
+      ],
+      "surface_profile": "ferrite_sintered"
+    },
+    "MLCC_TanCeramic": {
+      "ref": "BaTiO3 ceramic + glaze",
+      "base_color_linear": [
+        0.62,
+        0.43,
+        0.21
+      ],
+      "metallic": 0.0,
+      "ior": 1.5,
+      "specular_ior_level": 0.46,
+      "roughness_range": [
+        0.22,
+        0.34
+      ],
+      "coat_weight": 0.42,
+      "coat_roughness": 0.14,
+      "surface_profile": "ceramic_glazed"
+    },
+    "Alumina_WhiteSubstrate": {
+      "ref": "Al2O3 sintered ceramic",
+      "base_color_linear": [
+        0.86,
+        0.85,
+        0.81
+      ],
+      "metallic": 0.0,
+      "ior": 1.5,
+      "specular_ior_level": 0.36,
+      "roughness_range": [
+        0.52,
+        0.66
+      ],
+      "surface_profile": "ceramic_matte"
+    },
+    "Polymer_Nylon_PA66": {
+      "ref": "Injection-molded PA66/PBT (VDI-27 EDM)",
+      "base_color_linear": [
+        0.84,
+        0.82,
+        0.77
+      ],
+      "metallic": 0.0,
+      "ior": 1.53,
+      "specular_ior_level": 0.38,
+      "roughness_range": [
+        0.44,
+        0.58
+      ],
+      "surface_profile": "polymer_matte"
+    },
+    "Rubber_Elastomer": {
+      "ref": "Tire / Silicone elastomer",
+      "base_color_linear": [
+        0.023,
+        0.023,
+        0.025
+      ],
+      "metallic": 0.0,
+      "ior": 1.5,
+      "specular_ior_level": 0.28,
+      "roughness_range": [
+        0.72,
+        0.86
+      ],
+      "sheen_weight": 0.18,
+      "surface_profile": "rubber_matte"
+    }
+  },
+  "studio_light_presets": {
+    "daylight_softbox_key": {
+      "ref": "Arri SkyPanel S60 Pro / Aputure amaran 300c (5600K)",
+      "cct_k": 5600,
+      "linear_rgb": [
+        1.0,
+        0.965,
+        0.915
+      ],
+      "spread_deg": 72
+    },
+    "neutral_d65_rim": {
+      "ref": "Standard Illuminant D65 (6500K)",
+      "cct_k": 6500,
+      "linear_rgb": [
+        0.92,
+        0.96,
+        1.0
+      ],
+      "spread_deg": 62
+    },
+    "warm_tungsten_accent": {
+      "ref": "Black-body / Tungsten (3200K)",
+      "cct_k": 3200,
+      "linear_rgb": [
+        1.0,
+        0.76,
+        0.52
+      ],
+      "spread_deg": 68
+    },
+    "overhead_cool_fill": {
+      "ref": "Daylight Fill (6000K)",
+      "cct_k": 6000,
+      "linear_rgb": [
+        0.95,
+        0.975,
+        1.0
+      ],
+      "spread_deg": 105
+    },
+    "led_indicator_red": {
+      "ref": "7-segment / SMD Red LED (630nm)",
+      "linear_rgb": [
+        1.0,
+        0.04,
+        0.01
+      ],
+      "luminance_cd_m2_ref": 200
+    }
+  }
+}

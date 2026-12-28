@@ -162,31 +162,126 @@ def check_assembly(
     errors: List[Dict[str, Any]] = []
     warnings: List[Dict[str, Any]] = []
 
-    # 1. Enclosure inner cavity bounds check
+    # 1. Hard Enclosure Inner Cavity Containment, Port Cutouts, Structural Ribs & PCB Standoff Clearance
     cavity = assembly.get("enclosure_inner_mm")
+    if cavity is None and isinstance(assembly.get("enclosure_outer_mm"), dict):
+        outer = assembly["enclosure_outer_mm"]
+        wt = assembly.get("wall_thickness_mm", 2.0)
+        if isinstance(wt, (int, float)):
+            wvec = [float(wt), float(wt), float(wt)]
+        else:
+            wvec = [float(wt[0]), float(wt[1]), float(wt[2])]
+        cavity = {
+            "min_mm": [float(outer["min_mm"][i]) + wvec[i] for i in range(3)],
+            "max_mm": [float(outer["max_mm"][i]) - wvec[i] for i in range(3)],
+        }
+
+    port_openings: Dict[str, Dict[str, Any]] = {}
+    for po in (assembly.get("port_openings") or []):
+        if isinstance(po, dict) and po.get("id"):
+            port_openings[str(po["id"])] = po
+
     if isinstance(cavity, dict) and "min_mm" in cavity and "max_mm" in cavity:
         cmin = [float(v) for v in cavity["min_mm"]]
         cmax = [float(v) for v in cavity["max_mm"]]
+
+        # 1a. Verify every PCB itself fits strictly inside inner shell walls + underside standoff clearance
+        min_standoff = float(rules.get("min_pcb_standoff_mm", 1.5))
+        for pname, pcb in pcb_map.items():
+            for axis_idx, axis_name in enumerate(["X", "Y", "Z"]):
+                if pcb["min_mm"][axis_idx] < cmin[axis_idx] - interference_tol_mm:
+                    errors.append(
+                        {
+                            "type": "enclosure_wall_clipping",
+                            "parts": [pname],
+                            "detail": f"PCB '{pname}' clips through -{axis_name} inner enclosure wall ({pcb['min_mm'][axis_idx]:.2f} < {cmin[axis_idx]:.2f} mm)",
+                        }
+                    )
+                if pcb["max_mm"][axis_idx] > cmax[axis_idx] + interference_tol_mm:
+                    errors.append(
+                        {
+                            "type": "enclosure_wall_clipping",
+                            "parts": [pname],
+                            "detail": f"PCB '{pname}' clips through +{axis_name} inner enclosure wall ({pcb['max_mm'][axis_idx]:.2f} > {cmax[axis_idx]:.2f} mm)",
+                        }
+                    )
+            if not pcb.get("allow_flush_floor") and (pcb["min_mm"][2] - cmin[2]) < min_standoff - interference_tol_mm:
+                errors.append(
+                    {
+                        "type": "pcb_underside_clipping",
+                        "parts": [pname],
+                        "clearance_mm": round(pcb["min_mm"][2] - cmin[2], 3),
+                        "detail": f"PCB '{pname}' underside standoff ({pcb['min_mm'][2] - cmin[2]:.2f} mm) is below min_pcb_standoff_mm ({min_standoff:.2f} mm); THT leads/bottom SMT risk shorting or clipping floor.",
+                    }
+                )
+
+        # 1b. Verify every electronic component stays strictly inside enclosure cavity (with controlled port-cutout alignment!)
         for item in resolved:
             if item.get("ignore_cavity"):
                 continue
+            po_id = item.get("port_opening")
+            po = port_openings.get(str(po_id)) if po_id else None
+            allowed_wall = str(po.get("wall", "")).upper() if po else ""  # e.g. "-X", "+X", "-Y", "+Y", "+Z", "-Z"
+            wall_protrude = float(po.get("max_protrusion_mm", 0.5)) if po else 0.0
+
             for axis_idx, axis_name in enumerate(["X", "Y", "Z"]):
-                if item["min_mm"][axis_idx] < cmin[axis_idx] - interference_tol_mm:
+                lo_lim = cmin[axis_idx] - (wall_protrude if allowed_wall == f"-{axis_name}" else 0.0)
+                hi_lim = cmax[axis_idx] + (wall_protrude if allowed_wall == f"+{axis_name}" else 0.0)
+                if item["min_mm"][axis_idx] < lo_lim - interference_tol_mm:
                     errors.append(
                         {
                             "type": "enclosure_overflow",
                             "parts": [item["name"]],
-                            "detail": f"{item['name']} exceeds inner cavity -{axis_name} bound ({item['min_mm'][axis_idx]} < {cmin[axis_idx]} mm)",
+                            "detail": f"{item['name']} clips through -{axis_name} inner cavity wall ({item['min_mm'][axis_idx]:.2f} < {lo_lim:.2f} mm)",
                         }
                     )
-                if item["max_mm"][axis_idx] > cmax[axis_idx] + interference_tol_mm:
+                if item["max_mm"][axis_idx] > hi_lim + interference_tol_mm:
                     errors.append(
                         {
                             "type": "enclosure_overflow",
                             "parts": [item["name"]],
-                            "detail": f"{item['name']} exceeds inner cavity +{axis_name} bound ({item['max_mm'][axis_idx]} > {cmax[axis_idx]} mm)",
+                            "detail": f"{item['name']} clips through +{axis_name} inner cavity wall ({item['max_mm'][axis_idx]:.2f} > {hi_lim:.2f} mm)",
                         }
                     )
+
+            # Verify port connector fits cleanly inside its declared CNC cutout window with perimeter clearance
+            if po is not None and "window_min_mm" in po and "window_max_mm" in po:
+                wmin = [float(v) for v in po["window_min_mm"]]
+                wmax = [float(v) for v in po["window_max_mm"]]
+                # Check the 2 tangential axes of the wall (skip the wall normal axis)
+                skip_axis = {"X": 0, "Y": 1, "Z": 2}.get(allowed_wall.lstrip("+-"), -1)
+                tangential_axes = [a for a in (0, 1, 2) if a != skip_axis]
+                for idx_t, ax in enumerate(tangential_axes):
+                    if item["min_mm"][ax] < wmin[idx_t] - interference_tol_mm or item["max_mm"][ax] > wmax[idx_t] + interference_tol_mm:
+                        errors.append(
+                            {
+                                "type": "port_cutout_misaligned",
+                                "parts": [item["name"], str(po_id)],
+                                "detail": f"Port component {item['name']} exceeds cutout '{po_id}' window bounds on axis {'XYZ'[ax]} ([{item['min_mm'][ax]:.2f}, {item['max_mm'][ax]:.2f}] vs [{wmin[idx_t]:.2f}, {wmax[idx_t]:.2f}] mm).",
+                            }
+                        )
+
+    # 1c. Verify internal enclosure ribs, bosses, divider walls, and guide rails do not clip components
+    for struct in (assembly.get("enclosure_structures") or []):
+        if not isinstance(struct, dict) or "min_mm" not in struct or "max_mm" not in struct:
+            continue
+        sname = str(struct.get("name", "Enclosure_Rib"))
+        smin = [float(v) for v in struct["min_mm"]]
+        smax = [float(v) for v in struct["max_mm"]]
+        s_allowed = set(struct.get("allowed_contacts") or [])
+        for item in resolved:
+            if item["name"] in s_allowed or sname in set(item.get("allowed_contacts") or []):
+                continue
+            _, ov = aabb_gap_and_overlap(smin, smax, item["min_mm"], item["max_mm"])
+            if ov[0] > interference_tol_mm and ov[1] > interference_tol_mm and ov[2] > interference_tol_mm:
+                errors.append(
+                    {
+                        "type": "enclosure_wall_clipping",
+                        "parts": [item["name"], sname],
+                        "penetration_mm": [round(v, 4) for v in ov],
+                        "detail": f"Component {item['name']} clips into enclosure structure '{sname}' (overlap X={ov[0]:.2f}, Y={ov[1]:.2f}, Z={ov[2]:.2f} mm).",
+                    }
+                )
 
     # 2. PCB surface seating check
     for item in resolved:

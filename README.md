@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20Verified-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v1.4.0](https://img.shields.io/badge/Release-v1.4.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v1.6.0](https://img.shields.io/badge/Release-v1.6.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v1.4.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
+**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v1.6.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,39 @@ AI coding agents are increasingly used for hardware product concepts, BOM select
 
 ---
 
-## 🚀 New in `v1.4.0` — 4-Domain Electronics Integration Architecture, Deterministic `integration_audit.py` & High-Density 3D Co-Integration
+## 🏆 New in `v1.6.0` — Industrial 4-Map PBR PCBs, Zero-Clipping Hard Containment, Zero-Sticker Alpha Stencils & 140W GaN Smart Hub Showcase
+
+Upgrades electronic realism from "green board + plastic blocks" to **production-grade industrial PCBA + zero-clipping enclosed product engineering**:
+- **4-Map PBR Industrial PCB Generator (`pcb_texture_gen.py` + `build_realistic_pcb_board`)**: Generates UV-aligned `basecolor` + `metallic` (`Metallic=1.0` ENIG/HASL pads, stitched gold vias & fiducials) + `roughness` + `bump` (35 µm raised copper trace & FR-4 fiberglass weave relief) maps with partitioned copper pours and 45° Manhattan traces for *any* board, paired with authentic **woven tan-amber FR-4 fiberglass cut perimeter edges**.
+- **RGBA Alpha-Stencil Markings & Component Geometry Overhaul**: Eliminated all pasted rectangular sticker borders via transparent-background RGBA stencils (`texture_gen.py` + `FineMaterialBank.get_textured_label(alpha_stencil=True)`). Rebuilt `mov_disc` (true flat beveled pancake disc + dipped leg boots + `14D471K`), `buzzer` (sharp matte drum + recessed brass piezo disc), `em_relay` (deep Songle blue PBT + direct white silkscreen), `fuse_clips` (transparent borosilicate glass tube revealing internal filament + forked brass spring clips), `shielded_smd_inductor` (carbonyl-iron `150` body), `screw_terminal` (recessed Phillips slots), `fpc_zif`, and `extruded_alu_section` (real populated PCB inside extruded shell). Fixed curved-wall-only auto-smooth and enforced strict `bbox_mm` scaling in `heatsink`, `cm_choke`, and `transformer_ee16` so compact products never clip walls.
+- **Hard Enclosure Containment & 3D Self-Architecture (`stackup_check.py` + `enclosure-containment-and-3d-layout.md` + 10th Cortico Card `342/350` tokens)**: Automatically derives inner cavity bounds from `enclosure_outer_mm` + `wall_thickness_mm`, blocks `enclosure_wall_clipping`, `pcb_underside_clipping` (`>=1.5 mm` standoff), `enclosure_overflow`, `port_cutout_misaligned`, and `enclosure_structures` (ribs/rails/bosses) interference.
+- **Complete Enclosed Reference Product (`scripts/3d_scripts/build_smart_power_hub.py`)**: `114 × 74 × 32 mm` **140W GaN Smart Desktop Power & USB-C Hub** (`38` components, `2` PCBs with double-sided SMT & orthogonal OLED UI daughterboard, CNC anodized extruded chassis + machined front/rear cutouts) verified `0 errors / 0 warnings / 0 bare boxes / 0 wall clipping` in Blender 5.3.1 (`1600×1200` Cycles).
+
+| 140W GaN Hub Exterior (CNC Cutouts & OLED · `0.004%` clip) | Open Internal Assembly (38 Parts · `0` Bare Boxes · `0` Clipping) |
+| :---: | :---: |
+| ![140W GaN Hub Exterior v1.6.0](docs/images/v1_6/hub_exterior.png) | ![140W GaN Hub Internal Open v1.6.0](docs/images/v1_6/hub_internal_open.png) |
+| **4-Map ENIG PCB Macro (Copper Traces, Vias, Toroid, EE16 & Fins)** | **Half-Section Cutaway (FR-4 Cut Edges & Zero Wall Clipping)** |
+| ![140W GaN Hub PCB Macro v1.6.0](docs/images/v1_6/hub_pcb_closeup.png) | ![140W GaN Hub Half Section v1.6.0](docs/images/v1_6/hub_half_section.png) |
+| **`v1.6.0` Upgraded Micro PCB Atlas (`36` Parts · FR-4 Edges · Zero Stickers)** | **`v1.6.0` Upgraded Macro Thermal, Fan & Populated Extruded Shell Atlas** |
+| ![Micro PCB Atlas v1.6.0](docs/images/v1_6/micro_pcb_atlas.png) | ![Macro Thermal & Mesh Atlas v1.6.0](docs/images/v1_6/macro_thermal_mesh_atlas.png) |
+
+---
+
+## 💎 Also Included Since `v1.5.0` — Anti-Plastic Physically Based Electronics Shaders, OpenPBR F82 & CC0 Studio HDRI + AgX Lighting
+
+Eliminates flat CG "plastic look" and washed-out lighting by integrating measured physical constants (`AntonPalmqvist/physically-based-api`, **CC0-1.0**), **OpenPBR Surface** (`Apache-2.0`) layered energy conservation, **ShaderAgent** & **video-to-blender** (**MIT**) procedural shader/AgX calibration rules, and **Poly Haven CC0** studio HDRIs:
+- **CC0 Physical Material & Light Database** ([`assets/pbr_physical_table.json`](product-ecad-mcad-studio/assets/pbr_physical_table.json), 20 metals with linear sRGB + OpenPBR F82 grazing tint, 18 dielectrics with measured IOR, 14 electronics shader presets, 5 studio CCT presets) + [`references/pbr-materials-and-shaders.md`](product-ecad-mcad-studio/references/pbr-materials-and-shaders.md) + [`references/lighting-and-agx-lookdev.md`](product-ecad-mcad-studio/references/lighting-and-agx-lookdev.md) + **9th Cortico Experience Card** ([`photoreal-pbr-and-agx-lighting.md`](product-ecad-mcad-studio/assets/experience_cards/photoreal-pbr-and-agx-lighting.md), `342/350` tokens).
+- **Procedural Anti-Plastic Shader Engine (`FineMaterialBank`)**: Replaces all flat scalar BSDFs with Object-space multi-scale `Noise` micro-roughness & micro-`Bump`, OpenPBR F82 metallic `Specular Tint` (warm-champagne Nickel/Steel, pinkish-orange bare & amber-coated enameled Copper, anisotropic brushed Aluminum, rippled SAC305 Solder, true ENIG Gold), attenuated `Specular IOR Level` (`0.28–0.36`) + mineral sandblast grain on matte IC epoxy/ferrite/rubber, Cycles crevice `Ambient Occlusion`, and `ShaderNodeBevel` micro-edge glints.
+- **CC0 Studio HDRI + Natural AgX Lighting Rig**: Extended [`scripts/fetch_pbr_material.py`](product-ecad-mcad-studio/scripts/fetch_pbr_material.py) with `--type hdri` (Poly Haven CC0 `.exr`/`.hdr` download & magic validation) and upgraded `export_scene.py` + `build_component_atlas_demo.py` with tilted studio HDRI reflection control (plus offline procedural HDR softbox dome fallback), off-axis shaped `RECTANGLE` `AREA` lights (`spread 54°–68°`), `"AgX - Medium High Contrast"`, and `glossy_bounces = 6`.
+- **Blender 5.3.1 Visual & Quantitative QA (`1600×1200` Cycles 56 spp, 3 Critic rounds)**: `micro_pcb_atlas.png` clipped white `0.138%` / contrast `94.9`; `macro_thermal_mesh_atlas.png` clipped white `0.112%` / contrast `130.7` (more than `2×` v1.2.0).
+
+| `v1.5.0` Photoreal Micro PCB Atlas (CC0 HDRI + OpenPBR F82 + Micro-Grain) | `v1.5.0` Photoreal Macro Thermal, Fan & 4 True Mesh Atlas |
+| :---: | :---: |
+| ![Micro PCB Atlas v1.5.0](docs/images/v1_5/micro_pcb_atlas.png) | ![Macro Thermal & Mesh Atlas v1.5.0](docs/images/v1_5/macro_thermal_mesh_atlas.png) |
+
+---
+
+## 🚀 Also Included in `v1.4.0` — 4-Domain Electronics Integration Architecture, Deterministic `integration_audit.py` & High-Density 3D Co-Integration
 
 - **4-Domain Integration Principles & 3D Co-Integration Guide** ([`references/integration-architecture.md`](product-ecad-mcad-studio/references/integration-architecture.md)) + **8th Cortico `<=350`-Token Experience Card** ([`integration-density-and-guardrails.md`](product-ecad-mcad-studio/assets/experience_cards/integration-density-and-guardrails.md), `330/350` tokens):
   - **Architecture & Decoupling Red Lines**: Balances **Functional × Physical × Interconnect** integration across 4 quantifiable metrics, enforces HW/SW partition & interface baseline freeze (`N1` duplicate ID, `N2` direction conflict, `N3` illegal direction, `N5` missing voltage domain, `N7` phantom ref), and defines the **4 stop-integrating decoupling boundaries** (frequent spec churn, mandatory 2nd-source, safety-critical isolation per ISO 26262 / IPC-2221 HV-LV, saturated thermal paths).
@@ -105,18 +137,18 @@ Built end-to-end by [`build_induction_cooker.py`](product-ecad-mcad-studio/scrip
 
 ## 📦 Download Packages & Quick Install
 
-### 1. Pre-Packaged Distribution Releases (`v1.4.0`)
+### 1. Pre-Packaged Distribution Releases (`v1.6.0`)
 
-Both packages contain the exact same **104 pure open-standard files** inside `product-ecad-mcad-studio/` (including 12 progressive references, 3 domain cards, verified consumer electronics KB, 38 curated visually-audited reference images & OSHWHub design drawings, 8 Cortico `<=350`-token Experience Cards, and 29 stdlib/Blender scripts; zero `__pycache__`, zero client-private manifests, verified `✅ Skill is valid!` by `skill-creator`):
+Both packages contain the exact same **111 pure open-standard files** inside `product-ecad-mcad-studio/` (including 15 progressive references, CC0 physical PBR table, 3 domain cards, verified consumer electronics KB, 38 curated visually-audited reference images & OSHWHub design drawings, 10 Cortico `<=350`-token Experience Cards, and 30 stdlib/Blender scripts; zero `__pycache__`, zero client-private manifests, verified `✅ Skill is valid!` by `skill-creator`):
 
 | Package | Format & Best Use | Direct Download | Size & SHA-256 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.4.0/product-ecad-mcad-studio.skill) | `3,987,798 B` (`3.80 MB`) · `462343bd...9b09` |
-| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.4.0/product-ecad-mcad-studio.zip) | `3,987,798 B` (`3.80 MB`) · `462343bd...9b09` |
+| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.6.0/product-ecad-mcad-studio.skill) | `4,033,009 B` (`3.85 MB`) · `2f441c37...d938` |
+| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.6.0/product-ecad-mcad-studio.zip) | `4,033,009 B` (`3.85 MB`) · `2f441c37...d938` |
 
 Full SHA-256 checksum (identical for both packages):
 ```text
-462343bd8f3eae17dc64acc51786b3669a81c84382a6e5a06d7ecf3e41df9b09
+2f441c37502311a67ea0f5c5c6f7b1991ed946f3417cad74b6c31ea51a51d938
 ```
 
 ### 2. One-Line Quick Install
@@ -125,7 +157,7 @@ Full SHA-256 checksum (identical for both packages):
 
 - **Windows (PowerShell — Global User Scope)**:
   ```powershell
-  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.4.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.6.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
   Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
   ```
 - **Windows (PowerShell — Current Workspace Scope)**:
@@ -135,7 +167,7 @@ Full SHA-256 checksum (identical for both packages):
 - **macOS / Linux (Bash — Global User Scope)**:
   ```bash
   curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
-    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.4.0/product-ecad-mcad-studio.zip"
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.6.0/product-ecad-mcad-studio.zip"
   mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
   ```
 
@@ -288,10 +320,10 @@ Every script under `product-ecad-mcad-studio/scripts/` supports `--help` and run
 
 | Verification Suite | Status | Coverage |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **101 / 101 PASS** | Open-Spec frontmatter (`v1.4.0`), 87 lines / 13.8 KB, 12 references, 16 JSON schemas/recipes/KB/domain-cards, 38 curated reference gallery images (`<512 KB`), 8 Cortico `<=350`-token Experience Cards (`291–344` tokens), 10 `<350`-line `model_sources` modules, all 29 scripts `py_compile` & `--help` exit `0` |
-| `python -B dev_tests/test_scripts.py` | **19 / 19 PASS** | 4-domain integration audit (`N1–N7`, `PW7–PW16`, `SI/PI`, `D4/D12/F13/F14/W8/W9/W14/W17`, tri-state & decoupling guards), high-density double-sided SMT / thermal coupling / decoupling / DFT checks, consumer KB comparison, fake HTML STEP rejection, live KiCad GitLab STEP & CC0 PBR & PartReel & `sourcing_hub`, Pillow maps, 35-component stackup `0 errors` |
+| `python -B dev_tests/validate_skill.py` | **104 / 104 PASS** | Open-Spec frontmatter (`v1.6.0`), 90 lines / 15.7 KB, 15 references, 17 JSON schemas/recipes/KB/PBR-table/domain-cards, 38 curated reference gallery images (`<512 KB`), 10 Cortico `<=350`-token Experience Cards (`291–344` tokens), 10 `<350`-line `model_sources` modules, all 30 scripts `py_compile` & `--help` exit `0` |
+| `python -B dev_tests/test_scripts.py` | **23 / 23 PASS** | 4-map PBR PCB & RGBA alpha-stencil checks, hard enclosure wall/rib/standoff/port-cutout containment gates, 38-part 140W GaN Smart Hub (`0 errors / 0 warnings`), CC0 `pbr_physical_table.json` F82 checks, live Poly Haven CC0 studio HDRI `.exr`, 4-domain integration audit, consumer KB comparison, live KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`, 35-part induction cooker `0 errors` |
 | GitHub Actions CI (`ubuntu-latest`) | **Passing** | Automatically verifies every push & pull request |
-| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes)** | `v1.1.0` induction cooker (487 objects, 4× `1600×1200` views) + `v1.2.0` micro PCB atlas (28 parts, 301 objects) & macro thermal/fan/4-mesh atlas (11 assemblies, 145 objects), 5-round visual QA approved |
+| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v1.6.0` 140W GaN Smart Hub (4 views, `0.004%–0.87%` clip) + `v1.6.0` 4-map PBR micro/macro atlases (`0.000%–0.076%` clip) + `v1.1.0` induction cooker (487 objects, 4 views) |
 
 ---
 

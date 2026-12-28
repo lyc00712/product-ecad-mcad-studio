@@ -18,11 +18,13 @@ import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-USER_AGENT = "product-ecad-mcad-studio/1.1 (+https://agentskills.io)"
+USER_AGENT = "product-ecad-mcad-studio/1.5 (+https://agentskills.io)"
 AMBIENTCG_V3_URL = "https://ambientcg.com/api/v3/assets"
 POLYHAVEN_ASSETS_URL = "https://api.polyhaven.com/assets?type=textures"
+POLYHAVEN_HDRIS_URL = "https://api.polyhaven.com/assets?type=hdris"
 POLYHAVEN_FILES_URL = "https://api.polyhaven.com/files/{asset_id}"
 DEFAULT_CACHE_DIR = Path(".ecad_assets") / "materials"
+DEFAULT_HDRI_DIR = Path(".ecad_assets") / "hdris"
 
 
 def _http_get(url: str, timeout: float = 15.0) -> bytes:
@@ -219,28 +221,123 @@ def download_polyhaven(
     }
 
 
+def search_polyhaven_hdri(query: str, limit: int = 5, timeout: float = 15.0) -> List[Dict[str, Any]]:
+    catalog = json.loads(_http_get(POLYHAVEN_HDRIS_URL, timeout=timeout).decode("utf-8"))
+    tokens = [t.lower() for t in query.strip().split() if t]
+    scored = []
+    for aid, info in (catalog.items() if isinstance(catalog, dict) else []):
+        blob = " ".join([aid, str(info.get("name", "")), " ".join(info.get("tags") or []), " ".join(info.get("categories") or [])]).lower()
+        hits = sum(1 for tok in tokens if tok in blob) if tokens else 1
+        if hits > 0:
+            scored.append((hits, aid, info))
+    scored.sort(key=lambda x: (-x[0], x[1]))
+    return [
+        {
+            "source": "polyhaven",
+            "type": "hdri",
+            "asset_id": aid,
+            "name": info.get("name", aid),
+            "tags": info.get("tags") or [],
+            "categories": info.get("categories") or [],
+            "license": "CC0-1.0",
+            "attribution": "Powered by Poly Haven (CC0 1.0)",
+        }
+        for _, aid, info in scored[: max(1, limit)]
+    ]
+
+
+def download_polyhaven_hdri(
+    query_or_id: str,
+    resolution: str = "1k",
+    cache_dir: Path = DEFAULT_HDRI_DIR,
+    timeout: float = 25.0,
+) -> Dict[str, Any]:
+    aid = query_or_id.strip()
+    files_doc = None
+    try:
+        files_doc = json.loads(_http_get(POLYHAVEN_FILES_URL.format(asset_id=urllib.parse.quote(aid)), timeout=timeout).decode("utf-8"))
+    except Exception:
+        hits = search_polyhaven_hdri(query_or_id, limit=5, timeout=timeout)
+        if not hits:
+            return {"ok": False, "type": "hdri", "source": "polyhaven", "reason": f"no_hdri_found_for:{query_or_id}"}
+        aid = str(hits[0]["asset_id"])
+        files_doc = json.loads(_http_get(POLYHAVEN_FILES_URL.format(asset_id=urllib.parse.quote(aid)), timeout=timeout).decode("utf-8"))
+
+    hdri_node = (files_doc or {}).get("hdri") if isinstance(files_doc, dict) else None
+    if not isinstance(hdri_node, dict):
+        return {"ok": False, "type": "hdri", "source": "polyhaven", "asset_id": aid, "reason": "no_hdri_payload"}
+    res_node = hdri_node.get(resolution) or hdri_node.get("1k") or hdri_node.get("2k")
+    if not isinstance(res_node, dict):
+        return {"ok": False, "type": "hdri", "source": "polyhaven", "asset_id": aid, "reason": f"resolution_unavailable:{resolution}"}
+    fmt_key = "exr" if isinstance(res_node.get("exr"), dict) and res_node["exr"].get("url") else "hdr"
+    fmt_node = res_node.get(fmt_key)
+    if not isinstance(fmt_node, dict) or not fmt_node.get("url"):
+        return {"ok": False, "type": "hdri", "source": "polyhaven", "asset_id": aid, "reason": "no_exr_or_hdr_url"}
+
+    url = str(fmt_node["url"])
+    out_dir = (cache_dir / "polyhaven").resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fname = Path(urllib.parse.urlparse(url).path).name or f"{aid}_{resolution}.{fmt_key}"
+    dest = out_dir / fname
+    status = "cache_hit"
+    if not dest.exists() or dest.stat().st_size < 1024:
+        raw = _http_get(url, timeout=timeout)
+        # Validate EXR (\x76\x2f\x31\x01) or Radiance HDR (#?RADIANCE / #?RGBE) magic bytes
+        valid_magic = raw.startswith(b"\x76\x2f\x31\x01") or raw.startswith(b"#?RADIANCE") or raw.startswith(b"#?RGBE")
+        if not valid_magic:
+            return {"ok": False, "type": "hdri", "source": "polyhaven", "asset_id": aid, "reason": "invalid_hdri_magic_header"}
+        dest.write_bytes(raw)
+        status = "downloaded_and_cached"
+
+    return {
+        "ok": True,
+        "status": status,
+        "type": "hdri",
+        "source": "polyhaven",
+        "asset_id": aid,
+        "resolution": resolution,
+        "format": fmt_key,
+        "path": str(dest.resolve()),
+        "size_bytes": dest.stat().st_size,
+        "license": "CC0-1.0",
+        "attribution": "Powered by Poly Haven (CC0 1.0)",
+    }
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="fetch_pbr_material.py",
-        description="Search and download CC0 PBR texture sets from ambientCG v3 or Poly Haven into .ecad_assets/materials/.",
+        description="Search and download CC0 PBR texture sets (ambientCG v3 / Poly Haven) or studio HDRIs (Poly Haven) into .ecad_assets/.",
     )
     p.add_argument("--source", choices=["ambientcg", "polyhaven", "auto"], default="ambientcg")
-    p.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
+    p.add_argument("--type", dest="asset_type", choices=["material", "hdri"], default="material", help="Asset type: 'material' PBR maps or 'hdri' studio environment (Poly Haven CC0).")
+    p.add_argument("--cache-dir", type=Path, default=None, help="Cache dir (default: .ecad_assets/materials or .ecad_assets/hdris).")
     sub = p.add_subparsers(dest="command", required=True)
 
-    ps = sub.add_parser("search", help="Search available CC0 PBR materials.")
+    ps = sub.add_parser("search", help="Search available CC0 PBR materials or studio HDRIs.")
     ps.add_argument("query")
     ps.add_argument("--limit", type=int, default=5)
 
-    pd = sub.add_parser("download", help="Download and extract a CC0 PBR texture pack.")
-    pd.add_argument("query_or_id", help="Search keyword or exact asset ID (e.g. 'Metal032', 'brushed metal', 'brushed_concrete').")
+    pd = sub.add_parser("download", help="Download and cache a CC0 PBR texture pack or studio HDRI.")
+    pd.add_argument("query_or_id", help="Search keyword or exact asset ID (e.g. 'Metal032', 'brushed metal', 'studio_small_09').")
     pd.add_argument("--resolution", default=None, help="Resolution tag (ambientCG: '1K-JPG'/'2K-JPG'; Poly Haven: '1k'/'2k').")
     return p
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(argv)
+    cache_dir = args.cache_dir or (DEFAULT_HDRI_DIR if args.asset_type == "hdri" else DEFAULT_CACHE_DIR)
     try:
+        if args.asset_type == "hdri":
+            if args.command == "search":
+                res = search_polyhaven_hdri(args.query, limit=args.limit)
+                print(json.dumps({"source": "polyhaven", "type": "hdri", "results": res}, ensure_ascii=False, indent=2))
+                return 0
+            if args.command == "download":
+                res = download_polyhaven_hdri(args.query_or_id, resolution=args.resolution or "1k", cache_dir=cache_dir)
+                print(json.dumps(res, ensure_ascii=False, indent=2))
+                return 0 if res.get("ok") else 1
+
         if args.command == "search":
             if args.source == "polyhaven":
                 res = search_polyhaven(args.query, limit=args.limit)
@@ -257,16 +354,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 0
         if args.command == "download":
             if args.source == "ambientcg":
-                res = download_ambientcg(args.query_or_id, resolution=args.resolution or "1K-JPG", cache_dir=args.cache_dir)
+                res = download_ambientcg(args.query_or_id, resolution=args.resolution or "1K-JPG", cache_dir=cache_dir)
             elif args.source == "polyhaven":
-                res = download_polyhaven(args.query_or_id, resolution=args.resolution or "1k", cache_dir=args.cache_dir)
+                res = download_polyhaven(args.query_or_id, resolution=args.resolution or "1k", cache_dir=cache_dir)
             else:
                 try:
-                    res = download_ambientcg(args.query_or_id, resolution=args.resolution or "1K-JPG", cache_dir=args.cache_dir)
+                    res = download_ambientcg(args.query_or_id, resolution=args.resolution or "1K-JPG", cache_dir=cache_dir)
                 except Exception as exc:
                     res = {"ok": False, "source": "ambientcg", "error": str(exc)}
                 if not res.get("ok"):
-                    fb = download_polyhaven(args.query_or_id, resolution="1k", cache_dir=args.cache_dir)
+                    fb = download_polyhaven(args.query_or_id, resolution="1k", cache_dir=cache_dir)
                     fb["fallback_from"] = {"source": "ambientcg", "reason": res.get("reason") or res.get("error")}
                     res = fb
             print(json.dumps(res, ensure_ascii=False, indent=2))

@@ -55,18 +55,24 @@ def _cbox(name: str, cx: float, cy: float, z0: float, sx: float, sy: float, sz: 
 
 
 def _ccyl(name: str, cx: float, cy: float, z0: float, r: float, h: float, parent, col, mat, segs: int = 28, axis: str = "Z"):
-    _, bmesh, Matrix, _ = _require_bpy()
+    _, bmesh, Matrix, Vector = _require_bpy()
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=segs, radius1=r * MM, radius2=r * MM, depth=h * MM)
     if axis == "X":
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2.0, 3, "Y"))
         bmesh.ops.translate(bm, vec=(cx * MM, cy * MM, (z0 + r) * MM), verts=bm.verts)
+        ax_vec = Vector((1.0, 0.0, 0.0))
     elif axis == "Y":
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2.0, 3, "X"))
         bmesh.ops.translate(bm, vec=(cx * MM, cy * MM, (z0 + r) * MM), verts=bm.verts)
+        ax_vec = Vector((0.0, 1.0, 0.0))
     else:
         bmesh.ops.translate(bm, vec=(cx * MM, cy * MM, (z0 + h / 2.0) * MM), verts=bm.verts)
-    return _child_mesh(name, bm, parent, col, mat, smooth=True)
+        ax_vec = Vector((0.0, 0.0, 1.0))
+    bm.normal_update()
+    for f in bm.faces:
+        f.smooth = abs(f.normal.dot(ax_vec)) < 0.72
+    return _child_mesh(name, bm, parent, col, mat, smooth=False)
 
 
 def _cring(name: str, cx: float, cy: float, z0: float, ro: float, ri: float, h: float, parent, col, mat, segs: int = 40):
@@ -87,7 +93,10 @@ def _cring(name: str, cx: float, cy: float, z0: float, ro: float, ri: float, h: 
         bm.faces.new((vto[i], vto[j], vti[j], vti[i]))
         bm.faces.new((vbi[i], vbi[j], vbo[j], vbo[i]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return _child_mesh(name, bm, parent, col, mat, smooth=True)
+    bm.normal_update()
+    for f in bm.faces:
+        f.smooth = abs(f.normal.z) < 0.72
+    return _child_mesh(name, bm, parent, col, mat, smooth=False)
 
 
 def _add_concave_solder_fillet(bm, x_face: float, y_center: float, z0: float, width: float, length: float, height: float, dir_x: float = 1.0):
@@ -292,22 +301,22 @@ def build_extended_component(
     cs_rec = recipes.get("connectors_sensors") or {}
     st_rec = recipes.get("structural_thermal") or {}
 
-    # Extended calibrated materials
-    mat_gold = mats.get("Gold_ENIG_Pin", (0.92, 0.72, 0.22, 1.0), metallic=0.96, roughness=0.16)
-    mat_steel = mats.get("Nickel_Steel_Shell", (0.76, 0.78, 0.81, 1.0), metallic=0.95, roughness=0.25)
-    mat_tant_y = mats.get("Tantalum_Yellow", (0.86, 0.62, 0.08, 1.0), metallic=0.0, roughness=0.34, coat=0.25)
-    mat_tant_stripe = mats.get("Tantalum_AnodeStripe", (0.42, 0.20, 0.05, 1.0), metallic=0.0, roughness=0.40)
-    mat_relay_blue = mats.get("Relay_SongleBlue", (0.04, 0.34, 0.76, 1.0), metallic=0.0, roughness=0.20, coat=0.55)
-    mat_ceramic_tan = mats.get("Crystal_CeramicTan", (0.58, 0.45, 0.30, 1.0), metallic=0.0, roughness=0.42)
-    mat_alumina = mats.get("Alumina_WhiteSubstrate", (0.90, 0.89, 0.86, 1.0), metallic=0.0, roughness=0.45)
-    mat_fpc_amber = mats.get("FPC_KaptonAmber", (0.78, 0.42, 0.06, 1.0), metallic=0.0, roughness=0.26, coat=0.35)
-    mat_pvd_gun = mats.get("PVD_Gunmetal", (0.14, 0.15, 0.17, 1.0), metallic=0.95, roughness=0.20)
-    mat_ar_glass = mats.get("Lens_AR_Glass", (0.04, 0.14, 0.22, 1.0), metallic=0.12, roughness=0.03, coat=0.95)
-    mat_anod_silver = mats.get("Alu_Anodized_Silver", (0.76, 0.78, 0.81, 1.0), metallic=0.88, roughness=0.32)
-    mat_anod_blue = mats.get("Alu_Anodized_Cyan", (0.12, 0.56, 0.76, 1.0), metallic=0.86, roughness=0.32)
-    mat_mesh_dark = mats.get("Mesh_PowderCoat_Dark", (0.12, 0.13, 0.15, 1.0), metallic=0.65, roughness=0.38)
-    mat_ind_grey = mats.get("Inductor_CompositeGrey", (0.16, 0.17, 0.19, 1.0), metallic=0.15, roughness=0.52)
-    mat_zif_flap = mats.get("ZIF_ActuatorBrown", (0.28, 0.14, 0.08, 1.0), metallic=0.0, roughness=0.38)
+    # Extended physically calibrated anti-plastic materials (CC0 physically-based-api + OpenPBR F82)
+    mat_gold = mats.get("Gold_ENIG_Pin", (1.0, 0.773, 0.307, 1.0), metallic=1.0, roughness=0.16, f82_tint=(0.971, 1.0, 0.994, 1.0), anisotropic=0.20, surface_profile="gold_plated")
+    mat_steel = mats.get("Nickel_Steel_Shell", (0.683, 0.640, 0.580, 1.0), metallic=1.0, roughness=0.24, f82_tint=(0.802, 0.828, 0.870, 1.0), anisotropic=0.32, surface_profile="nickel_steel")
+    mat_tant_y = mats.get("Tantalum_Yellow", (0.820, 0.560, 0.065, 1.0), metallic=0.0, roughness=0.44, ior=1.54, specular_ior_level=0.38, coat=0.12, surface_profile="polymer_satin")
+    mat_tant_stripe = mats.get("Tantalum_AnodeStripe", (0.380, 0.175, 0.045, 1.0), metallic=0.0, roughness=0.48, ior=1.54, specular_ior_level=0.36, surface_profile="polymer_matte")
+    mat_relay_blue = mats.get("Relay_SongleBlue", (0.018, 0.245, 0.640, 1.0), metallic=0.0, roughness=0.28, ior=1.54, specular_ior_level=0.42, coat=0.38, coat_roughness=0.14, surface_profile="polymer_satin")
+    mat_ceramic_tan = mats.get("Crystal_CeramicTan", (0.540, 0.415, 0.275, 1.0), metallic=0.0, roughness=0.52, ior=1.50, specular_ior_level=0.36, surface_profile="ceramic_matte")
+    mat_alumina = mats.get("Alumina_WhiteSubstrate", (0.860, 0.850, 0.810, 1.0), metallic=0.0, roughness=0.58, ior=1.50, specular_ior_level=0.36, surface_profile="ceramic_matte")
+    mat_fpc_amber = mats.get("FPC_KaptonAmber", (0.830, 0.340, 0.042, 1.0), metallic=0.0, roughness=0.24, ior=1.50, specular_ior_level=0.46, coat=0.42, coat_roughness=0.12, surface_profile="polymer_satin")
+    mat_pvd_gun = mats.get("PVD_Gunmetal", (0.200, 0.195, 0.190, 1.0), metallic=1.0, roughness=0.22, f82_tint=(0.760, 0.790, 0.830, 1.0), anisotropic=0.42, surface_profile="brushed_metal")
+    mat_ar_glass = mats.get("Lens_AR_Glass", (0.030, 0.110, 0.180, 1.0), metallic=0.05, roughness=0.03, ior=1.768, specular_ior_level=0.55, coat=0.95, coat_roughness=0.02, coat_tint=(0.45, 0.78, 1.0, 1.0), surface_profile="glass_optical")
+    mat_anod_silver = mats.get("Alu_Anodized_Silver", (0.820, 0.830, 0.838, 1.0), metallic=0.92, roughness=0.30, f82_tint=(0.910, 0.936, 0.959, 1.0), coat=0.18, coat_roughness=0.22, surface_profile="anodized_alu")
+    mat_anod_blue = mats.get("Alu_Anodized_Cyan", (0.040, 0.440, 0.620, 1.0), metallic=0.92, roughness=0.30, f82_tint=(0.910, 0.936, 0.959, 1.0), coat=0.18, coat_roughness=0.22, surface_profile="anodized_alu")
+    mat_mesh_dark = mats.get("Mesh_PowderCoat_Dark", (0.035, 0.038, 0.044, 1.0), metallic=0.35, roughness=0.44, ior=1.52, specular_ior_level=0.34, surface_profile="polymer_matte")
+    mat_ind_grey = mats.get("Inductor_CompositeGrey", (0.085, 0.090, 0.102, 1.0), metallic=0.10, roughness=0.64, ior=1.65, specular_ior_level=0.30, surface_profile="ferrite_sintered")
+    mat_zif_flap = mats.get("ZIF_ActuatorBrown", (0.240, 0.120, 0.068, 1.0), metallic=0.0, roughness=0.46, ior=1.54, specular_ior_level=0.38, surface_profile="polymer_matte")
 
     # 1. Tantalum Capacitor (molded beveled yellow/black body + anode polarity bar + folded J-bend leads + concave fillets)
     if kind == "tantalum_cap":
@@ -397,20 +406,19 @@ def build_extended_component(
                 _cbox(f"{name}_GoldCastellation_{int(sx_s)}_{int(sy_s)}", sx_s * (sx / 2.0 - 0.22), sy_s * (sy / 2.0 - 0.22), 0.0, 0.55, 0.50, bh * 0.72, parent, col, mat_gold)
         track(mat_ceramic_tan); track(mat_steel); track(mat_gold)
 
-    # 6. Shielded Molded SMD Power Inductor (rounded composite grey drum/cube + recessed side grooves + silver terminals + top value mark)
+    # 6. Shielded Molded SMD Power Inductor (dark carbonyl-iron core + wrap-around recessed side metal brackets + alpha-transparent '150' laser mark!)
     elif kind == "shielded_smd_inductor":
         rec = cs_rec.get(pkg) or cs_rec.get("Inductor_Molded_10x10")
         sx, sy, sz, bv, tw = rec["sx"], rec["sy"], rec["sz"], rec["bevel"], rec["term_w"]
-        _cbox(f"{name}_MoldedCore", 0.0, 0.0, 0.22, sx, sy, sz - 0.22, parent, col, mat_ind_grey, bevel=bv)
+        _cbox(f"{name}_MoldedCore", 0.0, 0.0, 0.24, sx, sy, sz - 0.24, parent, col, mat_ind_grey, bevel=bv)
         for sgn in (-1.0, 1.0):
-            _cbox(f"{name}_EndTerm_{int(sgn)}", sgn * (sx / 2.0 - 0.06), 0.0, 0.0, 0.55, tw, sz * 0.50, parent, col, pal["solder"], bevel=0.08)
-            _cbox(f"{name}_BottomPad_{int(sgn)}", sgn * (sx / 2.0 - 1.15), 0.0, 0.0, 2.4, tw * 1.04, 0.24, parent, col, pal["solder"])
-        # Bold laser-etched value pad on top ("150" or default inductor code)
-        tex_path = mats.textures.get("smd_105")
+            _cbox(f"{name}_EndBracket_{int(sgn)}", sgn * (sx / 2.0 + 0.04), 0.0, 0.0, 0.42, tw * 1.12, sz * 0.56, parent, col, pal["solder"], bevel=0.08)
+            _cbox(f"{name}_BottomPad_{int(sgn)}", sgn * (sx / 2.0 - 1.25), 0.0, 0.0, 2.6, tw * 1.12, 0.26, parent, col, pal["solder"])
+        tex_path = mats.textures.get("ind_150")
         if tex_path:
             import fine_package_builder as _fpb
-            lmat = mats.get_textured_label(f"Mat_Ind_{name}", tex_path, (0.16, 0.17, 0.19, 1.0), roughness=0.48)
-            _fpb._uv_label_quad(f"{name}_TopCode", 0.0, 0.0, sz + 0.03, sx * 0.68, sy * 0.50, parent, col, lmat)
+            lmat = mats.get_textured_label(f"Mat_Ind_{name}", tex_path, (0.085, 0.090, 0.102, 1.0), roughness=0.58, coat=0.0, alpha_stencil=True)
+            _fpb._uv_label_quad(f"{name}_TopCode", 0.0, 0.0, sz + 0.03, sx * 0.72, sy * 0.62, parent, col, lmat)
             track(lmat, tex_path)
         track(mat_ind_grey); track(pal["solder"])
 
@@ -464,13 +472,17 @@ def build_extended_component(
                 _cbox(f"{name}_ShieldTab_{sx_t:.1f}_{sy_t:.1f}", sx_t, sy_t, -0.2, 0.35, 1.4, 1.8, parent, col, pal["solder"])
         track(mat_steel); track(pal["nylon_b"]); track(mat_gold); track(pal["solder"])
 
-    # 8. FPC / FFC ZIF Flip-Lock Connector (low white LCP frame + brown hinged lock flap + dense gold pin row + hold-downs)
+    # 8. FPC / FFC ZIF Flip-Lock Connector (low white LCP frame + front cable entry slot + dark brown hinged flip-lock + fine gold pins)
     elif kind == "fpc_zif":
         rec = cs_rec.get(pkg) or cs_rec.get("FPC_ZIF_12P")
         n_pins, pitch, bd, bh = rec["pins"], rec["pitch"], rec["body_d"], rec["body_h"]
         span = (n_pins - 1) * pitch + 4.4
-        _cbox(f"{name}_LCP_Body", 0.0, 0.0, 0.06, span, bd, bh, parent, col, pal["nylon_w"], bevel=0.10)
-        _cbox(f"{name}_FlipLockFlap", 0.0, bd * 0.18, bh - 0.25, span - 2.2, bd * 0.52, 0.65, parent, col, mat_zif_flap, bevel=0.08)
+        _cbox(f"{name}_LCP_Base", 0.0, 0.0, 0.06, span, bd, bh * 0.48, parent, col, pal["nylon_w"], bevel=0.08)
+        _cbox(f"{name}_LCP_TopRoof", 0.0, bd * 0.12, bh * 0.62, span, bd * 0.72, bh * 0.38, parent, col, pal["nylon_w"], bevel=0.08)
+        for sx_e in (-span / 2.0 + 0.9, span / 2.0 - 0.9):
+            _cbox(f"{name}_SideWall_{sx_e:.1f}", sx_e, 0.0, 0.06, 1.8, bd, bh, parent, col, pal["nylon_w"], bevel=0.08)
+        _cbox(f"{name}_RibbonThroat", 0.0, -bd * 0.34, bh * 0.38, span - 3.6, bd * 0.32, 0.42, parent, col, pal["epoxy"])
+        _cbox(f"{name}_FlipLockFlap", 0.0, bd * 0.24, bh - 0.20, span - 2.6, bd * 0.46, 0.62, parent, col, mat_zif_flap, bevel=0.08)
         for i in range(n_pins):
             px = (i - (n_pins - 1) / 2.0) * pitch
             _cbox(f"{name}_GoldLead_{i + 1}", px, -bd / 2.0 - 0.45, 0.0, 0.22, 1.0, 0.22, parent, col, mat_gold)
@@ -511,23 +523,23 @@ def build_extended_component(
         _child_mesh(f"{name}_GullWingLegs_4P", bm_l, parent, col, pal["solder"])
         track(pal["nylon_b"]); track(mat_steel); track(pal["epoxy"]); track(pal["solder"])
 
-    # 11. Electromagnetic Relay (SONGLE glossy blue cube + stepped base + parting seam + top marking + 5 THT pins)
+    # 11. Electromagnetic Relay (SONGLE deep blue PBT cube + stepped black skirt + transparent-alpha white silkscreen directly on blue shell + 5 THT pins)
     elif kind == "em_relay":
         rec = cs_rec.get(pkg) or cs_rec.get("Relay_SRD_5V")
         sx, sy, sz = rec["sx"], rec["sy"], rec["sz"]
         _cbox(f"{name}_BaseStep", 0.0, 0.0, 0.2, sx - 0.6, sy - 0.6, 1.8, parent, col, pal["nylon_b"], bevel=0.15)
-        _cbox(f"{name}_PartingSeam", 0.0, 0.0, 1.85, sx + 0.15, sy + 0.15, 0.35, parent, col, pal["epoxy"])
+        _cbox(f"{name}_PartingSeam", 0.0, 0.0, 1.85, sx + 0.12, sy + 0.12, 0.30, parent, col, pal["epoxy"])
         _cbox(f"{name}_BlueShell", 0.0, 0.0, 2.0, sx, sy, sz - 2.0, parent, col, mat_relay_blue, bevel=0.65)
         tex_path = mats.textures.get("relay_srd")
         if tex_path:
             import fine_package_builder as _fpb
-            rmat = mats.get_textured_label(f"Mat_Relay_{name}", tex_path, (0.04, 0.34, 0.76, 1.0), roughness=0.22, coat=0.45)
-            _fpb._uv_label_quad(f"{name}_TopSpecLabel", 0.0, 0.0, sz + 0.05, sx - 2.2, sy - 2.2, parent, col, rmat)
+            rmat = mats.get_textured_label(f"Mat_Relay_{name}", tex_path, (0.018, 0.245, 0.640, 1.0), roughness=0.30, coat=0.35, alpha_stencil=True)
+            _fpb._uv_label_quad(f"{name}_TopSpecLabel", 0.0, 0.0, sz + 0.04, sx - 2.0, sy - 2.0, parent, col, rmat)
             track(rmat, tex_path)
         for idx, (lx, ly) in enumerate(((-6.0, -5.0), (-6.0, 5.0), (-8.0, 0.0), (6.0, -3.5), (6.0, 3.5))):
             _ccyl(f"{name}_Pin_{idx + 1}", lx, ly, 0.0, 0.55, 1.8, parent, col, pal["solder"], segs=10)
             _ccyl(f"{name}_Fillet_{idx + 1}", lx, ly, 0.0, 1.0, 0.35, parent, col, pal["solder"], segs=12)
-        track(mat_relay_blue); track(pal["nylon_b"]); track(pal["nylon_w"]); track(pal["solder"])
+        track(mat_relay_blue); track(pal["nylon_b"]); track(pal["solder"])
 
     # 12. RF EMI Shielding Can (stamped nickel-silver fence + seamless perforated flat sheet-metal lid + corner relief notches)
     elif kind == "rf_shield_can":
@@ -834,11 +846,12 @@ def build_extended_component(
         _ccyl(f"{name}_WireBlk", r + 5.0, 0.7, 0.5, 0.35, 7.0, parent, col, pal["wire_blk"], segs=10, axis="X")
         track(mat_steel); track(pal["nylon_b"]); track(pal["wire_red"]); track(pal["wire_blk"])
 
-    # 21. Split-Extruded Aluminum Enclosure Cutaway Section + Slid-In Mini Green PCB (directly from OSHWHub USB-Hub!)
+    # 21. Split-Extruded Aluminum Enclosure Cutaway Section + Real Populated Green PCB (FR-4 edge + QFN + SMDs + USB-C edge port!)
     elif kind == "extruded_alu_section":
         sx, sy, sz = 46.0, 35.0, 14.0
-        mat_champagne = mats.get("Alu_Champagne_Extrusion", (0.76, 0.68, 0.56, 1.0), metallic=0.88, roughness=0.30)
-        mat_mini_pcb = mats.get("Mini_PCB_Green", (0.04, 0.24, 0.09, 1.0), metallic=0.0, roughness=0.36)
+        mat_champagne = mats.get("Alu_Champagne_Extrusion", (0.58, 0.53, 0.45, 1.0), metallic=0.92, roughness=0.28, f82_tint=(0.910, 0.936, 0.959, 1.0), coat=0.18, surface_profile="anodized_alu")
+        mat_mini_pcb = mats.get("Mini_PCB_Green", (0.018, 0.135, 0.048, 1.0), metallic=0.0, roughness=0.34, coat=0.22, surface_profile="pcb_soldermask")
+        mat_fr4_edge = mats.get("FR4_Fiberglass_Edge", (0.440, 0.375, 0.195, 1.0), metallic=0.0, roughness=0.68, specular_ior_level=0.32, surface_profile="ceramic_matte")
         _cbox(f"{name}_BaseWall", 0.0, 0.0, 0.0, sx, sy, 1.8, parent, col, mat_champagne, bevel=0.20)
         for ry in (-7.5, 7.5):
             _cbox(f"{name}_FloorClearanceRib_{ry:.1f}", 0.0, ry, 1.8, sx, 2.2, 1.8, parent, col, mat_champagne)
@@ -850,9 +863,19 @@ def build_extended_component(
             for fz in (3.2, 6.4, 9.6):
                 _cbox(f"{name}_ExtFlute_{int(sgn)}_{fz:.1f}", 0.0, sgn * (sy / 2.0 + 0.15), fz, sx, 0.45, 0.9, parent, col, mat_champagne)
             _cring(f"{name}_CornerScrewBoss_{int(sgn)}", 0.0, sgn * (sy / 2.0 - 3.6), 1.8, 2.2, 1.25, 2.4, parent, col, mat_champagne, segs=16)
-        # Green 1.6mm mini-PCB slid halfway into the internal 1.9mm extrusion rails so slot mechanics read instantly!
-        _cbox(f"{name}_SlidInPCB", 8.0, 0.0, 5.35, 36.0, sy - 4.4, 1.6, parent, col, mat_mini_pcb, bevel=0.06)
-        track(mat_champagne); track(mat_mini_pcb)
+        _cbox(f"{name}_SlidInPCB_FR4", 8.0, 0.0, 5.35, 36.0, sy - 4.4, 1.48, parent, col, mat_fr4_edge, bevel=0.05)
+        _cbox(f"{name}_SlidInPCB_TopMask", 8.0, 0.0, 6.80, 35.6, sy - 4.8, 0.16, parent, col, mat_mini_pcb)
+        z_p = 6.96
+        _cbox(f"{name}_MiniIC", 6.0, 0.0, z_p, 6.0, 6.0, 0.9, parent, col, pal["epoxy"], bevel=0.10)
+        _cbox(f"{name}_MiniInductor", 16.5, 4.5, z_p, 5.2, 5.2, 2.4, parent, col, mat_ind_grey, bevel=0.35)
+        _cbox(f"{name}_MiniUSBC", 22.0, -3.5, z_p, 7.2, 8.8, 3.1, parent, col, mat_steel, bevel=0.45)
+        for k, (px, py) in enumerate(((-2.0, -5.0), (-2.0, 0.0), (-2.0, 5.0), (13.0, -6.0), (13.0, -3.0), (6.0, 6.5))):
+            _cbox(f"{name}_MiniMLCC_{k}", px, py, z_p, 2.0, 1.2, 0.85, parent, col, pal["mlcc"], bevel=0.05)
+            _cbox(f"{name}_MiniCapL_{k}", px - 0.85, py, z_p, 0.45, 1.24, 0.90, parent, col, pal["solder"])
+            _cbox(f"{name}_MiniCapR_{k}", px + 0.85, py, z_p, 0.45, 1.24, 0.90, parent, col, pal["solder"])
+        for gi in range(4):
+            _cring(f"{name}_MiniVia_{gi}", -6.0 + gi * 9.0, -9.5, z_p, 0.65, 0.30, 0.08, parent, col, mat_gold, segs=12)
+        track(mat_champagne); track(mat_mini_pcb); track(mat_fr4_edge); track(pal["epoxy"]); track(mat_steel)
 
     return True
 

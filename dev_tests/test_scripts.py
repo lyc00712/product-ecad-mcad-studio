@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Comprehensive v1.4.0 functional, integration, physics, authenticity, texture & live-API test suite."""
+"""Comprehensive v1.6.0 functional, containment, 4-map PCB, alpha-stencil, PBR/HDRI, integration & live-API test suite."""
 
 from __future__ import annotations
 
@@ -173,15 +173,33 @@ def test_normalize_and_stackup(tmp: Path) -> List[Dict[str, Any]]:
 def test_textures_and_bridges(tmp: Path) -> List[Dict[str, Any]]:
     cases = []
 
-    # 1. Texture pack + PCB basecolor/roughness generation
+    # 1. Texture pack (RGBA alpha stencils + OLED) & 4-map PBR PCB generation (v1.6.0)
     tex_dir = tmp / "textures"
     pt1 = run_script("3d_scripts/texture_gen.py", ["pack", "--output-dir", str(tex_dir)])
     pt2 = run_script(
         "3d_scripts/pcb_texture_gen.py",
         ["--domain-card", str(SKILL_DIR / "assets" / "domain_cards" / "induction_cooker.json"), "--output-dir", str(tex_dir), "--px-per-mm", "8"],
     )
-    ok_t = pt1.returncode == 0 and pt2.returncode == 0 and (tex_dir / "main_power_pcb_basecolor.png").exists() and (tex_dir / "main_power_pcb_roughness.png").exists()
-    cases.append({"test": "pillow_component_and_pcb_textures", "passed": ok_t})
+    ok_4map = (
+        pt1.returncode == 0
+        and pt2.returncode == 0
+        and all((tex_dir / f"main_power_pcb_{m}.png").exists() for m in ("basecolor", "metallic", "roughness", "bump"))
+        and (tex_dir / "oled_140w.png").exists()
+    )
+    ok_alpha = False
+    try:
+        from PIL import Image  # type: ignore
+
+        stencil_names = ("ic_HT45F0035.png", "relay_srd.png", "ind_150.png", "mov_14D471K.png")
+        ok_alpha = all(
+            (tex_dir / nm).exists()
+            and Image.open(tex_dir / nm).mode == "RGBA"
+            and Image.open(tex_dir / nm).getpixel((0, 0))[3] == 0
+            for nm in stencil_names
+        )
+    except Exception:
+        ok_alpha = False
+    cases.append({"test": "pillow_4map_pcb_and_rgba_alpha_stencils", "passed": ok_4map and ok_alpha, "ok_4map": ok_4map, "ok_alpha": ok_alpha})
 
     # 2. CircuitAgent & LCSC easyeda2kicad graceful degradation
     pca = run_script("circuit_bridge.py", ["synthesize", "--prompt", "2100W induction cooker"])
@@ -377,6 +395,66 @@ def test_textures_and_bridges(tmp: Path) -> List[Dict[str, Any]]:
     )
     cases.append({"test": "high_density_stackup_and_integration_metrics", "passed": ok_hd, "errs": sorted(hd_err_types), "warns": sorted(hd_warn_types)})
 
+    # 8. v1.5.0 CC0 physically-based-api PBR table & OpenPBR F82 preset integrity
+    pbr_tbl_path = SKILL_DIR / "assets" / "pbr_physical_table.json"
+    pbr_doc = json.loads(pbr_tbl_path.read_text(encoding="utf-8")) if pbr_tbl_path.is_file() else {}
+    metals = pbr_doc.get("metals") or {}
+    dielectrics = pbr_doc.get("dielectrics") or {}
+    presets = pbr_doc.get("electronics_presets") or {}
+    ok_pbr_tbl = (
+        pbr_doc.get("provenance", {}).get("license") == "CC0-1.0"
+        and len(metals) >= 18
+        and len(dielectrics) >= 15
+        and len(presets) >= 12
+        and all("f82_specular_tint_linear" in metals[k] for k in ("Aluminum", "Copper", "Gold", "Nickel", "Stainless Steel", "Titanium"))
+        and abs(dielectrics.get("Glass (Borosilicate)", {}).get("ior", 0.0) - 1.52) < 1e-3
+        and presets.get("Body_Epoxy_Matte", {}).get("specular_ior_level", 1.0) <= 0.36
+    )
+    cases.append({"test": "pbr_physical_table_cc0_f82_and_anti_plastic_presets", "passed": ok_pbr_tbl})
+
+    # 9. v1.6.0 Hard enclosure containment, PCB standoff, structural ribs & port cutout alignment gates
+    bad_enc = tmp / "bad_enclosure.json"
+    bad_enc.write_text(
+        json.dumps(
+            {
+                "enclosure_outer_mm": {"min_mm": [-50, -30, 0], "max_mm": [50, 30, 20]},
+                "wall_thickness_mm": 2.0,
+                "enclosure_structures": [{"name": "Center_Rib", "min_mm": [-2, -25, 2], "max_mm": [2, 25, 10]}],
+                "port_openings": [{"id": "PO_USB", "wall": "-Y", "window_min_mm": [10.0, 4.0], "window_max_mm": [20.0, 9.0], "max_protrusion_mm": 0.5}],
+                "pcbs": [{"name": "Low_Wide_PCB", "center_mm": [0, 0, 3.0], "size_mm": [98.0, 50.0, 1.6]}],
+                "components": [
+                    {"name": "RibClipper", "pcb_name": "Low_Wide_PCB", "mount_surface": "pcb", "side": "top", "pos_mm": [0, 0, 3.8], "bbox_mm": [8, 8, 5]},
+                    {"name": "WallClipper", "pcb_name": "Low_Wide_PCB", "mount_surface": "pcb", "side": "top", "pos_mm": [45, 0, 3.8], "bbox_mm": [12, 8, 5]},
+                    {"name": "BadPort", "pcb_name": "Low_Wide_PCB", "mount_surface": "pcb", "side": "top", "port_opening": "PO_USB", "pos_mm": [25, -24, 3.8], "bbox_mm": [9, 7, 3.3]},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    p_be = run_script("stackup_check.py", [str(bad_enc)])
+    r_be = json.loads(p_be.stdout)
+    be_types = {e["type"] for e in r_be.get("errors", [])}
+    ok_be = p_be.returncode == 1 and {"enclosure_wall_clipping", "pcb_underside_clipping", "enclosure_overflow", "port_cutout_misaligned"}.issubset(be_types)
+    cases.append({"test": "v16_hard_enclosure_containment_and_port_cutout_gates", "passed": ok_be, "caught": sorted(be_types)})
+
+    # 10. v1.6.0 Complete 140W GaN Smart Power Hub (38 parts, 2 PCBs, CNC cutouts, double-sided SMT) passes 0 errors & 0 warnings!
+    hub_layout = tmp / "smart_hub_v16.json"
+    p_he = run_script("3d_scripts/build_smart_power_hub.py", ["--export-layout-json", str(hub_layout)])
+    p_hs = run_script("stackup_check.py", [str(hub_layout)])
+    r_hs = json.loads(p_hs.stdout) if p_hs.stdout.strip() else {}
+    p_hm = run_script("integration_audit.py", ["metrics", str(hub_layout)])
+    r_hm = json.loads(p_hm.stdout) if p_hm.stdout.strip() else {}
+    ok_hub = (
+        p_he.returncode == 0
+        and p_hs.returncode == 0
+        and r_hs.get("summary", {}).get("error_count") == 0
+        and r_hs.get("summary", {}).get("warning_count") == 0
+        and r_hs.get("integration_metrics", {}).get("double_sided_smt") is True
+        and p_hm.returncode == 0
+        and r_hm.get("pcb_count") == 2
+    )
+    cases.append({"test": "v16_smart_power_hub_38_parts_zero_errors_zero_warnings", "passed": ok_hub, "summary": r_hs.get("summary")})
+
     return cases
 
 
@@ -430,6 +508,25 @@ def test_live_network_pipelines(artifacts_dir: Path) -> List[Dict[str, Any]]:
             "test": "live_sourcing_hub_candidate_matrix",
             "passed": p_hub.returncode == 0 and r_hub.get("total_candidates", 0) > 0,
             "total_candidates": r_hub.get("total_candidates"),
+        }
+    )
+
+    # 5. Live Poly Haven CC0 studio HDRI download & EXR/HDR magic verification (v1.5.0)
+    hdri_cache = artifacts_dir / "hdris"
+    p_hdri = run_script("fetch_pbr_material.py", ["--source", "polyhaven", "--type", "hdri", "--cache-dir", str(hdri_cache), "download", "studio_small_09", "--resolution", "1k"])
+    r_hdri = json.loads(p_hdri.stdout) if p_hdri.returncode == 0 and p_hdri.stdout.strip() else {}
+    hdri_file = Path(r_hdri["path"]) if r_hdri.get("path") else None
+    cases.append(
+        {
+            "test": "live_polyhaven_cc0_studio_hdri_download",
+            "passed": p_hdri.returncode == 0
+            and r_hdri.get("ok") is True
+            and r_hdri.get("license") == "CC0-1.0"
+            and hdri_file is not None
+            and hdri_file.is_file()
+            and hdri_file.stat().st_size > 100_000,
+            "asset_id": r_hdri.get("asset_id"),
+            "size_bytes": r_hdri.get("size_bytes"),
         }
     )
 
