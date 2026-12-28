@@ -836,7 +836,8 @@ def build_and_render_smart_hub(
         add_backdrop=True,
         hdri_path=hdri_path,
         hdri_rotation_deg=48.0,
-        exposure=-0.68 if (hdri_path and hdri_path.exists()) else 0.0,
+        exposure=-0.62 if (hdri_path and hdri_path.exists()) else -0.20,
+        mood="cinematic_dark",
     )
 
     col_shell_bot = bpy.data.collections.new("01_Chassis_Lower_And_Endplates")
@@ -848,23 +849,27 @@ def build_and_render_smart_hub(
     mats = fpb.FineMaterialBank(texture_paths=tex_map)
     recipes = fpb.load_recipes()
 
-    # Anodized CNC aluminum materials (measured CC0 Aluminum + F82 edge tint)
-    alu_body = mats.get("Hub_CNC_Alu_Dark", (0.145, 0.155, 0.172, 1.0), metallic=0.88, roughness=0.28, f82_tint=(0.90, 0.92, 0.95, 1.0), anisotropic=0.32, surface_profile="metal_anodized")
-    alu_plate = mats.get("Hub_CNC_Endplate", (0.078, 0.084, 0.094, 1.0), metallic=0.84, roughness=0.30, f82_tint=(0.86, 0.88, 0.92, 1.0), anisotropic=0.26, surface_profile="metal_anodized")
-    alu_chamfer = mats.get("Hub_CNC_SilverBevel", (0.76, 0.78, 0.81, 1.0), metallic=1.0, roughness=0.18, f82_tint=(0.94, 0.95, 0.98, 1.0), anisotropic=0.25, surface_profile="metal_brushed")
-    screw_mat = mats.get("Stainless_M25_Screw", (0.70, 0.72, 0.75, 1.0), metallic=1.0, roughness=0.20, f82_tint=(0.88, 0.90, 0.93, 1.0), surface_profile="metal_brushed")
-    rubber_mat = mats.get("Silicone_Foot_Black", (0.025, 0.026, 0.028, 1.0), metallic=0.0, roughness=0.82, ior=1.48, surface_profile="polymer_matte")
+    # Heavy 60-30-10 RAL-grounded CMF: Space-Black bead-blasted anodized body + Anthracite CNC endplates + Diamond-cut silver catchlights + RAL 2004 orange functional collar
+    alu_body = mats.get("Hub_CNC_Alu_Dark", (0.048, 0.052, 0.059, 1.0), metallic=0.88, roughness=0.30, f82_tint=(0.84, 0.87, 0.92, 1.0), anisotropic=0.36, surface_profile="metal_anodized")
+    alu_plate = mats.get("Hub_CNC_Endplate", (0.032, 0.035, 0.041, 1.0), metallic=0.84, roughness=0.34, f82_tint=(0.80, 0.84, 0.90, 1.0), anisotropic=0.28, surface_profile="metal_anodized")
+    alu_chamfer = mats.get("Hub_CNC_SilverBevel", (0.76, 0.78, 0.81, 1.0), metallic=1.0, roughness=0.14, f82_tint=(0.95, 0.96, 0.99, 1.0), anisotropic=0.22, surface_profile="metal_brushed")
+    screw_mat = mats.get("Stainless_M25_Screw", (0.64, 0.66, 0.70, 1.0), metallic=1.0, roughness=0.22, f82_tint=(0.86, 0.88, 0.92, 1.0), surface_profile="metal_brushed")
+    socket_dark = mats.get("HexSocket_Recess", (0.014, 0.015, 0.018, 1.0), metallic=0.4, roughness=0.65, surface_profile="polymer_matte")
+    accent_orange = mats.get("Accent_RAL2004_Collar", (0.64, 0.145, 0.022, 1.0), metallic=0.0, roughness=0.36, ior=1.52, specular_ior_level=0.36, surface_profile="polymer_satin")
+    rubber_mat = mats.get("Silicone_Foot_Black", (0.020, 0.021, 0.024, 1.0), metallic=0.0, roughness=0.82, ior=1.48, surface_profile="polymer_matte")
 
     # 1. LOWER EXTRUDED ALUMINUM CHASSIS + INTERNAL RAILS + FLOOR RIBS + 4 RUBBER FEET
     p_bot = fpb._make_parent("Chassis_Lower_Root", (0.0, 0.0, 0.0), col_shell_bot)
     # Bottom shell plate (Z = 1.6..3.8 mm, inside front/rear endplates Y = -34.8..+34.8)
-    fpb._cbox("Bottom_Plate", 0.0, 0.0, 1.6, 114.0, 69.6, 2.2, p_bot, col_shell_bot, alu_body, bevel=0.25)
-    # Left & Right extruded lower side walls (Z = 3.8..27.4 mm) with exterior machined cooling flutes!
+    fpb._cbox("Bottom_Plate", 0.0, 0.0, 1.6, 114.0, 69.6, 2.2, p_bot, col_shell_bot, alu_body, bevel=0.30)
+    # Left & Right extruded lower side walls (Z = 3.8..27.1 mm, leaving real 0.5 mm parting-line shadow seam below top cover!) with deep machined CNC cooling flutes!
     for sgn, nm in ((-1.0, "Left"), (1.0, "Right")):
-        fpb._cbox(f"SideWall_{nm}", sgn * 55.9, 0.0, 3.8, 2.2, 69.6, 23.6, p_bot, col_shell_bot, alu_body, bevel=0.12)
+        fpb._cbox(f"SideWall_{nm}", sgn * 55.9, 0.0, 3.8, 2.2, 69.6, 23.3, p_bot, col_shell_bot, alu_body, bevel=0.14)
+        fpb._cbox(f"PartingSeam_{nm}", sgn * 55.7, 0.0, 27.1, 1.6, 69.2, 0.50, p_bot, col_shell_bot, socket_dark)
         for k in range(5):
-            fz = 6.8 + k * 4.2
-            fpb._cbox(f"Flute_{nm}_{k + 1}", sgn * 57.12, 0.0, fz, 0.55, 67.2, 1.35, p_bot, col_shell_bot, alu_chamfer, bevel=0.08)
+            fz = 6.6 + k * 4.1
+            fpb._cbox(f"Flute_{nm}_{k + 1}", sgn * 57.28, 0.0, fz, 0.90, 67.2, 1.45, p_bot, col_shell_bot, alu_body, bevel=0.12)
+            fpb._cbox(f"FluteLip_{nm}_{k + 1}", sgn * 57.70, 0.0, fz + 0.55, 0.14, 67.0, 0.28, p_bot, col_shell_bot, alu_chamfer)
 
     # Internal PCB slide-in rails, floor stiffening ribs & corner M2.5 screw bosses (from exact spec!)
     for st in spec["enclosure_structures"]:
@@ -886,11 +891,18 @@ def build_and_render_smart_hub(
         (-5.8, -0.2, 11.4, 15.4),    # Mode button actuator slot
     ]
     _add_plate_with_cutouts("Front_CNC_Faceplate", -37.0, -34.8, (-57.0, 57.0), (1.6, 33.6), front_cutouts, col_shell_bot, alu_plate)
-    # Silver CNC chamfer trim frame around Front Faceplate & OLED window + 4 M2.5 stainless corner screws
+    # Diamond-cut C0.35 mm silver perimeter catchlight bevel rails along Front Faceplate edges!
+    fpb._cbox("FrontBevel_Top", 0.0, -37.04, 33.25, 113.8, 0.22, 0.35, p_bot, col_shell_bot, alu_chamfer)
+    fpb._cbox("FrontBevel_Bot", 0.0, -37.04, 1.62, 113.8, 0.22, 0.35, p_bot, col_shell_bot, alu_chamfer)
+    fpb._cbox("FrontBevel_L", -56.82, -37.04, 1.95, 0.35, 0.22, 31.3, p_bot, col_shell_bot, alu_chamfer)
+    fpb._cbox("FrontBevel_R", 56.82, -37.04, 1.95, 0.35, 0.22, 31.3, p_bot, col_shell_bot, alu_chamfer)
+    # 4 Countersunk M2.5 stainless hex-socket screws (real recessed dark hex bore!)
     for idx, (sx, sz) in enumerate(((-52.5, 5.6), (52.5, 5.6), (-52.5, 29.6), (52.5, 29.6))):
-        fpb._ccyl(f"FrontScrew_{idx + 1}", sx, -37.1, sz, 1.85, 0.45, p_bot, col_shell_bot, screw_mat, segs=18, axis="Y")
-    # Knurled tactile button cap extending from SW1 through front slot
-    fpb._ccyl("ModeButton_Cap", -3.0, -37.3, 13.4, 1.85, 3.2, p_bot, col_shell_bot, alu_chamfer, segs=20, axis="Y")
+        fpb._ccyl(f"FrontScrew_{idx + 1}", sx, -37.08, sz, 1.90, 0.45, p_bot, col_shell_bot, screw_mat, segs=22, axis="Y")
+        fpb._ccyl(f"FrontScrewHex_{idx + 1}", sx, -37.24, sz, 0.92, 0.30, p_bot, col_shell_bot, socket_dark, segs=6, axis="Y")
+    # Knurled aluminum mode button + signature RAL 2004 functional orange accent collar (60-30-10 accent!)
+    fpb._ccyl("ModeButton_OrangeCollar", -3.0, -37.12, 13.4, 2.35, 0.70, p_bot, col_shell_bot, accent_orange, segs=24, axis="Y")
+    fpb._ccyl("ModeButton_Cap", -3.0, -37.55, 13.4, 1.80, 3.2, p_bot, col_shell_bot, alu_chamfer, segs=24, axis="Y")
 
     # Rear CNC Machined Endplate (+Y = +34.8..+37.0 mm) with AC inlet cutout + 5 airflow exhaust louvers!
     rear_cutouts = [(-47.0, -29.0, 9.0, 22.8)]
@@ -899,15 +911,17 @@ def build_and_render_smart_hub(
         rear_cutouts.append((6.0, 48.0, rz, rz + 1.7))
     _add_plate_with_cutouts("Rear_CNC_Endplate", 34.8, 37.0, (-57.0, 57.0), (1.6, 33.6), rear_cutouts, col_shell_bot, alu_plate)
     for idx, (sx, sz) in enumerate(((-52.5, 5.6), (52.5, 5.6), (-52.5, 29.6), (52.5, 29.6))):
-        fpb._ccyl(f"RearScrew_{idx + 1}", sx, 36.85, sz, 1.85, 0.45, p_bot, col_shell_bot, screw_mat, segs=18, axis="Y")
+        fpb._ccyl(f"RearScrew_{idx + 1}", sx, 36.85, sz, 1.90, 0.45, p_bot, col_shell_bot, screw_mat, segs=22, axis="Y")
+        fpb._ccyl(f"RearScrewHex_{idx + 1}", sx, 37.02, sz, 0.92, 0.30, p_bot, col_shell_bot, socket_dark, segs=6, axis="Y")
 
-    # 2. REMOVABLE TOP ALUMINUM COVER PLATE (Z = 27.4..33.6 mm) — hidden cleanly for open-internal view!
+    # 2. REMOVABLE TOP ALUMINUM COVER PLATE (Z = 27.6..33.6 mm) — cleanly separated by 0.5 mm shadow parting line!
     p_top = fpb._make_parent("Chassis_Top_Root", (0.0, 0.0, 0.0), col_shell_top)
-    fpb._cbox("Top_Lid_Plate", 0.0, 0.0, 31.4, 114.0, 69.6, 2.2, p_top, col_shell_top, alu_body, bevel=0.35)
+    fpb._cbox("Top_Lid_Plate", 0.0, 0.0, 31.4, 114.0, 69.6, 2.2, p_top, col_shell_top, alu_body, bevel=0.42)
     for sgn, nm in ((-1.0, "Left"), (1.0, "Right")):
-        fpb._cbox(f"Top_Lip_{nm}", sgn * 55.9, 0.0, 27.4, 2.2, 69.6, 4.0, p_top, col_shell_top, alu_body, bevel=0.10)
-    # Recessed brushed-silver center badge accent strip on top lid
-    fpb._cbox("Top_Accent_Strip", 0.0, 0.0, 33.55, 68.0, 6.0, 0.25, p_top, col_shell_top, alu_chamfer, bevel=0.05)
+        fpb._cbox(f"Top_Lip_{nm}", sgn * 55.9, 0.0, 27.6, 2.2, 69.6, 3.8, p_top, col_shell_top, alu_body, bevel=0.14)
+    # Recessed brushed-silver center badge accent strip + thin chamfer frame on top lid
+    fpb._cbox("Top_Accent_Well", 0.0, 0.0, 33.48, 69.0, 6.8, 0.16, p_top, col_shell_top, socket_dark)
+    fpb._cbox("Top_Accent_Strip", 0.0, 0.0, 33.54, 67.6, 5.4, 0.22, p_top, col_shell_top, alu_chamfer, bevel=0.06)
 
     # 3. MAIN 4-MAP PBR ENIG PCB + MILLED HV/LV ISOLATION SLOT + VERTICAL FRONT OLED UI DAUGHTERBOARD
     fpb.build_realistic_pcb_board(
@@ -958,39 +972,39 @@ def build_and_render_smart_hub(
     renders: Dict[str, str] = {}
 
     if do_render:
-        # View 1: Closed Industrial Exterior Hero (front-3/4 showing OLED screen, USB-C/A cutouts, flutes)
+        # View 1: Heavy Space-Black Exterior Hero (82mm telephoto + crisp f/11 commercial product DoF + raking flutes!)
         p_ext = output_dir / "hub_exterior.png"
         export_scene.render_camera_view(
             scene, p_ext,
-            location=(0.118, -0.155, 0.095),
+            location=(0.180, -0.242, 0.138),
             target=(0.0, -0.004, 0.017),
-            lens=52.0, resolution=(res_x, res_y), samples=samples,
+            lens=82.0, resolution=(res_x, res_y), samples=samples, dof_fstop=11.0,
         )
         renders["exterior"] = str(p_ext)
 
-        # View 2: Internal Open Assembly (top lid hidden -> inspect full 3D PCBA, HV/LV zones, zero wall clipping!)
+        # View 2: Internal Open Assembly (70mm telephoto -> deep Taiyo green PCB, copper busbar, toroid, EE16 & zero clipping!)
         col_shell_top.hide_render = True
         col_shell_top.hide_viewport = True
         p_open = output_dir / "hub_internal_open.png"
         export_scene.render_camera_view(
             scene, p_open,
-            location=(0.012, -0.132, 0.138),
+            location=(0.018, -0.198, 0.208),
             target=(0.0, 0.002, 0.014),
-            lens=46.0, resolution=(res_x, res_y), samples=samples,
+            lens=70.0, resolution=(res_x, res_y), samples=samples, dof_fstop=11.0,
         )
         renders["internal_open"] = str(p_open)
 
-        # View 3: Close-up Macro of 4-Map PBR ENIG PCB, Traces, Vias, Inductors, Copper Busbar, Toroid, EE16 & Heatsink
+        # View 3: Cinema Macro Close-Up (78mm telephoto + balanced f/7.1 DoF -> crisp MCU/Busbar + subtle edge roll-off!)
         p_macro = output_dir / "hub_pcb_closeup.png"
         export_scene.render_camera_view(
             scene, p_macro,
-            location=(0.026, -0.066, 0.108),
+            location=(0.042, -0.108, 0.172),
             target=(0.008, 0.004, 0.013),
-            lens=48.0, resolution=(res_x, res_y), samples=samples,
+            lens=78.0, resolution=(res_x, res_y), samples=samples, dof_fstop=7.1,
         )
         renders["pcb_closeup"] = str(p_macro)
 
-        # View 4: Half-Section Cutaway (restore top lid, slice chassis + endplates at X = -8 mm to prove zero wall clipping!)
+        # View 4: Half-Section Cutaway (76mm telephoto cutaway proving FR-4 cut edges & zero wall clipping!)
         col_shell_top.hide_render = False
         col_shell_top.hide_viewport = False
         p_sec = output_dir / "hub_half_section.png"
@@ -999,9 +1013,9 @@ def build_and_render_smart_hub(
             cut_collection_names=("01_Chassis_Lower_And_Endplates", "02_Chassis_Top_Cover"),
             plane_co=(-0.008, 0.0, 0.0),
             plane_no=(-1.0, 0.0, 0.0),
-            location=(-0.138, -0.142, 0.088),
+            location=(-0.208, -0.214, 0.130),
             target=(0.006, 0.002, 0.016),
-            lens=50.0, resolution=(res_x, res_y), samples=max(40, samples - 8),
+            lens=76.0, resolution=(res_x, res_y), samples=max(44, samples - 6),
         )
         renders["half_section"] = str(p_sec)
 

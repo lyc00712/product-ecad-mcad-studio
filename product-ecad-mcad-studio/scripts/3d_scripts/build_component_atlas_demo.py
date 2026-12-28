@@ -95,13 +95,13 @@ def _setup_studio_scene(
             break
         except TypeError:
             continue
-    scene.view_settings.exposure = -0.76
+    scene.view_settings.exposure = -0.88
 
     if str(SCRIPT_DIR) not in sys.path:
         sys.path.insert(0, str(SCRIPT_DIR))
     import export_scene as es
-    # Calibrate 32-bit studio EXR strength (0.20) + 24-deg X-tilt so horizontal copper/shield/coil tops show rich metal color without ceiling glare
-    env_mode = es.setup_world_studio_hdri(scene, hdri_path=hdri_path, strength=0.20 if hdri_path else 0.52, rotation_z_deg=hdri_rotation_deg, rotation_x_deg=24.0)
+    # Restrained EXR strength (0.12) + 24-deg X-tilt for rich metal reflections without lifting shadow depth
+    env_mode = es.setup_world_studio_hdri(scene, hdri_path=hdri_path, strength=0.12 if hdri_path else 0.30, rotation_z_deg=hdri_rotation_deg, rotation_x_deg=24.0)
 
     col_st = bpy.data.collections.new("00_Studio")
     scene.collection.children.link(col_st)
@@ -124,7 +124,7 @@ def _setup_studio_scene(
     bsdf = next(n for n in fnodes if n.type == "BSDF_PRINCIPLED")
     bsdf.inputs["Base Color"].default_value = backdrop_rgb
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.28
+        bsdf.inputs["Specular IOR Level"].default_value = 0.16
     tc = fnodes.new("ShaderNodeTexCoord")
     ns = fnodes.new("ShaderNodeTexNoise")
     ns.inputs["Scale"].default_value = 480.0
@@ -132,8 +132,8 @@ def _setup_studio_scene(
     mr = fnodes.new("ShaderNodeMapRange")
     mr.inputs["From Min"].default_value = 0.25
     mr.inputs["From Max"].default_value = 0.75
-    mr.inputs["To Min"].default_value = 0.66
-    mr.inputs["To Max"].default_value = 0.80
+    mr.inputs["To Min"].default_value = 0.72
+    mr.inputs["To Max"].default_value = 0.88
     bmp = fnodes.new("ShaderNodeBump")
     bmp.inputs["Strength"].default_value = 0.035
     bmp.inputs["Distance"].default_value = 0.0005
@@ -163,11 +163,11 @@ def _setup_studio_scene(
         col_st.objects.link(lo)
 
     tgt_m = tuple(v * MM for v in target_mm)
-    k_mul = 0.48 if hdri_path else 1.0
-    add_area("KeyLight", (tgt_m[0] - 0.24, tgt_m[1] - 0.26, 0.34), tgt_m, 5.2 * k_mul, 0.28, 0.20, (1.0, 0.965, 0.915), spread_deg=64.0)
-    add_area("FillLight", (tgt_m[0] + 0.32, tgt_m[1] - 0.18, 0.26), tgt_m, 1.1 * k_mul, 0.38, 0.30, (0.90, 0.95, 1.0), spread_deg=92.0)
-    # Offset RimLight asymmetrically off the dead-center +Y mirror vector so horizontal copper/shield/coil tops never clip
-    add_area("RimLight", (tgt_m[0] + 0.30, tgt_m[1] + 0.24, 0.26), tgt_m, 3.6 * k_mul, 0.30, 0.14, (0.92, 0.96, 1.0), spread_deg=54.0)
+    k_mul = 0.62 if hdri_path else 1.0
+    # Storytelling chiaroscuro: low warm 4500K raking strip key + subtle cool shadow fill + opposite 7200K steel-blue rim kicker
+    add_area("KeyLight", (tgt_m[0] - 0.32, tgt_m[1] - 0.22, 0.24), tgt_m, 7.6 * k_mul, 0.38, 0.11, (1.0, 0.895, 0.765), spread_deg=42.0)
+    add_area("FillLight", (tgt_m[0] + 0.36, tgt_m[1] - 0.18, 0.26), tgt_m, 0.95 * k_mul, 0.42, 0.32, (0.76, 0.88, 1.0), spread_deg=90.0)
+    add_area("RimLight", (tgt_m[0] + 0.32, tgt_m[1] + 0.26, 0.22), tgt_m, 4.8 * k_mul, 0.36, 0.10, (0.70, 0.85, 1.0), spread_deg=38.0)
 
     cam_d = bpy.data.cameras.new("AtlasCam")
     cam_d.lens = lens_mm
@@ -246,7 +246,7 @@ def build_micro_pcb_atlas(output_dir: Path, assets_dir: Path, res_x: int, res_y:
     for c in components:
         c["pcb_name"] = "micro_atlas_pcb"
 
-    pcb_info = {"name": "micro_atlas_pcb", "title_text": "INDUSTRIAL PCBA ATLAS  v1.6.0  ENIG", "center_mm": [0.0, 0.0, 0.0], "size_mm": [pcb_w, pcb_d, pcb_t]}
+    pcb_info = {"name": "micro_atlas_pcb", "title_text": "INDUSTRIAL PCBA ATLAS  v1.7.0  ENIG", "center_mm": [0.0, 0.0, 0.0], "size_mm": [pcb_w, pcb_d, pcb_t]}
 
     # Generate RGBA alpha-stencil component & 4-map PBR PCB textures (auto-delegate to host Python when Blender Python lacks Pillow!)
     tex_dir = assets_dir / "textures" / "atlas_v1_6"
@@ -275,7 +275,7 @@ def build_micro_pcb_atlas(output_dir: Path, assets_dir: Path, res_x: int, res_y:
                 tex_map = res.get("tex_map") or tex_map
                 pcb_tex = res.get("pcb_tex") or pcb_tex
 
-    scene, env_mode = _setup_studio_scene(bpy, bmesh, cam_loc_mm=(0.0, -158.0, 136.0), target_mm=(0.0, -1.0, 4.0), lens_mm=44.0, res_x=res_x, res_y=res_y, samples=samples, light_scale=0.85, backdrop_rgb=(0.032, 0.036, 0.044, 1.0), hdri_path=hdri_path, hdri_rotation_deg=55.0)
+    scene, env_mode = _setup_studio_scene(bpy, bmesh, cam_loc_mm=(0.0, -238.0, 204.0), target_mm=(0.0, -1.0, 4.0), lens_mm=66.0, res_x=res_x, res_y=res_y, samples=samples, light_scale=0.92, backdrop_rgb=(0.012, 0.014, 0.017, 1.0), hdri_path=hdri_path, hdri_rotation_deg=55.0)
     col_pcb = bpy.data.collections.new("01_Micro_PCB_Atlas")
     scene.collection.children.link(col_pcb)
 

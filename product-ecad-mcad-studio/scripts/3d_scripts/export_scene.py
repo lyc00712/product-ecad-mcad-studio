@@ -230,13 +230,15 @@ def setup_studio_environment(
     hdri_path: Optional[Path] = None,
     hdri_rotation_deg: float = 55.0,
     look: str = "AgX - Medium High Contrast",
-    exposure: float = -0.68,
+    exposure: float = -0.58,
+    mood: str = "cinematic_dark",
 ) -> str:
-    """Create natural HDRI/softbox studio lighting, shaped spread lights, AgX look & grounded floor."""
+    """Create storytelling chiaroscuro studio lighting, physical negative-fill flag, dark slate ground & AgX look."""
     bpy, _, Vector = _require_bpy()
 
-    # Calibrate real 32-bit studio EXRs (mean ~0.67, peaks ~70.0) to 0.22 strength with 22-deg X-tilt to avoid flat-top glare
-    env_mode = setup_world_studio_hdri(scene, hdri_path=hdri_path, strength=0.22 if hdri_path else 0.52, rotation_z_deg=hdri_rotation_deg, rotation_x_deg=22.0)
+    is_cinematic = mood.strip().lower() != "clean_studio"
+    hdri_str = (0.13 if is_cinematic else 0.22) if hdri_path else (0.32 if is_cinematic else 0.52)
+    env_mode = setup_world_studio_hdri(scene, hdri_path=hdri_path, strength=hdri_str, rotation_z_deg=hdri_rotation_deg, rotation_x_deg=24.0)
 
     # Color management: AgX + calibrated contrast look (Blender 4.x / 5.x prefixed look names)
     for view_name in ("AgX", "Filmic", "Standard"):
@@ -298,11 +300,35 @@ def setup_studio_environment(
         lobj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
         return lobj
 
-    # Natural key-to-fill studio rig scaled cleanly against real EXR HDRI vs offline procedural dome
-    k_mul = 0.55 if hdri_path else 1.0
-    _add_area_light("Studio_KeyLight", (0.44, -0.48, 0.52), (0.0, 0.0, 0.03), energy=22.0 * k_mul, size_x=0.46, size_y=0.34, color=(1.0, 0.965, 0.915), spread_deg=66.0)
-    _add_area_light("Studio_FillLight", (-0.56, -0.32, 0.36), (0.0, 0.0, 0.03), energy=5.5 * k_mul, size_x=0.65, size_y=0.50, color=(0.90, 0.95, 1.0), spread_deg=95.0)
-    _add_area_light("Studio_RimLight", (0.34, 0.44, 0.42), (0.0, 0.0, 0.03), energy=14.0 * k_mul, size_x=0.48, size_y=0.20, color=(0.92, 0.96, 1.0), spread_deg=56.0)
+    # Storytelling chiaroscuro rig: warm 4500K low raking strip key + physical Black Negative-Fill Flag + off-axis cool 7200K grazing rim!
+    k_mul = 0.60 if hdri_path else 1.0
+    if is_cinematic:
+        _add_area_light("Studio_KeyLight", (0.50, -0.34, 0.28), (0.0, 0.0, 0.018), energy=18.5 * k_mul, size_x=0.52, size_y=0.14, color=(1.0, 0.895, 0.765), spread_deg=44.0)
+        _add_area_light("Studio_FillLight", (-0.58, -0.30, 0.34), (0.0, 0.0, 0.02), energy=2.8 * k_mul, size_x=0.60, size_y=0.45, color=(0.76, 0.88, 1.0), spread_deg=85.0)
+        # Keep RimLight low and centered behind +Y so neither (+X,-Y) nor (-X,-Y) hero/cutaway cameras hit flat-lid mirror glare!
+        _add_area_light("Studio_RimLight", (0.0, 0.52, 0.19), (0.0, 0.0, 0.022), energy=9.0 * k_mul, size_x=0.46, size_y=0.11, color=(0.70, 0.85, 1.0), spread_deg=38.0)
+        # Physical Black Negative-Fill Flag (invisible to camera) to carve deep sculptural shadows on dark metal flanks!
+        old_flag = bpy.data.objects.get("Studio_NegFill_Flag")
+        if old_flag is not None:
+            bpy.data.objects.remove(old_flag, do_unlink=True)
+        fm = bpy.data.meshes.new("Studio_NegFill_Mesh")
+        fm.from_pydata([(-0.18, 0.0, -0.14), (0.18, 0.0, -0.14), (0.18, 0.0, 0.14), (-0.18, 0.0, 0.14)], [], [(0, 1, 2, 3)])
+        fm.update()
+        fobj = bpy.data.objects.new("Studio_NegFill_Flag", fm)
+        col.objects.link(fobj)
+        fobj.location = (-0.28, -0.06, 0.11)
+        fobj.rotation_euler = (Vector((0.0, 0.0, 0.02)) - Vector(fobj.location)).to_track_quat("-Y", "Z").to_euler()
+        if hasattr(fobj, "visible_camera"):
+            fobj.visible_camera = False
+        neg_mat = ensure_principled_material("Mat_NegativeFillBlack", (0.004, 0.004, 0.005, 1.0), metallic=0.0, roughness=0.98)
+        n_bsdf = next((n for n in neg_mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if n_bsdf is not None and "Specular IOR Level" in n_bsdf.inputs:
+            n_bsdf.inputs["Specular IOR Level"].default_value = 0.0
+        fobj.data.materials.append(neg_mat)
+    else:
+        _add_area_light("Studio_KeyLight", (0.44, -0.48, 0.52), (0.0, 0.0, 0.03), energy=22.0 * k_mul, size_x=0.46, size_y=0.34, color=(1.0, 0.965, 0.915), spread_deg=66.0)
+        _add_area_light("Studio_FillLight", (-0.56, -0.32, 0.36), (0.0, 0.0, 0.03), energy=5.5 * k_mul, size_x=0.65, size_y=0.50, color=(0.90, 0.95, 1.0), spread_deg=95.0)
+        _add_area_light("Studio_RimLight", (0.34, 0.44, 0.42), (0.0, 0.0, 0.03), energy=14.0 * k_mul, size_x=0.48, size_y=0.20, color=(0.92, 0.96, 1.0), spread_deg=56.0)
     # Remove legacy overhead flat floodlight if present
     old_top = bpy.data.objects.get("Studio_TopSoftbox")
     if old_top is not None:
@@ -319,10 +345,32 @@ def setup_studio_environment(
         mesh.update()
         floor = bpy.data.objects.new("Studio_Floor", mesh)
         col.objects.link(floor)
-        fmat = ensure_principled_material("Mat_StudioFloor", (0.14, 0.15, 0.17, 1.0), metallic=0.0, roughness=0.72)
-        bsdf = next((n for n in fmat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
-        if bsdf is not None and "Specular IOR Level" in bsdf.inputs:
-            bsdf.inputs["Specular IOR Level"].default_value = 0.30
+        fl_col = (0.014, 0.016, 0.019, 1.0) if is_cinematic else (0.14, 0.15, 0.17, 1.0)
+        fmat = ensure_principled_material("Mat_StudioFloor", fl_col, metallic=0.0, roughness=0.68 if is_cinematic else 0.72)
+        fnodes = fmat.node_tree.nodes
+        flinks = fmat.node_tree.links
+        bsdf = next((n for n in fnodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is not None:
+            if "Specular IOR Level" in bsdf.inputs:
+                bsdf.inputs["Specular IOR Level"].default_value = 0.16 if is_cinematic else 0.30
+            if is_cinematic:
+                tc = fnodes.new("ShaderNodeTexCoord")
+                ns = fnodes.new("ShaderNodeTexNoise")
+                ns.inputs["Scale"].default_value = 220.0
+                ns.inputs["Detail"].default_value = 8.0
+                mr = fnodes.new("ShaderNodeMapRange")
+                mr.inputs["From Min"].default_value = 0.25
+                mr.inputs["From Max"].default_value = 0.75
+                mr.inputs["To Min"].default_value = 0.62
+                mr.inputs["To Max"].default_value = 0.80
+                bmp = fnodes.new("ShaderNodeBump")
+                bmp.inputs["Strength"].default_value = 0.032
+                bmp.inputs["Distance"].default_value = 0.0005
+                flinks.new(tc.outputs["Object"], ns.inputs["Vector"])
+                flinks.new(ns.outputs["Fac"], mr.inputs["Value"])
+                flinks.new(mr.outputs["Result"], bsdf.inputs["Roughness"])
+                flinks.new(ns.outputs["Fac"], bmp.inputs["Height"])
+                flinks.new(bmp.outputs["Normal"], bsdf.inputs["Normal"])
         floor.data.materials.append(fmat)
     return env_mode
 
@@ -358,8 +406,9 @@ def render_camera_view(
     resolution: Tuple[int, int] = (1280, 960),
     samples: int = 36,
     engine: Optional[str] = None,
+    dof_fstop: Optional[float] = None,
 ) -> Path:
-    bpy, _, _ = _require_bpy()
+    bpy, _, Vector = _require_bpy()
     if engine:
         set_render_engine(scene, (engine, "CYCLES", "BLENDER_EEVEE"))
     else:
@@ -380,6 +429,13 @@ def render_camera_view(
 
     cam = ensure_camera(scene)
     aim_camera(cam, location, target, lens=lens)
+    if hasattr(cam.data, "dof"):
+        if dof_fstop is not None and dof_fstop > 0:
+            cam.data.dof.use_dof = True
+            cam.data.dof.focus_distance = max(0.02, (Vector(target) - Vector(location)).length)
+            cam.data.dof.aperture_fstop = float(dof_fstop)
+        else:
+            cam.data.dof.use_dof = False
 
     filepath.parent.mkdir(parents=True, exist_ok=True)
     scene.render.filepath = str(filepath.resolve())

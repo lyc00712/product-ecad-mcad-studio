@@ -67,23 +67,23 @@ def generate_pcb_textures(
 
     color_key = solder_mask_color.strip().lower()
     if color_key == "black":
-        mask_bare = (18, 20, 24, 255)
-        pour_rgb = (27, 30, 35, 255)
-        trace_rgb = (36, 40, 46, 255)
+        mask_bare = (15, 17, 20, 255)
+        pour_rgb = (23, 26, 31, 255)
+        trace_rgb = (33, 37, 44, 255)
     elif color_key == "blue":
-        mask_bare = (12, 36, 82, 255)
-        pour_rgb = (18, 52, 114, 255)
-        trace_rgb = (26, 70, 148, 255)
-    else:  # classic industrial emerald green
-        mask_bare = (11, 56, 26, 255)
-        pour_rgb = (17, 82, 39, 255)
-        trace_rgb = (26, 108, 52, 255)
+        mask_bare = (9, 26, 58, 255)
+        pour_rgb = (14, 40, 86, 255)
+        trace_rgb = (22, 56, 116, 255)
+    else:  # authentic industrial Taiyo PSR-4000 deep olive-emerald LPI solder mask (never candy neon green!)
+        mask_bare = (8, 30, 17, 255)
+        pour_rgb = (15, 48, 26, 255)
+        trace_rgb = (26, 70, 36, 255)
 
-    pad_gold = (232, 192, 82, 255)
-    pad_silver = (214, 220, 226, 255)
+    pad_gold = (224, 180, 74, 255)
+    pad_silver = (206, 212, 220, 255)
     pad_primary = pad_gold if pad_finish.lower() == "enig" else pad_silver
-    silk_white = (236, 240, 244, 255)
-    slot_dark = (14, 16, 18, 255)
+    silk_white = (224, 228, 232, 255)
+    slot_dark = (10, 12, 14, 255)
 
     # 4 PBR maps: Color (RGBA), Metallic (L), Roughness (L), Bump/Height (L)
     img_c = Image.new("RGBA", (w, h), mask_bare)

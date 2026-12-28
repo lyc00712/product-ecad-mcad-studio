@@ -306,7 +306,7 @@ def build_extended_component(
     mat_steel = mats.get("Nickel_Steel_Shell", (0.683, 0.640, 0.580, 1.0), metallic=1.0, roughness=0.24, f82_tint=(0.802, 0.828, 0.870, 1.0), anisotropic=0.32, surface_profile="nickel_steel")
     mat_tant_y = mats.get("Tantalum_Yellow", (0.820, 0.560, 0.065, 1.0), metallic=0.0, roughness=0.44, ior=1.54, specular_ior_level=0.38, coat=0.12, surface_profile="polymer_satin")
     mat_tant_stripe = mats.get("Tantalum_AnodeStripe", (0.380, 0.175, 0.045, 1.0), metallic=0.0, roughness=0.48, ior=1.54, specular_ior_level=0.36, surface_profile="polymer_matte")
-    mat_relay_blue = mats.get("Relay_SongleBlue", (0.018, 0.245, 0.640, 1.0), metallic=0.0, roughness=0.28, ior=1.54, specular_ior_level=0.42, coat=0.38, coat_roughness=0.14, surface_profile="polymer_satin")
+    mat_relay_blue = mats.get("Relay_SongleBlue", (0.008, 0.095, 0.310, 1.0), metallic=0.0, roughness=0.40, ior=1.54, specular_ior_level=0.30, coat=0.20, coat_roughness=0.20, surface_profile="polymer_satin")
     mat_ceramic_tan = mats.get("Crystal_CeramicTan", (0.540, 0.415, 0.275, 1.0), metallic=0.0, roughness=0.52, ior=1.50, specular_ior_level=0.36, surface_profile="ceramic_matte")
     mat_alumina = mats.get("Alumina_WhiteSubstrate", (0.860, 0.850, 0.810, 1.0), metallic=0.0, roughness=0.58, ior=1.50, specular_ior_level=0.36, surface_profile="ceramic_matte")
     mat_fpc_amber = mats.get("FPC_KaptonAmber", (0.830, 0.340, 0.042, 1.0), metallic=0.0, roughness=0.24, ior=1.50, specular_ior_level=0.46, coat=0.42, coat_roughness=0.12, surface_profile="polymer_satin")

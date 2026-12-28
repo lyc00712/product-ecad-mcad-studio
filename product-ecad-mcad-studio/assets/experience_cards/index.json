@@ -223,6 +223,26 @@
       "rawChars": 1137,
       "rawTokens": 342,
       "withinBudget": true
+    },
+    {
+      "id": "cmf-weight-and-storytelling-light",
+      "file": "cmf-weight-and-storytelling-light.md",
+      "title": "Industrial CMF Weight, True PCB Color & Chiaroscuro Light",
+      "applicableDomains": [
+        "cmf_color_science",
+        "ral_palettes",
+        "tactile_weight",
+        "chiaroscuro_lighting",
+        "cinematic_lookdev"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/04_structural_enclosures/oshw_alu_hub_isometric_finish.jpg",
+        "assets/reference_gallery/01_components/ic_tqfp100_mcu_solder_macro.jpg",
+        "assets/reference_gallery/02_pcb_interconnects/oshw_black_enig_usbhub_pcba.jpg"
+      ],
+      "rawChars": 1115,
+      "rawTokens": 335,
+      "withinBudget": true
     }
   ]
 }

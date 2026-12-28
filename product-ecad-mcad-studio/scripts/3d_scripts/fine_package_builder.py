@@ -360,20 +360,20 @@ class FineMaterialBank:
         return {
             "solder": self.get("Solder_Tin", (0.760, 0.780, 0.810, 1.0), metallic=1.0, roughness=0.18, f82_tint=(0.860, 0.880, 0.910, 1.0), surface_profile="solder_reflow"),
             "alu": self.get("Aluminum_Brushed", (0.916, 0.923, 0.924, 1.0), metallic=1.0, roughness=0.25, f82_tint=(0.910, 0.936, 0.959, 1.0), anisotropic=0.55, pbr_key="brushed_metal", surface_profile="brushed_metal"),
-            "copper": self.get("Copper_Enameled", (0.932, 0.623, 0.522, 1.0), metallic=1.0, roughness=0.20, f82_tint=(0.982, 0.947, 0.945, 1.0), coat=0.68, coat_roughness=0.11, coat_ior=1.56, coat_tint=(0.90, 0.44, 0.14, 1.0), surface_profile="enameled_copper"),
-            "brass": self.get("Brass_Terminal", (0.910, 0.778, 0.423, 1.0), metallic=1.0, roughness=0.22, f82_tint=(0.952, 0.979, 1.0, 1.0), anisotropic=0.30, surface_profile="brushed_metal"),
-            "epoxy": self.get("Body_Epoxy_Matte", (0.024, 0.026, 0.030, 1.0), metallic=0.0, roughness=0.58, ior=1.54, specular_ior_level=0.30, surface_profile="ic_epoxy"),
-            "smd_res": self.get("SMD_Resistor_DarkCoat", (0.030, 0.033, 0.038, 1.0), metallic=0.0, roughness=0.54, ior=1.54, specular_ior_level=0.30, surface_profile="ic_epoxy"),
-            "mlcc": self.get("MLCC_TanCeramic", (0.580, 0.390, 0.185, 1.0), metallic=0.0, roughness=0.28, ior=1.50, specular_ior_level=0.44, coat=0.38, coat_roughness=0.15, surface_profile="ceramic_glazed"),
-            "ferrite": self.get("Ferrite_MnZn_Dark", (0.048, 0.052, 0.058, 1.0), metallic=0.08, roughness=0.66, ior=1.65, specular_ior_level=0.30, surface_profile="ferrite_sintered"),
-            "pbt": self.get("PBT_Bakelite_Tray", (0.190, 0.092, 0.048, 1.0), metallic=0.0, roughness=0.52, ior=1.54, specular_ior_level=0.36, surface_profile="polymer_matte"),
-            "nylon_w": self.get("Nylon_White", (0.800, 0.785, 0.735, 1.0), metallic=0.0, roughness=0.48, ior=1.53, specular_ior_level=0.36, surface_profile="polymer_matte"),
-            "nylon_b": self.get("Nylon_Black", (0.020, 0.022, 0.026, 1.0), metallic=0.0, roughness=0.54, ior=1.53, specular_ior_level=0.32, surface_profile="polymer_matte"),
-            "thermal_pad": self.get("ThermalPad_Silicone", (0.340, 0.580, 0.700, 1.0), metallic=0.0, roughness=0.68, ior=1.48, specular_ior_level=0.30, sheen=0.16, surface_profile="rubber_matte"),
-            "mov_blue": self.get("MOV_BlueCeramic", (0.065, 0.240, 0.660, 1.0), metallic=0.0, roughness=0.26, ior=1.50, specular_ior_level=0.46, coat=0.48, coat_roughness=0.14, surface_profile="ceramic_glazed"),
-            "ceramic_w": self.get("Fuse_CeramicWhite", (0.850, 0.840, 0.795, 1.0), metallic=0.0, roughness=0.56, ior=1.50, specular_ior_level=0.36, surface_profile="ceramic_matte"),
-            "kapton": self.get("Transformer_KaptonYellow", (0.830, 0.440, 0.040, 1.0), metallic=0.0, roughness=0.22, ior=1.50, specular_ior_level=0.48, coat=0.45, coat_roughness=0.12, surface_profile="polymer_satin"),
-            "mkp_y": self.get("MKP_Yellow", (0.840, 0.620, 0.065, 1.0), metallic=0.0, roughness=0.34, ior=1.492, specular_ior_level=0.42, surface_profile="polymer_satin"),
+            "copper": self.get("Copper_Enameled", (0.760, 0.350, 0.180, 1.0), metallic=1.0, roughness=0.20, f82_tint=(0.990, 0.800, 0.660, 1.0), coat=0.55, coat_roughness=0.12, coat_ior=1.56, coat_tint=(0.86, 0.38, 0.11, 1.0), surface_profile="enameled_copper"),
+            "brass": self.get("Brass_Terminal", (0.860, 0.710, 0.365, 1.0), metallic=1.0, roughness=0.22, f82_tint=(0.952, 0.979, 1.0, 1.0), anisotropic=0.30, surface_profile="brushed_metal"),
+            "epoxy": self.get("Body_Epoxy_Matte", (0.020, 0.021, 0.024, 1.0), metallic=0.0, roughness=0.58, ior=1.54, specular_ior_level=0.25, surface_profile="ic_epoxy"),
+            "smd_res": self.get("SMD_Resistor_DarkCoat", (0.024, 0.026, 0.030, 1.0), metallic=0.0, roughness=0.55, ior=1.54, specular_ior_level=0.26, surface_profile="ic_epoxy"),
+            "mlcc": self.get("MLCC_TanCeramic", (0.480, 0.310, 0.145, 1.0), metallic=0.0, roughness=0.28, ior=1.50, specular_ior_level=0.42, coat=0.36, coat_roughness=0.15, surface_profile="ceramic_glazed"),
+            "ferrite": self.get("Ferrite_MnZn_Dark", (0.036, 0.038, 0.042, 1.0), metallic=0.06, roughness=0.66, ior=1.65, specular_ior_level=0.26, surface_profile="ferrite_sintered"),
+            "pbt": self.get("PBT_Bakelite_Tray", (0.165, 0.078, 0.040, 1.0), metallic=0.0, roughness=0.52, ior=1.54, specular_ior_level=0.34, surface_profile="polymer_matte"),
+            "nylon_w": self.get("Nylon_White", (0.720, 0.705, 0.665, 1.0), metallic=0.0, roughness=0.48, ior=1.53, specular_ior_level=0.34, surface_profile="polymer_matte"),
+            "nylon_b": self.get("Nylon_Black", (0.019, 0.020, 0.024, 1.0), metallic=0.0, roughness=0.54, ior=1.53, specular_ior_level=0.28, surface_profile="polymer_matte"),
+            "thermal_pad": self.get("ThermalPad_Silicone", (0.280, 0.490, 0.600, 1.0), metallic=0.0, roughness=0.68, ior=1.48, specular_ior_level=0.28, sheen=0.16, surface_profile="rubber_matte"),
+            "mov_blue": self.get("MOV_BlueCeramic", (0.018, 0.068, 0.235, 1.0), metallic=0.0, roughness=0.34, ior=1.50, specular_ior_level=0.36, coat=0.26, coat_roughness=0.18, surface_profile="ceramic_glazed"),
+            "ceramic_w": self.get("Fuse_CeramicWhite", (0.760, 0.750, 0.710, 1.0), metallic=0.0, roughness=0.56, ior=1.50, specular_ior_level=0.34, surface_profile="ceramic_matte"),
+            "kapton": self.get("Transformer_KaptonYellow", (0.480, 0.285, 0.034, 1.0), metallic=0.0, roughness=0.24, ior=1.50, specular_ior_level=0.40, coat=0.42, coat_roughness=0.14, surface_profile="polymer_satin"),
+            "mkp_y": self.get("MKP_Yellow", (0.360, 0.295, 0.140, 1.0), metallic=0.0, roughness=0.46, ior=1.492, specular_ior_level=0.30, surface_profile="polymer_matte"),
             "mkp_b": self.get("MKP_Black", (0.048, 0.050, 0.056, 1.0), metallic=0.0, roughness=0.36, ior=1.492, specular_ior_level=0.40, surface_profile="polymer_satin"),
             "mkp_r": self.get("MKP_Red", (0.560, 0.095, 0.070, 1.0), metallic=0.0, roughness=0.34, ior=1.492, specular_ior_level=0.42, surface_profile="polymer_satin"),
             "rubber": self.get("Rubber_Dark", (0.023, 0.023, 0.025, 1.0), metallic=0.0, roughness=0.78, ior=1.50, specular_ior_level=0.28, sheen=0.18, surface_profile="rubber_matte"),
@@ -521,13 +521,17 @@ def build_realistic_pcb_board(
     obj = bpy.data.objects.new(name, mesh)
     col.objects.link(obj)
 
-    base_col = {"black": (0.025, 0.028, 0.032, 1.0), "blue": (0.02, 0.06, 0.16, 1.0)}.get(solder_mask_color.lower(), (0.018, 0.135, 0.048, 1.0))
-    pcb_mat = mats.get(f"Mat_PCB_{name}", base_col, metallic=0.0, roughness=0.34, coat=0.22, coat_roughness=0.20, ior=1.52, specular_ior_level=0.45, surface_profile="pcb_soldermask")
+    base_col = {"black": (0.020, 0.022, 0.026, 1.0), "blue": (0.014, 0.045, 0.120, 1.0)}.get(solder_mask_color.lower(), (0.012, 0.068, 0.026, 1.0))
+    pcb_mat = mats.get(f"Mat_PCB_{name}", base_col, metallic=0.0, roughness=0.32, coat=0.24, coat_roughness=0.18, ior=1.52, specular_ior_level=0.42, surface_profile="pcb_soldermask")
 
-    # Wire full 4-map PBR (basecolor sRGB + metallic Non-Color + roughness Non-Color + bump Non-Color)
+    # Wire full 4-map PBR (basecolor sRGB + metallic Non-Color + roughness Non-Color + bump Non-Color) + authentic LPI resin translucency
     nodes = pcb_mat.node_tree.nodes
     links = pcb_mat.node_tree.links
     bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+    if solder_mask_color.lower() != "black" and "Subsurface Weight" in bsdf.inputs:
+        bsdf.inputs["Subsurface Weight"].default_value = 0.05
+        if "Subsurface Scale" in bsdf.inputs:
+            bsdf.inputs["Subsurface Scale"].default_value = 0.0004
     bc_path = pcb_tex.get("basecolor_path") or pcb_tex.get("basecolor")
     mt_path = pcb_tex.get("metallic_path") or pcb_tex.get("metallic")
     rg_path = pcb_tex.get("roughness_path") or pcb_tex.get("roughness")
@@ -567,7 +571,7 @@ def build_realistic_pcb_board(
         links.new(pcb_bump.outputs["Normal"], bsdf.inputs["Normal"])
 
     # Slot 1: Authentic matte woven tan-amber FR-4 fiberglass cut perimeter edge
-    fr4_edge = mats.get("FR4_Fiberglass_Edge", (0.440, 0.375, 0.195, 1.0), metallic=0.0, roughness=0.68, ior=1.52, specular_ior_level=0.32, surface_profile="ceramic_matte")
+    fr4_edge = mats.get("FR4_Fiberglass_Edge", (0.340, 0.285, 0.145, 1.0), metallic=0.0, roughness=0.70, ior=1.52, specular_ior_level=0.30, surface_profile="ceramic_matte")
     obj.data.materials.append(pcb_mat)
     obj.data.materials.append(fr4_edge)
     return obj

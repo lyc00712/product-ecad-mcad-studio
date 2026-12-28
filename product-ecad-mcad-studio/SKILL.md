@@ -5,10 +5,10 @@ license: MIT
 compatibility: "Python 3.9+ stdlib for all core scripts. Optional: Pillow (surface & PCB PNG textures), Blender 4.x/5.x (CLI or Blender MCP), KiCad 9+ (kicad-cli / kicad-python), easyeda2kicad (AGPL external CLI), circuit-agent-client, ecadlib, codetocad, PartReel MCP."
 metadata:
   author: product-ecad-mcad-studio
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 
-# Product ECAD-MCAD Studio (v1.6.0)
+# Product ECAD-MCAD Studio (v1.7.0)
 
 Design and verify industrial hardware products across appearance (ID), multi-source electronics (ECAD), and high-detail 3D structure (MCAD/DCC) with zero forced host-MCP lock-in.
 
@@ -34,6 +34,7 @@ Load ONLY the reference file needed for the active branch:
 | Multi-part parametric geometry rules (SMD concave fillets, tantalum, V-chip/radial electrolytics, QFP/SOIC/QFN/SOT-23, USB-C, FPC ZIF, tactile, RF shield, airfoil fans, blowers, honeycomb/wire-guard/louver/perforated meshes) | `references/package-geometry-recipes.md` + `assets/package_recipes/*.json` |
 | Track-A reference photo inspection gate, Pillow component/PCB silkscreen generation, ambientCG v3 / Poly Haven CC0 PBR & HDRIs, BSDF sockets | `references/textures-and-reference-images.md` |
 | Anti-plastic physically based electronics shaders (CC0 `physically-based-api` linear albedo + OpenPBR F82 tint + micro-roughness/bump/AO/Bevel) & studio HDRI + AgX lighting | `references/pbr-materials-and-shaders.md` + `references/lighting-and-agx-lookdev.md` + `assets/pbr_physical_table.json` + `assets/experience_cards/photoreal-pbr-and-agx-lighting.md` |
+| Heavy industrial CMF color science (60-30-10 RAL/OKLCH palettes, deep Taiyo olive-emerald PCB & muted real-world polymers, machined parting lines & catchlights) & storytelling chiaroscuro lighting (warm raking key + black negative-fill flag + cool rim + telephoto DoF) | `references/cmf-color-and-cinematic-lookdev.md` + `assets/cmf_ral_palettes.json` + `assets/experience_cards/cmf-weight-and-storytelling-light.md` |
 | Strict enclosure inner-wall containment, zero wall-clipping, CNC port-cutout alignment, 3D volumetric internal packaging & self-architecting product design blueprint | `references/enclosure-containment-and-3d-layout.md` + `assets/experience_cards/enclosure-containment-and-self-design.md` |
 | Choosing/bridging Blender, Rhino, Maya, 3ds Max, SOLIDWORKS, Fusion 360, CATIA; dual-track STEP vs GLB; KiCad coordinate transforms | `references/software-adapters.md` |
 | PartReel, CircuitAgent, ecadlib, OpenParts disambiguation (`OpenPartsLibrary` vs OpenSCAD vs Seeed OPL), CodeToCAD, KiCad 9+ | `references/ecad-platforms.md` |
@@ -84,7 +85,7 @@ Read `references/package-geometry-recipes.md`, `references/pbr-materials-and-sha
 ### P5 — ECAD↔MCAD Handoff
 Run `scripts/kicad_export.py probe` and `export-step` for STEP/BOM integration; when `kicad-cli` is absent, use the proxy board spec and declare that copper traces & ERC/DRC were not generated.
 
-### P6 — Natural Studio Lighting, Visual Verification, Fidelity Ledger & Delivery
-1. Configure natural studio lighting (`references/lighting-and-agx-lookdev.md`): Poly Haven CC0 studio HDRI (or procedural HDR softbox dome) + shaped `RECTANGLE` `AREA` lights (`spread 60–75°`, 3.5:1 key:fill), `"AgX"` + `"AgX - Medium High Contrast"`, `glossy_bounces >= 6`. Render high-resolution (`≥ 1600×1200`) views: **exterior**, **internal overview**, **PCB macro close-up**, and **exploded view**, plus native `.blend`/CAD + `.glb`/`.step`.
+### P6 — Storytelling Chiaroscuro Lighting, Visual Verification, Fidelity Ledger & Delivery
+1. Configure storytelling chiaroscuro lighting (`references/cmf-color-and-cinematic-lookdev.md` & `references/lighting-and-agx-lookdev.md`): dark micro-textured mineral slate ground, low warm `4500K` raking strip key (`spread 38–44°`), physical `Studio_NegFill_Flag` black negative-fill card, opposite cool `7200K` grazing rim (`spread 36–40°`), restrained studio HDRI (`0.12–0.15`), `75–92 mm` telephoto compression + subtle physical DoF (`f/4.5–5.6`), `"AgX"` + `"AgX - Medium High Contrast"`, `glossy_bounces >= 6`. Render high-resolution (`≥ 1600×1200`) views: **exterior**, **internal overview**, **PCB macro close-up**, and **half-section / exploded view**, plus native `.blend`/CAD + `.glb`/`.step`.
 2. **Mandatory Visual Self-Audit**: Open every rendered PNG with your vision tool (`read_file`) to inspect for bare boxes, **plastic sheen on IC epoxy/nylon/ferrite**, flat/grey metals lacking HDRI reflections, floating/piercing leads, ungrounded shadows, or blown-out highlights. Fix defects and re-render until it reads like real hardware photography.
 3. Deliver the **《元器件精细度对账表》** (ref, model source, metallic lead geometry present, material count, textures used, license & commercial status, `visible_bare_box_count = 0`), traceable BOM, and any unverified/NC/HV disclaimers.

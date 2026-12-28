@@ -1,8 +1,22 @@
-# Validation & Verification Report: `product-ecad-mcad-studio` (v1.6.0)
+# Validation & Verification Report: `product-ecad-mcad-studio` (v1.7.0)
 
-- **Skill Package Path**: `product-ecad-mcad-studio/` (`111` pure open-standard files; packaged `.skill`/`.zip`: `4,033,009 B`, SHA-256 `2f441c37502311a67ea0f5c5c6f7b1991ed946f3417cad74b6c31ea51a51d938`)
+- **Skill Package Path**: `product-ecad-mcad-studio/` (`114` pure open-standard files; packaged `.skill`/`.zip`: `4,041,866 B`, SHA-256 `e05f3b17686752336e51978305562c10c0d6dee49a5f98c2e0720b2188150d64`)
 - **Specification Target**: [Agent Skills Open Specification](https://agentskills.io/specification)
-- **Verification Environment**: Windows 11, Python 3.12.10 (Pillow 13.0.0), Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `oshwhub-visual-anatomy-v1.2`, `gadgetguide-electronics-kb-v1.3`, `electronics-integration-principles-v1.4`, `photoreal-pbr-agx-lighting-v1.5`, `industrial-fidelity-and-containment-v1.6` = all `pass`)
+- **Verification Environment**: Windows 11, Python 3.12.10 (Pillow 13.0.0), Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `oshwhub-visual-anatomy-v1.2`, `gadgetguide-electronics-kb-v1.3`, `electronics-integration-principles-v1.4`, `photoreal-pbr-agx-lighting-v1.5`, `industrial-fidelity-and-containment-v1.6`, `cmf-weight-and-storytelling-lookdev-v1.7` = all `pass`)
+
+## -5. `v1.7.0` Heavy Industrial CMF Weight, Authentic Electronics Color Science & Chiaroscuro Storytelling Lookdev Summary
+
+- **RAL/OKLCH CMF Database, Lookdev Guide & 11th Experience Card**: Added `assets/cmf_ral_palettes.json` (6 industrial chassis CMF finishes, 11 calibrated real-world electronics color profiles, 2 storytelling lighting presets), `references/cmf-color-and-cinematic-lookdev.md`, and 11th Cortico Experience Card `cmf-weight-and-storytelling-light.md` (`335 / 350` tokens).
+- **Authentic PCB & Component Colorimetry + Machining Weight**: Upgraded `pcb_texture_gen.py` to deep Taiyo olive-emerald LPI (`bare 8,30,17` / `pour 15,48,26` / `trace 26,70,36`) + `Subsurface Weight = 0.05` resin translucency in `build_realistic_pcb_board()`; deepened MOV (`0.018, 0.068, 0.235`), Songle relay (`0.008, 0.095, 0.310`), MKP-X2 ochre (`0.360, 0.295, 0.140`), Nichicon midnight-navy electrolytic sleeve, amber Kapton, and C1100 copper. Upgraded `build_smart_power_hub.py` with Space-Black anodized aluminum (`RAL 7021`), `0.5 mm` parting-line shadow grooves, `C0.35 mm` diamond-cut silver bevels, countersunk hex-socket M2.5 screws, deep CNC flutes, and `RAL 2004` functional orange accent collar.
+- **Chiaroscuro Storytelling Studio Rig (`export_scene.py` `mood="cinematic_dark"`)**: Added low warm `4500K` raking strip key, physical `Studio_NegFill_Flag` black negative-fill card (`visible_camera=False`), dual-angle anti-glare `7200K` cool rim kicker, matte dark basalt slate floor (`Specular IOR Level = 0.16`, `roughness 0.62–0.80`), `70–82 mm` telephoto compression, and physical camera Depth of Field (`dof_fstop`).
+- **Blender 5.3.1 Visual & Quantitative QA (`docs/images/v1_7/`, 3 VIGA Critic Rounds, `1600×1200` Cycles 48 spp)**:
+  - `hub_exterior.png` — `p10=52.1, p50=92.8`, contrast `107.6`, clip `0.011%` (down from `20.49%` Round 1).
+  - `hub_half_section.png` — `p10=28.8, p50=110.0`, contrast `129.0`, clip `0.009%` (down from `8.55%` Round 2).
+  - `hub_internal_open.png` — `p10=47.0, p50=94.8`, contrast `139.5`, clip `0.179%`.
+  - `hub_pcb_closeup.png` — `p10=13.5, p50=57.8`, contrast `175.6`, clip `0.011%`.
+  - `micro_pcb_atlas.png` (`36` parts) — `p50=110.3`, clip `0.013%`.
+  - `macro_thermal_mesh_atlas.png` (`11` assemblies) — contrast `156.5`, clip `0.014%`.
+- **Automated Suites (`v1.7.0`)**: `dev_tests/validate_skill.py` **105 / 105 PASS**; `dev_tests/test_scripts.py` **24 / 24 PASS**; `skill-creator` validator **`✅ Skill is valid!`**.
 
 ## -4. `v1.6.0` Industrial 4-Map PBR PCBs, Zero-Clipping Hard Containment, Zero-Sticker Stencils & 140W GaN Hub Summary
 

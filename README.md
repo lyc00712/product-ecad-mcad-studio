@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20Verified-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v1.6.0](https://img.shields.io/badge/Release-v1.6.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v1.7.0](https://img.shields.io/badge/Release-v1.7.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v1.6.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
+**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v1.7.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,26 @@ AI coding agents are increasingly used for hardware product concepts, BOM select
 
 ---
 
-## 🏆 New in `v1.6.0` — Industrial 4-Map PBR PCBs, Zero-Clipping Hard Containment, Zero-Sticker Alpha Stencils & 140W GaN Smart Hub Showcase
+## 🎬 New in `v1.7.0` — Heavy Industrial CMF Weight, Authentic Electronics Color Science & Chiaroscuro Storytelling Lighting
+
+Trained with **RAL / OKLCH 60-30-10 CMF standards**, **Taiyo LPI solder-mask optical translucency**, **precision machining catchlights**, and **VIGA / BlenderGym closed-loop visual self-critique** to elevate hardware renders from flat CG catalogs into heavy, moody, Leica/Apple-grade industrial photography:
+- **Industrial CMF & Authentic Electronics Color Database** ([`assets/cmf_ral_palettes.json`](product-ecad-mcad-studio/assets/cmf_ral_palettes.json)) + [`references/cmf-color-and-cinematic-lookdev.md`](product-ecad-mcad-studio/references/cmf-color-and-cinematic-lookdev.md) + **11th Cortico Experience Card** ([`cmf-weight-and-storytelling-light.md`](product-ecad-mcad-studio/assets/experience_cards/cmf-weight-and-storytelling-light.md), `335/350` tokens):
+  - **Authentic Electronics Hues**: Replaced candy-green PCBs & pastel polymers with deep **Taiyo olive-emerald FR-4** (`bare 8,30,17` / `pour 15,48,26` / `trace 26,70,36`, `Subsurface Weight = 0.05`), deep cobalt MOV (`14D471K`), muted industrial ochre MKP-X2, Nichicon midnight-navy electrolytics, rich amber Kapton tape, heavy reddish-amber C1100 copper, and matte charcoal IC epoxy (`Specular IOR Level = 0.25`).
+  - **Heavy CNC Tactile Weight**: Space-Black bead-blasted hard-anodized chassis (`RAL 7021`), `0.5 mm` recessed shadow parting-line grooves, `C0.35 mm` diamond-cut raw-silver perimeter catchlight bevels, countersunk M2.5 hex-socket screws, deep machined side flutes, and signature `RAL 2004` functional orange button collar (`60-30-10` accent).
+  - **Storytelling Chiaroscuro Rig (`export_scene.py` `mood="cinematic_dark"`)**: Low grazing `4500K` warm raking strip key (`spread 44°`) + physical **Black Negative-Fill Flag** (`Studio_NegFill_Flag`, invisible to camera) + dual-angle anti-glare `7200K` cool steel-blue rim kicker + dark matte basalt slate bench + `70–82 mm` telephoto compression + physical camera Depth of Field (`f/7.1–f/11`).
+- **Blender 5.3.1 Visual & Quantitative QA (`docs/images/v1_7/`, 3 VIGA Critic Rounds, `1600×1200` Cycles)**: All 6 renders `0.009%–0.179%` highlight clip (`0` bare boxes, `0` wall clipping), `hub_pcb_closeup` contrast `175.6`, `hub_half_section` contrast `129.0` (`0.009%` clip).
+
+| `v1.7.0` Space-Black 140W GaN Hub (82mm Telephoto · `0.011%` clip) | `v1.7.0` Open Internal PCBA (Taiyo Olive-Emerald · `0.179%` clip) |
+| :---: | :---: |
+| ![140W GaN Hub Exterior v1.7.0](docs/images/v1_7/hub_exterior.png) | ![140W GaN Hub Internal Open v1.7.0](docs/images/v1_7/hub_internal_open.png) |
+| **`v1.7.0` Leica Macro Close-Up (78mm DoF · Contrast `175.6` · `0.011%` clip)** | **`v1.7.0` Chiaroscuro Half-Section Cutaway (FR-4 Edges · `0.009%` clip)** |
+| ![140W GaN Hub PCB Macro v1.7.0](docs/images/v1_7/hub_pcb_closeup.png) | ![140W GaN Hub Half Section v1.7.0](docs/images/v1_7/hub_half_section.png) |
+| **`v1.7.0` Authentic-Color Micro PCB Atlas (`36` Parts · `0.013%` clip)** | **`v1.7.0` Moody Macro Thermal, Fan & Populated Shell Atlas (`0.014%` clip)** |
+| ![Micro PCB Atlas v1.7.0](docs/images/v1_7/micro_pcb_atlas.png) | ![Macro Thermal & Mesh Atlas v1.7.0](docs/images/v1_7/macro_thermal_mesh_atlas.png) |
+
+---
+
+## 🏆 Also Included Since `v1.6.0` — Industrial 4-Map PBR PCBs, Zero-Clipping Hard Containment, Zero-Sticker Alpha Stencils & 140W GaN Smart Hub Showcase
 
 Upgrades electronic realism from "green board + plastic blocks" to **production-grade industrial PCBA + zero-clipping enclosed product engineering**:
 - **4-Map PBR Industrial PCB Generator (`pcb_texture_gen.py` + `build_realistic_pcb_board`)**: Generates UV-aligned `basecolor` + `metallic` (`Metallic=1.0` ENIG/HASL pads, stitched gold vias & fiducials) + `roughness` + `bump` (35 µm raised copper trace & FR-4 fiberglass weave relief) maps with partitioned copper pours and 45° Manhattan traces for *any* board, paired with authentic **woven tan-amber FR-4 fiberglass cut perimeter edges**.
@@ -137,18 +156,18 @@ Built end-to-end by [`build_induction_cooker.py`](product-ecad-mcad-studio/scrip
 
 ## 📦 Download Packages & Quick Install
 
-### 1. Pre-Packaged Distribution Releases (`v1.6.0`)
+### 1. Pre-Packaged Distribution Releases (`v1.7.0`)
 
-Both packages contain the exact same **111 pure open-standard files** inside `product-ecad-mcad-studio/` (including 15 progressive references, CC0 physical PBR table, 3 domain cards, verified consumer electronics KB, 38 curated visually-audited reference images & OSHWHub design drawings, 10 Cortico `<=350`-token Experience Cards, and 30 stdlib/Blender scripts; zero `__pycache__`, zero client-private manifests, verified `✅ Skill is valid!` by `skill-creator`):
+Both packages contain the exact same **114 pure open-standard files** inside `product-ecad-mcad-studio/` (including 16 progressive references, RAL/OKLCH CMF palette table, CC0 physical PBR table, 3 domain cards, verified consumer electronics KB, 38 curated visually-audited reference images & OSHWHub design drawings, 11 Cortico `<=350`-token Experience Cards, and 30 stdlib/Blender scripts; zero `__pycache__`, zero client-private manifests, verified `✅ Skill is valid!` by `skill-creator`):
 
 | Package | Format & Best Use | Direct Download | Size & SHA-256 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.6.0/product-ecad-mcad-studio.skill) | `4,033,009 B` (`3.85 MB`) · `2f441c37...d938` |
-| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.6.0/product-ecad-mcad-studio.zip) | `4,033,009 B` (`3.85 MB`) · `2f441c37...d938` |
+| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.skill) | `4,041,866 B` (`3.85 MB`) · `e05f3b17...0d64` |
+| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.zip) | `4,041,866 B` (`3.85 MB`) · `e05f3b17...0d64` |
 
 Full SHA-256 checksum (identical for both packages):
 ```text
-2f441c37502311a67ea0f5c5c6f7b1991ed946f3417cad74b6c31ea51a51d938
+e05f3b17686752336e51978305562c10c0d6dee49a5f98c2e0720b2188150d64
 ```
 
 ### 2. One-Line Quick Install
@@ -157,7 +176,7 @@ Full SHA-256 checksum (identical for both packages):
 
 - **Windows (PowerShell — Global User Scope)**:
   ```powershell
-  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.6.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
   Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
   ```
 - **Windows (PowerShell — Current Workspace Scope)**:
@@ -167,7 +186,7 @@ Full SHA-256 checksum (identical for both packages):
 - **macOS / Linux (Bash — Global User Scope)**:
   ```bash
   curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
-    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.6.0/product-ecad-mcad-studio.zip"
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.zip"
   mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
   ```
 
@@ -320,10 +339,10 @@ Every script under `product-ecad-mcad-studio/scripts/` supports `--help` and run
 
 | Verification Suite | Status | Coverage |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **104 / 104 PASS** | Open-Spec frontmatter (`v1.6.0`), 90 lines / 15.7 KB, 15 references, 17 JSON schemas/recipes/KB/PBR-table/domain-cards, 38 curated reference gallery images (`<512 KB`), 10 Cortico `<=350`-token Experience Cards (`291–344` tokens), 10 `<350`-line `model_sources` modules, all 30 scripts `py_compile` & `--help` exit `0` |
-| `python -B dev_tests/test_scripts.py` | **23 / 23 PASS** | 4-map PBR PCB & RGBA alpha-stencil checks, hard enclosure wall/rib/standoff/port-cutout containment gates, 38-part 140W GaN Smart Hub (`0 errors / 0 warnings`), CC0 `pbr_physical_table.json` F82 checks, live Poly Haven CC0 studio HDRI `.exr`, 4-domain integration audit, consumer KB comparison, live KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`, 35-part induction cooker `0 errors` |
+| `python -B dev_tests/validate_skill.py` | **105 / 105 PASS** | Open-Spec frontmatter (`v1.7.0`), 91 lines / 16.4 KB, 16 references, 18 JSON schemas/recipes/KB/PBR-table/CMF-palettes/domain-cards, 38 curated reference gallery images (`<512 KB`), 11 Cortico `<=350`-token Experience Cards (`291–344` tokens), 10 `<350`-line `model_sources` modules, all 30 scripts `py_compile` & `--help` exit `0` |
+| `python -B dev_tests/test_scripts.py` | **24 / 24 PASS** | RAL/OKLCH CMF palette & Taiyo PCB colorimetry checks, 4-map PBR PCB & RGBA alpha-stencil checks, hard enclosure wall/rib/standoff/port-cutout containment gates, 38-part 140W GaN Smart Hub (`0 errors / 0 warnings`), CC0 `pbr_physical_table.json` F82 checks, live Poly Haven CC0 studio HDRI `.exr`, 4-domain integration audit, consumer KB comparison, live KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`, 35-part induction cooker `0 errors` |
 | GitHub Actions CI (`ubuntu-latest`) | **Passing** | Automatically verifies every push & pull request |
-| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v1.6.0` 140W GaN Smart Hub (4 views, `0.004%–0.87%` clip) + `v1.6.0` 4-map PBR micro/macro atlases (`0.000%–0.076%` clip) + `v1.1.0` induction cooker (487 objects, 4 views) |
+| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v1.7.0` Space-Black chiaroscuro 140W GaN Hub & atlases (6 views, `0.009%–0.179%` clip, contrast up to `175.6`) + `v1.1.0` induction cooker (487 objects, 4 views) |
 
 ---
 

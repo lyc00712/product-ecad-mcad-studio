@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20%E6%A0%87%E5%87%86%E5%BA%93-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20%E5%B7%B2%E5%AE%9E%E6%B5%8B-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v1.6.0](https://img.shields.io/badge/Release-v1.6.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v1.7.0](https://img.shields.io/badge/Release-v1.7.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v1.6.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
+[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v1.7.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,26 @@
 
 ---
 
-## 🏆 `v1.6.0` 重磅升级：4 贴图工业级 PCB × 零穿模机箱强约束 × 无边框 Alpha 丝印 × 140W GaN 智能 Hub 整机实测
+## 🎬 `v1.7.0` 重磅升级：厚重工业 CMF 质感 × 真实元器件色彩科学 × 电影级明暗故事感布光
+
+深度融合 **RAL / OKLCH 60-30-10 工业配色法则**、**Taiyo LPI 阻焊透光机理**、**精密机加工光线捕手（Catchlight）**与 **VIGA / BlenderGym 视觉闭环自训练协议**，将渲染表现从“平光 3D 效果图”跃迁至**厚重、沉稳、有故事感的徕卡/苹果级实拍工业摄影**：
+- **工业 CMF 配色与真实元器件色表**（[`assets/cmf_ral_palettes.json`](product-ecad-mcad-studio/assets/cmf_ral_palettes.json)）+ [`references/cmf-color-and-cinematic-lookdev.md`](product-ecad-mcad-studio/references/cmf-color-and-cinematic-lookdev.md) + **第 11 张 Cortico `≤350 token` 经验卡**（[`cmf-weight-and-storytelling-light.md`](product-ecad-mcad-studio/assets/experience_cards/cmf-weight-and-storytelling-light.md)，`335/350` tokens）：
+  - **真实电子元器件色彩**：淘汰刺眼糖果绿 PCB 与粉嫩塑料色，升级为真实 **Taiyo 深橄榄绿 LPI 阻焊**（裸板 `8,30,17` / 铺铜 `15,48,26` / 走线 `26,70,36`，配 `Subsurface Weight = 0.05` 树脂透光感）、深钴蓝 MOV、沉稳赭黄 MKP-X2、尼吉康深夜蓝电解、琥珀黄 Kapton 胶带、厚重红古铜母排与深炭黑哑光 IC 环氧（`Specular IOR Level = 0.25`）。
+  - **厚重机加工质感**：深炭黑喷砂硬质阳极铝壳体（`RAL 7021`）、`0.5 mm` 真实分型阴影缝、面板四周 `C0.35 mm` 钻石银微倒角光线捕手、真实内六角沉头 M2.5 螺钉、加深 CNC 散热槽与 `RAL 2004` 安全橙功能按键环（60-30-10 点睛色）。
+  - **明暗故事感布光管线（`export_scene.py` `mood="cinematic_dark"`）**：`4500K` 低角度暖调长条刮光主灯（`spread 44°`）+ 实体黑旗吸光板（`Studio_NegFill_Flag`，相机不可见却在金属侧壁雕出厚重明暗滚降）+ 双机位防过曝 `7200K` 冷钢蓝轮廓光 + 哑光深玄武岩台面 + `70–82 mm` 长焦压缩与物理微景深（`f/7.1–f/11`）。
+- **Blender 5.3.1 三轮 VIGA Critic 验收（`docs/images/v1_7/`，`1600×1200` Cycles）**：全部 6 图高光裁切压低至 **`0.009%–0.179%`**（`0` 裸方块、`0` 穿模），PCB 微距对比度 `175.6`，半剖图对比度 `129.0`（裁切 `0.009%`）。
+
+| `v1.7.0` 深炭黑 140W GaN Hub（82mm 长焦 · `0.011%` 裁切） | `v1.7.0` 去盖立体 PCBA（Taiyo 深橄榄绿 · `0.179%` 裁切） |
+| :---: | :---: |
+| ![140W GaN Hub 外观 v1.7.0](docs/images/v1_7/hub_exterior.png) | ![140W GaN Hub 内部总览 v1.7.0](docs/images/v1_7/hub_internal_open.png) |
+| **`v1.7.0` 徕卡感微距特写（78mm 景深 · 对比度 `175.6` · `0.011%` 裁切）** | **`v1.7.0` 明暗故事感半剖检验图（FR-4 切边 · `0.009%` 裁切）** |
+| ![140W GaN Hub PCB 微距 v1.7.0](docs/images/v1_7/hub_pcb_closeup.png) | ![140W GaN Hub 半剖视图 v1.7.0](docs/images/v1_7/hub_half_section.png) |
+| **`v1.7.0` 真实色彩微观主板图集（36 器件 · `0.013%` 裁切）** | **`v1.7.0` 暗调厚重宏观散热与装板铝壳图集（`0.014%` 裁切）** |
+| ![微观主板图集 v1.7.0](docs/images/v1_7/micro_pcb_atlas.png) | ![宏观散热与网罩图集 v1.7.0](docs/images/v1_7/macro_thermal_mesh_atlas.png) |
+
+---
+
+## 🏆 同步包含 `v1.6.0`：4 贴图工业级 PCB × 零穿模机箱强约束 × 无边框 Alpha 丝印 × 140W GaN 智能 Hub 整机实测
 
 彻底解决“绿板 + 塑料块”与元器件失真/穿模痛点，让接入本 Skill 的任意 Agent 具备工业级电子产品自主构造与防穿模校验能力：
 - **4 贴图工业级 PBR PCB 引擎（`pcb_texture_gen.py` + `build_realistic_pcb_board`）**：为任意主板自动生成 UV 严格对齐的 `basecolor` + `metallic`（`Metallic=1.0` 沉金/喷锡焊盘、围边缝合过孔与 Mark 点）+ `roughness` + `bump`（35 µm 铜走线凸起与 FR-4 玻纤布纹）四套贴图，带分区铺铜、45° 曼哈顿走线及真实**暖黄编织 FR-4 玻纤切边**。
@@ -137,18 +156,18 @@
 
 ## 📦 安装包下载与快速安装
 
-### 1. 官方预打包发行版（`v1.6.0`）
+### 1. 官方预打包发行版（`v1.7.0`）
 
-以下两个安装包均通过 `skill-creator` 官方打包工具前置校验（`✅ Skill is valid!`），内容完全一致，均包含纯净的 **111 个开放标准文件**（含 15 份参考文档、CC0 物理材质基准表、3 份整机品类卡、消费电子硬件知识库、38 张精选立创开源/微距参考图与设计图、10 张 Cortico `≤350 token` 经验卡及 30 个脚本；无 `__pycache__`、无任何客户端私有配置）：
+以下两个安装包均通过 `skill-creator` 官方打包工具前置校验（`✅ Skill is valid!`），内容完全一致，均包含纯净的 **114 个开放标准文件**（含 16 份参考文档、RAL/OKLCH 工业 CMF 配色表、CC0 物理材质基准表、3 份整机品类卡、消费电子硬件知识库、38 张精选立创开源/微距参考图与设计图、11 张 Cortico `≤350 token` 经验卡及 30 个脚本；无 `__pycache__`、无任何客户端私有配置）：
 
 | 安装包文件名 | 适用场景 | 直接下载链接 | 体积与校验 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | 标准 `.skill` 单文件分发包，可直接导入支持 `.skill` 的 Agent 客户端 | [点击下载 `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.6.0/product-ecad-mcad-studio.skill) | `4,033,009 B` (`3.85 MB`) · `2f441c37...d938` |
-| **`product-ecad-mcad-studio.zip`** | 通用 `.zip` 解压包，Windows / macOS / Linux 一键解压即用 | [点击下载 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.6.0/product-ecad-mcad-studio.zip) | `4,033,009 B` (`3.85 MB`) · `2f441c37...d938` |
+| **`product-ecad-mcad-studio.skill`** | 标准 `.skill` 单文件分发包，可直接导入支持 `.skill` 的 Agent 客户端 | [点击下载 `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.skill) | `4,041,866 B` (`3.85 MB`) · `e05f3b17...0d64` |
+| **`product-ecad-mcad-studio.zip`** | 通用 `.zip` 解压包，Windows / macOS / Linux 一键解压即用 | [点击下载 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.zip) | `4,041,866 B` (`3.85 MB`) · `e05f3b17...0d64` |
 
 完整 SHA-256 校验值（`.skill` 与 `.zip` 完全一致）：
 ```text
-2f441c37502311a67ea0f5c5c6f7b1991ed946f3417cad74b6c31ea51a51d938
+e05f3b17686752336e51978305562c10c0d6dee49a5f98c2e0720b2188150d64
 ```
 
 ### 2. 一键快速安装命令
@@ -157,7 +176,7 @@
 
 - **Windows（PowerShell · 全局生效，推荐）**：
   ```powershell
-  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.6.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
   Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
   ```
 - **Windows（PowerShell · 仅当前工作区生效）**：
@@ -167,7 +186,7 @@
 - **macOS / Linux（Bash · 全局生效）**：
   ```bash
   curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
-    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.6.0/product-ecad-mcad-studio.zip"
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.zip"
   mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
   ```
 
@@ -320,10 +339,10 @@ P6 可追溯成果交付        原生工程 + STEP + GLB；多视角外观 / �
 
 | 验证套件 | 实测结果 | 覆盖重点 |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **104 / 104 通过** | 开放标准 frontmatter（`v1.6.0`）、90 行 / 15.7 KB、15 份参考文档、17 份 JSON、38 张内置精选图库（单图 `<512 KB`）、10 张 Cortico `≤350 token` 经验卡（`291–344` tokens）、10 个 `<350` 行 `model_sources` 模块、30 个脚本 `py_compile` 与 `--help` 退出码 `0` |
-| `python -B dev_tests/test_scripts.py` | **23 / 23 通过** | 4 贴图 PBR PCB 与 RGBA 透明丝印、机箱防穿模/导轨/底面悬高/端口开孔门禁、38 器件 140W GaN Hub 整机 `0 错误/0 警告`、CC0 PBR 物理表 F82、Poly Haven HDRI、四域集成审计、消费电子知识库对比、KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`、35 器件电磁炉叠层 `0 错误` |
+| `python -B dev_tests/validate_skill.py` | **105 / 105 通过** | 开放标准 frontmatter（`v1.7.0`）、91 行 / 16.4 KB、16 份参考文档、18 份 JSON（新增 RAL/OKLCH CMF 色表）、38 张内置精选图库、11 张 Cortico `≤350 token` 经验卡（`291–344` tokens）、10 个 `<350` 行 `model_sources` 模块、30 个脚本 `py_compile` 与 `--help` 退出码 `0` |
+| `python -B dev_tests/test_scripts.py` | **24 / 24 通过** | RAL/OKLCH CMF 配色表与 Taiyo PCB 色彩科学校验、4 贴图 PBR PCB 与 RGBA 透明丝印、机箱防穿模/导轨/悬高/端口开孔门禁、38 器件 140W GaN Hub 整机 `0 错误/0 警告`、CC0 PBR 物理表 F82、Poly Haven HDRI、四域集成审计、消费电子知识库对比、KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`、35 器件电磁炉叠层 `0 错误` |
 | GitHub Actions CI (`ubuntu-latest`) | **绿色通过** | 每次推送与 PR 自动执行全套校验 |
-| Blender 5.3.1 视觉 QA 实测 | **100% PASS（零裸方块、零穿模）** | `v1.6.0` 140W GaN Hub 整机 4 视图（`0.004%–0.87%` 高光裁切）+ `v1.6.0` 4 贴图微/宏观图集（`0.000%–0.076%` 裁切）+ `v1.1.0` 电磁炉整机（487 对象，4 视图） |
+| Blender 5.3.1 视觉 QA 实测 | **100% PASS（厚重质感 · 零穿模）** | `v1.7.0` 深炭黑明暗故事感 140W GaN Hub 与图集 6 视图（`0.009%–0.179%` 裁切、对比度最高 `175.6`）+ `v1.1.0` 电磁炉整机（487 对象，4 视图） |
 
 ---
 

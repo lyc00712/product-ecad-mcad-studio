@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "title": "Industrial CMF (RAL/OKLCH) & Authentic Electronics Physical Color Table",
+  "license": "MIT (calibrated physical sRGB/linear reflectance constants derived from RAL Classic LRV standards, OpenPBR & Taiyo/Nichicon industrial hardware reference measurements)",
+  "cmf_rules": {
+    "ratio_60_30_10": {
+      "dominant_60pct": "Low-chroma neutral structural body (linear albedo 0.03-0.14 dark or 0.48-0.74 light; never pure 0.0 black or 1.0 white)",
+      "secondary_30pct": "Contrasting tactile material (brushed/bead-blasted metal, knurled grip, glass bezel, or matte textured elastomer)",
+      "accent_10pct": "Functional catchlight or status cue (diamond-cut anodized chamfer, safety-orange actuator, warm copper busbar, luminous OLED/LED)"
+    },
+    "physical_albedo_bounds": {
+      "black_matte_min_linear": 0.018,
+      "charcoal_anodized_linear": [0.035, 0.075],
+      "matte_white_max_linear": 0.78,
+      "metal_dielectric_separation": "Metals Metallic=1.0 with measured F82 edge tint; dielectrics Metallic=0.0 with Specular IOR Level 0.24-0.45"
+    }
+  },
+  "industrial_chassis_palettes": {
+    "space_black_hard_anodized": {
+      "ral_ref": "RAL 7021 / 9005 Dark Graphite",
+      "linear_rgba": [0.048, 0.052, 0.059, 1.0],
+      "metallic": 0.88,
+      "roughness": 0.30,
+      "anisotropic": 0.36,
+      "f82_tint": [0.84, 0.87, 0.92, 1.0],
+      "lrv_pct": 6.5
+    },
+    "gunmetal_cnc_endplate": {
+      "ral_ref": "RAL 7016 Anthracite Grey",
+      "linear_rgba": [0.032, 0.035, 0.041, 1.0],
+      "metallic": 0.84,
+      "roughness": 0.34,
+      "anisotropic": 0.28,
+      "f82_tint": [0.80, 0.84, 0.90, 1.0],
+      "lrv_pct": 4.8
+    },
+    "diamond_cut_silver_chamfer": {
+      "ral_ref": "Raw Machined AL6061-T6",
+      "linear_rgba": [0.76, 0.78, 0.81, 1.0],
+      "metallic": 1.0,
+      "roughness": 0.14,
+      "anisotropic": 0.22,
+      "f82_tint": [0.95, 0.96, 0.99, 1.0],
+      "lrv_pct": 78.0
+    },
+    "braun_warm_light_gray": {
+      "ral_ref": "RAL 7035 / 7044 Silk Grey",
+      "linear_rgba": [0.52, 0.50, 0.47, 1.0],
+      "metallic": 0.0,
+      "roughness": 0.44,
+      "specular_ior_level": 0.34,
+      "lrv_pct": 58.0
+    },
+    "te_safety_orange_accent": {
+      "ral_ref": "RAL 2004 Pure Orange (Muted Industrial PBT)",
+      "linear_rgba": [0.64, 0.145, 0.022, 1.0],
+      "metallic": 0.0,
+      "roughness": 0.38,
+      "specular_ior_level": 0.36,
+      "lrv_pct": 21.0
+    },
+    "architectural_dark_slate_bench": {
+      "ral_ref": "RAL 7021 Matte Slate",
+      "linear_rgba": [0.024, 0.027, 0.032, 1.0],
+      "metallic": 0.0,
+      "roughness": 0.46,
+      "specular_ior_level": 0.32,
+      "lrv_pct": 3.5
+    }
+  },
+  "authentic_electronics_colors": {
+    "pcb_solder_mask_taiyo_green": {
+      "notes": "Deep olive-emerald LPI solder mask; bare FR-4 darker, copper-backed areas shift warmer pine-olive",
+      "bare_srgb": [8, 30, 17],
+      "copper_pour_srgb": [15, 48, 26],
+      "copper_trace_srgb": [26, 70, 36],
+      "subsurface_weight": 0.05,
+      "roughness_range": [0.18, 0.34],
+      "coat_weight": 0.24
+    },
+    "pcb_solder_mask_matte_black": {
+      "notes": "Industrial matte-black ENIG PCBA; subtle graphite sheen over copper pours",
+      "bare_srgb": [15, 17, 20],
+      "copper_pour_srgb": [23, 26, 31],
+      "copper_trace_srgb": [33, 37, 44],
+      "subsurface_weight": 0.0,
+      "roughness_range": [0.30, 0.46],
+      "coat_weight": 0.10
+    },
+    "pcb_fr4_woven_edge": {
+      "notes": "Warm amber-tan cut fiberglass laminate edge",
+      "linear_rgba": [0.34, 0.285, 0.145, 1.0],
+      "roughness": 0.70
+    },
+    "ic_silica_epoxy_matte": {
+      "notes": "Heavy matte charcoal-graphite IC molding compound (never glossy plastic)",
+      "linear_rgba": [0.020, 0.021, 0.024, 1.0],
+      "roughness": 0.58,
+      "specular_ior_level": 0.25
+    },
+    "mov_cobalt_dipped_epoxy": {
+      "notes": "Deep industrial cobalt-slate MOV varistor (14D471K), never baby pastel blue",
+      "linear_rgba": [0.032, 0.112, 0.345, 1.0],
+      "roughness": 0.34,
+      "coat_weight": 0.28
+    },
+    "mkp_x2_ochre_polypropylene": {
+      "notes": "Muted warm industrial mustard-ivory polypropylene safety capacitor box",
+      "linear_rgba": [0.46, 0.385, 0.195, 1.0],
+      "roughness": 0.44,
+      "specular_ior_level": 0.34
+    },
+    "electrolytic_nichicon_navy": {
+      "notes": "Deep midnight-navy PET shrink sleeve with subtle satin clearcoat",
+      "linear_rgba": [0.014, 0.042, 0.148, 1.0],
+      "roughness": 0.28,
+      "coat_weight": 0.32
+    },
+    "songle_relay_deep_pbt": {
+      "notes": "Dense industrial cobalt-blue PBT relay case",
+      "linear_rgba": [0.014, 0.142, 0.420, 1.0],
+      "roughness": 0.40,
+      "specular_ior_level": 0.34
+    },
+    "kapton_amber_transformer_tape": {
+      "notes": "Deep translucent amber-mustard polyimide/polyester insulation tape",
+      "linear_rgba": [0.56, 0.355, 0.048, 1.0],
+      "roughness": 0.22,
+      "coat_weight": 0.48
+    },
+    "mnzn_sintered_ferrite": {
+      "notes": "Dark porous charcoal sintered Mn-Zn ferrite core",
+      "linear_rgba": [0.036, 0.038, 0.042, 1.0],
+      "roughness": 0.66,
+      "specular_ior_level": 0.26
+    },
+    "industrial_bare_copper": {
+      "notes": "Warm rich reddish-amber electrical C1100 copper busbar",
+      "linear_rgba": [0.74, 0.32, 0.15, 1.0],
+      "metallic": 1.0,
+      "roughness": 0.21,
+      "f82_tint": [0.99, 0.80, 0.66, 1.0]
+    }
+  },
+  "storytelling_lighting_presets": {
+    "cinematic_dark_industrial": {
+      "description": "Heavy chiaroscuro raking strip key (4500K warm) + physical Black Negative-Fill Flag + opposite 7200K cool steel-blue rim kicker + dark mineral slate bench + AgX Medium High Contrast",
+      "key_cct_k": 4500,
+      "key_color_rgb": [1.0, 0.895, 0.765],
+      "key_spread_deg": 42.0,
+      "rim_cct_k": 7200,
+      "rim_color_rgb": [0.70, 0.85, 1.0],
+      "rim_spread_deg": 38.0,
+      "key_to_fill_ratio": "6:1",
+      "hdri_strength": 0.13,
+      "exposure": -0.58,
+      "telephoto_lens_mm": [75, 95],
+      "macro_dof_fstop": 5.6
+    },
+    "clean_catalog_studio": {
+      "description": "High-clarity neutral technical catalog lighting for inspection documentation",
+      "key_cct_k": 5500,
+      "key_color_rgb": [1.0, 0.965, 0.915],
+      "key_spread_deg": 66.0,
+      "rim_cct_k": 6500,
+      "rim_color_rgb": [0.92, 0.96, 1.0],
+      "rim_spread_deg": 56.0,
+      "key_to_fill_ratio": "3.5:1",
+      "hdri_strength": 0.22,
+      "exposure": -0.68,
+      "telephoto_lens_mm": [48, 60],
+      "macro_dof_fstop": null
+    }
+  }
+}

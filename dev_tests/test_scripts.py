@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Comprehensive v1.6.0 functional, containment, 4-map PCB, alpha-stencil, PBR/HDRI, integration & live-API test suite."""
+"""Comprehensive v1.7.0 functional, CMF/color, containment, 4-map PCB, alpha-stencil, PBR/HDRI, integration & live-API test suite."""
 
 from __future__ import annotations
 
@@ -454,6 +454,23 @@ def test_textures_and_bridges(tmp: Path) -> List[Dict[str, Any]]:
         and r_hm.get("pcb_count") == 2
     )
     cases.append({"test": "v16_smart_power_hub_38_parts_zero_errors_zero_warnings", "passed": ok_hub, "summary": r_hs.get("summary")})
+
+    # 11. v1.7.0 CMF RAL/OKLCH palette table, authentic electronics colorimetry & storytelling lighting presets
+    cmf_path = SKILL_DIR / "assets" / "cmf_ral_palettes.json"
+    cmf_doc = json.loads(cmf_path.read_text(encoding="utf-8")) if cmf_path.is_file() else {}
+    elec_c = cmf_doc.get("authentic_electronics_colors") or {}
+    taiyo = elec_c.get("pcb_solder_mask_taiyo_green") or {}
+    lights = cmf_doc.get("storytelling_lighting_presets") or {}
+    ok_cmf = (
+        len(cmf_doc.get("industrial_chassis_palettes") or {}) >= 6
+        and len(elec_c) >= 10
+        and taiyo.get("bare_srgb") == [8, 30, 17]
+        and taiyo.get("subsurface_weight", 0.0) > 0.0
+        and "cinematic_dark_industrial" in lights
+        and lights["cinematic_dark_industrial"].get("key_cct_k") == 4500
+        and lights["cinematic_dark_industrial"].get("rim_cct_k") == 7200
+    )
+    cases.append({"test": "v17_cmf_ral_palettes_and_storytelling_lighting_presets", "passed": ok_cmf})
 
     return cases
 

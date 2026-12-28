@@ -149,8 +149,8 @@ def generate_electrolytic_sleeve_png(text: str, color_key: str, out_path: Path) 
     if pil is None:
         return {"ok": False, "reason": "pillow_not_installed", "install_hint": "pip install pillow"}
     Image, ImageDraw, ImageFont = pil
-    bg = (14, 42, 112, 255) if color_key == "blue" else (22, 24, 30, 255)
-    stripe = (202, 210, 218, 255)
+    bg = (10, 28, 84, 255) if color_key == "blue" else (20, 21, 26, 255)
+    stripe = (186, 194, 204, 255)
     w, h = 1024, 512
     img = Image.new("RGBA", (w, h), bg)
     draw = ImageDraw.Draw(img)
