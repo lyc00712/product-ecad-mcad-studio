@@ -143,6 +143,46 @@
       "rawChars": 970,
       "rawTokens": 291,
       "withinBudget": true
+    },
+    {
+      "id": "consumer-gadgets-architecture",
+      "file": "consumer-gadgets-architecture.md",
+      "title": "Smartphone & Laptop Envelope, Thermal & I/O Benchmarks",
+      "applicableDomains": [
+        "smartphone",
+        "laptop_ultrabook",
+        "laptop_pro",
+        "thermal_envelope",
+        "spec_comparison"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/06_imaging_wireless/camera_multi_lens_periscope_array.jpg",
+        "assets/reference_gallery/05_thermal_fans_meshes/fan_centrifugal_blower_48blade.jpg",
+        "assets/reference_gallery/03_display_interaction/sim_microsd_tray_oring.jpg"
+      ],
+      "rawChars": 1085,
+      "rawTokens": 326,
+      "withinBudget": true
+    },
+    {
+      "id": "integration-density-and-guardrails",
+      "file": "integration-density-and-guardrails.md",
+      "title": "High-Density Electronics Integration, Power DAG & 3D Co-Integration",
+      "applicableDomains": [
+        "integration_architecture",
+        "power_tree",
+        "hdi_interconnect",
+        "multi_board_3d",
+        "dft_derating_wcca"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/02_pcb_interconnects/oshw_gan65w_multiboard_slot_pcba.jpg",
+        "assets/reference_gallery/02_pcb_interconnects/oshw_black_enig_usbhub_pcba.jpg",
+        "assets/reference_gallery/04_structural_enclosures/oshw_extruded_alu_interior_slots.jpg"
+      ],
+      "rawChars": 1097,
+      "rawTokens": 330,
+      "withinBudget": true
     }
   ]
 }

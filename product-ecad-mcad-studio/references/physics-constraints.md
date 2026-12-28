@@ -54,3 +54,12 @@ Reference **IPC-2221B Table 6-1** (uncoated external conductors, sea level to 30
 - **Connector Mating Clearance**: Reserve `>= 8–12 mm` withdrawal clearance in front of every wire-to-board plug (`J_FAN`, `J_NTC`, `J_UI`, AC terminals) so harnesses can be plugged/unplugged without colliding with tall capacitors or enclosure walls.
 - **Wire Harness Bend Radius**: Maintain `R_bend >= 5 × cable_OD` (typically `>= 10 mm` for PVC-jacketed 22–26 AWG ribbon harnesses, `>= 20 mm` for mains 16 AWG AC cords).
 - **Tool Access**: Ensure screw bosses for top bezel, coil tray, heatsink, and PCB have vertical screwdriver clearance from the assembly direction.
+
+## 7. High-Density Integration, Thermal Coupling, Decoupling Proximity & DFT Access (`integration_gate`)
+
+For compact or multi-board assemblies, read `references/integration-architecture.md` and pair `stackup_check.py` with `scripts/integration_audit.py`:
+
+- **Thermal Coupling Cluster Warning (`thermal_coupling`)**: Placing two separate `heat_source: true` components closer than `5.0 mm` (without a shared heatsink/thermal spreader) elevates junction temperature $T_j$ via thermal coupling and erodes derating/WCCA margin. Spread heat sources or bridge them into a common midframe/vapor chamber/extruded heatsink.
+- **Transient Decoupling Proximity (`decoupling_distance`)**: High-$di/dt$ decoupling MLCCs tagged `decouples_ref: "<IC>"` MUST sit within `<= 5.0 mm` XY of the target IC pins—or directly on the PCB `bottom` side (`rot_x = 180°`, `0 mm` XY gap) beneath the BGA/QFN via array—to minimize loop inductance.
+- **DFT Probe-Column Front-Loading (`dft_access_blocked`)**: Components tagged `role: "test_point"` or `dft_required: true` MUST keep an unobstructed vertical access column on their mounted side (no overhanging capacitors, shields, or stacked daughterboards), and reserve hot-air rework clearance around BGA/SiP/PMIC packages.
+- **Volumetric & Area Packing Tracking**: Inspect `integration_metrics` (`pcb_top_fill_ratio`, `pcb_bottom_fill_ratio`, `double_sided_smt`, `volumetric_packing_ratio`, and `pcb_power_density_w_per_cm2` when power is supplied) to confirm physical integration gains do not starve airflow, creepage, or rework access.

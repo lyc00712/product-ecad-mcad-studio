@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20%E6%A0%87%E5%87%86%E5%BA%93-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20%E5%B7%B2%E5%AE%9E%E6%B5%8B-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v1.2.0](https://img.shields.io/badge/Release-v1.2.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v1.4.0](https://img.shields.io/badge/Release-v1.4.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-[English](README.md) | **简体中文** · [📦 安装包下载与快速安装](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
+[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v1.4.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
 
 </div>
 
@@ -46,6 +46,23 @@
 - **跨 Agent 原生通用**：技能目录 `product-ecad-mcad-studio/` 完全纯净（不含私有插件文件或冗余说明），可直接安装至 **Google Antigravity**、**Claude Code**、**Codex**、**Gemini CLI**、**Cursor** 等任意兼容 Agent。
 - **去宿主依赖（有 MCP 更好用，无 MCP 也能独立跑）**：若宿主已接入 PartReel MCP 或 Blender MCP，优先调用实时能力；若未配置任何 MCP，内置的 Python 3.9+ 标准库脚本依然可独立完成真实联网检索、缓存、归一化、网表校验、物理叠层检查与无头 3D 建模。
 - **确定性门禁与可追溯交付**：所有器件经 `part.schema.json` 归一化并强制溯源校验，所有 3D 布局经纯 Python 几何引擎校验 0 碰撞、0 悬空与强弱电/热间距合规后再出图交付。
+
+---
+
+## 🚀 `v1.4.0` 重磅升级：四域电子元器件集成度原理 × 确定性集成审计脚本 × 高密度 3D 协同集成建模
+
+- **四域集成架构参考文档**（[`references/integration-architecture.md`](product-ecad-mcad-studio/references/integration-architecture.md)）+ **第 8 张 Cortico `≤350 token` 经验卡**（[`integration-density-and-guardrails.md`](product-ecad-mcad-studio/assets/experience_cards/integration-density-and-guardrails.md)，`330/350` tokens）：
+  - **架构定义、三条路径与 4 条解耦红线**：统筹**功能集成 × 物理集成 × 互连集成**与 4 类可量化公式度量；冻结软硬划分与接口基线（`N1` 重复编号、`N2` 方向冲突、`N3` 非法方向、`N5` 缺电压域、`N7` 幽灵引用）；明确**何时不该继续集成**（需求频变、强制二供、安全关键隔离 ISO 26262 / IPC-2221 强弱电隔离、散热路径趋近极限），严防“BOM 行数少 = 集成度高”的误区。
+  - **电源树 DAG 与互连叠层先定**：将电源树作为有向无环图逐条核对（`PW7` 幽灵上游、`PW8` 供电/使能成环、`PW9` 悬空域、`PW13/PW14` 时序冲突、`PW16` 电压链不匹配）；先锁定叠层与连续参考平面再压布线密度（IPC-2141 / IPC-2226），对比板级 / SoC / SiP / 2.5D / 3D 封装热阻与返修代价。
+  - **7 大高密度 3D 机电协同集成建模模式**：在 P4 建模阶段落地**双面贴装**（背面 BGA 正下方去耦 MLCC）、**双层主板/扣板 B2B 堆叠**、**软硬结合板/多段 FPC 折弯**、**多板正交穿槽互锁**、**L/U 形异形板与 L 型电池大器件避让嵌套**、**EMI 屏蔽罩-中框一体化散热桥**及**前置 DFT 探针列预留**。
+  - **热/降额/FMEA/WCCA 铁律与三态审计**：严格遵循“缺数 ≠ 填错、缺数 ≠ 通过，绝不填 0”的三态审计口径，固化 `D4/D12` 降额红线、`S≥8` 单点失效强制闭环（`F13/F14`）及 `W8/W9/W14/W17` WCCA 极值校核。
+- **零依赖审计与高密度堆叠脚本升级**：
+  - 新增 [`scripts/integration_audit.py`](product-ecad-mcad-studio/scripts/integration_audit.py)（`audit` / `metrics` 子命令），一键执行四域机判与 3D 体积填充率/占板率统计。
+  - 升级 [`scripts/stackup_check.py`](product-ecad-mcad-studio/scripts/stackup_check.py)，新增 `integration_metrics`、热源耦合（`thermal_coupling`）、去耦电容回路距离（`decoupling_distance`，兼容背面正下方贴装）与 DFT 测试点垂直遮挡（`dft_access_blocked`）校验。
+
+## 📱 同步包含 `v1.3.0`：消费电子硬件知识库、3 份品类卡与 `compare_specs.py`
+
+- 安全静态提取（只读 `pickletools`，零 `pickle.load` 风险）`zyovo-0829/GadgetGuide_AI-`（MIT）中的 370 段官方规格，沉淀结构化知识库 [`consumer_gadgets_kb.json`](product-ecad-mcad-studio/assets/electronics_kb/consumer_gadgets_kb.json)（覆盖 6 款旗舰 iPhone / MacBook）、新增 2 份整机品类卡（[`smartphone_flagship.json`](product-ecad-mcad-studio/assets/domain_cards/smartphone_flagship.json)、[`laptop_ultrabook.json`](product-ecad-mcad-studio/assets/domain_cards/laptop_ultrabook.json)）、[`references/consumer-electronics-specs.md`](product-ecad-mcad-studio/references/consumer-electronics-specs.md)、第 7 张 Cortico 经验卡（`326/350` tokens）及纯标准库对比脚本 [`scripts/compare_specs.py`](product-ecad-mcad-studio/scripts/compare_specs.py)（库外型号返回 `unverified_not_in_kb` 严防幻觉）。
 
 ---
 
@@ -88,18 +105,18 @@
 
 ## 📦 安装包下载与快速安装
 
-### 1. 官方预打包发行版（`v1.2.0`）
+### 1. 官方预打包发行版（`v1.4.0`）
 
-以下两个安装包均通过 `skill-creator` 官方打包工具前置校验（`✅ Skill is valid!`），内容完全一致，均包含纯净的 **95 个开放标准文件**（含 38 张精选立创开源/微距参考图与设计图 + 6 张 Cortico `≤350 token` 视觉经验卡 + 27 个脚本；无 `__pycache__`、无任何客户端私有配置）：
+以下两个安装包均通过 `skill-creator` 官方打包工具前置校验（`✅ Skill is valid!`），内容完全一致，均包含纯净的 **104 个开放标准文件**（含 12 份参考文档、3 份整机品类卡、消费电子硬件知识库、38 张精选立创开源/微距参考图与设计图、8 张 Cortico `≤350 token` 经验卡及 29 个脚本；无 `__pycache__`、无任何客户端私有配置）：
 
 | 安装包文件名 | 适用场景 | 直接下载链接 | 体积与校验 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | 标准 `.skill` 单文件分发包，可直接导入支持 `.skill` 的 Agent 客户端 | [点击下载 `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.2.0/product-ecad-mcad-studio.skill) | `3,951,071 B` (`3.77 MB`) · `b0c79aba...b333` |
-| **`product-ecad-mcad-studio.zip`** | 通用 `.zip` 解压包，Windows / macOS / Linux 一键解压即用 | [点击下载 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.2.0/product-ecad-mcad-studio.zip) | `3,951,071 B` (`3.77 MB`) · `b0c79aba...b333` |
+| **`product-ecad-mcad-studio.skill`** | 标准 `.skill` 单文件分发包，可直接导入支持 `.skill` 的 Agent 客户端 | [点击下载 `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.4.0/product-ecad-mcad-studio.skill) | `3,987,798 B` (`3.80 MB`) · `462343bd...9b09` |
+| **`product-ecad-mcad-studio.zip`** | 通用 `.zip` 解压包，Windows / macOS / Linux 一键解压即用 | [点击下载 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.4.0/product-ecad-mcad-studio.zip) | `3,987,798 B` (`3.80 MB`) · `462343bd...9b09` |
 
 完整 SHA-256 校验值（`.skill` 与 `.zip` 完全一致）：
 ```text
-b0c79aba06d74f0c76d6e6b0460c52b8a848c321239d778cbf3ffc9c569db333
+462343bd8f3eae17dc64acc51786b3669a81c84382a6e5a06d7ecf3e41df9b09
 ```
 
 ### 2. 一键快速安装命令
@@ -108,7 +125,7 @@ b0c79aba06d74f0c76d6e6b0460c52b8a848c321239d778cbf3ffc9c569db333
 
 - **Windows（PowerShell · 全局生效，推荐）**：
   ```powershell
-  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.2.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.4.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
   Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
   ```
 - **Windows（PowerShell · 仅当前工作区生效）**：
@@ -118,7 +135,7 @@ b0c79aba06d74f0c76d6e6b0460c52b8a848c321239d778cbf3ffc9c569db333
 - **macOS / Linux（Bash · 全局生效）**：
   ```bash
   curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
-    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.2.0/product-ecad-mcad-studio.zip"
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.4.0/product-ecad-mcad-studio.zip"
   mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
   ```
 
@@ -204,7 +221,9 @@ P6 可追溯成果交付        原生工程 + STEP + GLB；多视角外观 / �
 | `scripts/normalize_part.py` | 多源字段归一化为 `part.schema.json`、`mm/cm/m/mil/in` 换算、双来源/Datasheet页码溯源门禁与 `proxy_3d` 标记 | `python scripts/normalize_part.py --input raw.json --export-unit m --strict` |
 | `scripts/kb_store.py` | 本地元器件库（默认 `./.part_kb/`，支持 `--dir`）增删改查、按 `part_domain` 隔离检索、导出 Markdown/CSV/JSON BOM | `python scripts/kb_store.py export-bom --format md` |
 | `scripts/circuit_bridge.py` | 封装 `circuit-agent-client` 调用（未安装不造假）+ 网表 Schema/语义校验（位号唯一、端点有效、接地完整） | `python scripts/circuit_bridge.py validate netlist.json` |
-| `scripts/stackup_check.py` | 纯 Python 3D 物理校验：AABB 干涉碰撞、KiCad Y 轴翻转、正反面贴板、散热贴合、电解电容热隔离、强弱电间隙、线圈隔磁高度 | `python scripts/stackup_check.py layout.json` |
+| `scripts/integration_audit.py` | 四域三态集成度审计（接口基线 N1–N7、电源树 DAG PW7–PW16、SI/PI 叠层、降额/FMEA/WCCA、解耦红线）及 3D 填充率度量 | `python scripts/integration_audit.py audit spec.json --strict` |
+| `scripts/compare_specs.py` | 消费电子硬件知识库查询与多产品 Markdown 对比表生成（库外返回 `unverified_not_in_kb` 严防幻觉） | `python scripts/compare_specs.py compare "iPhone 15 Pro" "iPhone 16 Pro"` |
+| `scripts/stackup_check.py` | 纯 Python 3D 物理与高密集成校验：AABB 干涉、KiCad Y 翻转、正反面贴板、散热贴合与热耦合、去耦回路距离、DFT 探针遮挡、强弱电间距、线圈隔磁高度与集成度指标 | `python scripts/stackup_check.py layout.json` |
 | `scripts/kicad_export.py` | 用 `shutil.which` 探测 `kicad-cli` 并导出 STEP/BOM，同时探测 `kicad-python` IPC API；缺失时输出带声明的代理板框 | `python scripts/kicad_export.py probe` |
 | `scripts/3d_scripts/build_induction_cooker.py` | 参数化 Blender 电磁炉整机装配脚本（支持无头 CLI、Blender MCP、Blender 内运行及 `--export-layout-json`） | `blender -b --python scripts/3d_scripts/build_induction_cooker.py -- --output ./out --render --export-glb` |
 | `scripts/3d_scripts/export_scene.py` | 兼容 Blender 4.x / 5.x 的 GLB 导出、影棚布光、无损半剖切面与 Z 轴爆炸图渲染辅助模块 | `blender -b --python scripts/3d_scripts/export_scene.py -- --help` |
@@ -269,8 +288,8 @@ P6 可追溯成果交付        原生工程 + STEP + GLB；多视角外观 / �
 
 | 验证套件 | 实测结果 | 覆盖重点 |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **94 / 94 通过** | 开放标准 frontmatter（`v1.2.0`）、83 行 / 11.7 KB、10 份参考文档、13 份 JSON、38 张内置精选图库（单图 `<512 KB`）、6 张 Cortico `≤350 token` 经验卡、10 个 `<350` 行 `model_sources` 模块、27 个脚本 `py_compile` 与 `--help` 退出码 `0` |
-| `python -B dev_tests/test_scripts.py` | **15 / 15 通过** | 假 HTML STEP 拦截、KiCad GitLab 官方 STEP 实测下载、CC0 PBR 实测解压（ambientCG v3 + Poly Haven 自动回退）、PartReel 与多源候选矩阵、Pillow PCB/丝印贴图、35 器件叠层 `0 错误 / 0 警告` |
+| `python -B dev_tests/validate_skill.py` | **101 / 101 通过** | 开放标准 frontmatter（`v1.4.0`）、87 行 / 13.8 KB、12 份参考文档、16 份 JSON（含 3 份品类卡与消费电子知识库）、38 张内置精选图库（单图 `<512 KB`）、8 张 Cortico `≤350 token` 经验卡（`291–344` tokens）、10 个 `<350` 行 `model_sources` 模块、29 个脚本 `py_compile` 与 `--help` 退出码 `0` |
+| `python -B dev_tests/test_scripts.py` | **19 / 19 通过** | 四域集成审计（`N1–N7`、`PW7–PW16`、`SI/PI`、`D4/D12/F13/F14/W8/W9/W14/W17`、三态与解耦红线）、高密双面贴装/热耦合/去耦距离/DFT 遮挡、消费电子知识库对比、假 HTML STEP 拦截、KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`、Pillow 贴图与 35 器件叠层 `0 错误` |
 | GitHub Actions CI (`ubuntu-latest`) | **绿色通过** | 每次推送与 PR 自动执行全套校验 |
 | Blender 5.3.1 视觉 QA 实测 | **100% PASS（可见裸方块 = 0）** | `v1.1.0` 电磁炉整机（487 对象，4 张 `1600×1200` 视图）+ `v1.2.0` 微观主板 28 器件图集（301 对象）与宏观机翼风扇/4 类真通孔网罩图集（11 组 / 145 对象），5 轮视觉 QA 全部通过 |
 

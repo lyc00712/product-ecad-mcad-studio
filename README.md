@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20Verified-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v1.2.0](https://img.shields.io/badge/Release-v1.2.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v1.4.0](https://img.shields.io/badge/Release-v1.4.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v1.2.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
+**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v1.4.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
 
 </div>
 
@@ -46,6 +46,23 @@ AI coding agents are increasingly used for hardware product concepts, BOM select
 - **100% Cross-Agent Portable**: Zero client-private manifests (`plugin.json`, `.agents/workflows/`). Runs identically in **Google Antigravity**, **Claude Code**, **Codex**, **Gemini CLI**, **Cursor**, and any compatible agent.
 - **MCP-Optional, Stdlib-First**: Automatically prefers active host MCPs (PartReel MCP, Blender MCP) when available, and executes **100% standalone** via bundled Python 3.9+ standard-library scripts when no MCP is configured.
 - **Deterministic Validation Gates**: Automated JSON Schema normalization, provenance/confidence gating, CircuitAgent netlist verification, and a 6-gate pure-Python 3D physical stackup checker.
+
+---
+
+## 🚀 New in `v1.4.0` — 4-Domain Electronics Integration Architecture, Deterministic `integration_audit.py` & High-Density 3D Co-Integration
+
+- **4-Domain Integration Principles & 3D Co-Integration Guide** ([`references/integration-architecture.md`](product-ecad-mcad-studio/references/integration-architecture.md)) + **8th Cortico `<=350`-Token Experience Card** ([`integration-density-and-guardrails.md`](product-ecad-mcad-studio/assets/experience_cards/integration-density-and-guardrails.md), `330/350` tokens):
+  - **Architecture & Decoupling Red Lines**: Balances **Functional × Physical × Interconnect** integration across 4 quantifiable metrics, enforces HW/SW partition & interface baseline freeze (`N1` duplicate ID, `N2` direction conflict, `N3` illegal direction, `N5` missing voltage domain, `N7` phantom ref), and defines the **4 stop-integrating decoupling boundaries** (frequent spec churn, mandatory 2nd-source, safety-critical isolation per ISO 26262 / IPC-2221 HV-LV, saturated thermal paths).
+  - **Power Tree DAG & Interconnect Priority**: Audits power trees as a Directed Acyclic Graph (`PW7` phantom upstream, `PW8` power/enable cycle, `PW9` dangling rail, `PW13/PW14` sequencing conflicts, `PW16` voltage-chain mismatch), locks stackup & continuous return planes *before* routing density (IPC-2141 / IPC-2226), and compares Board / SoC / SiP / 2.5D / 3D thermal & rework trade-offs.
+  - **7 High-Density 3D Co-Integration Patterns**: Actionable MCAD/Blender modeling recipes for **double-sided SMT** (bottom under-BGA MLCC decoupling), **stacked sandwich/mezzanine B2B PCBs**, **rigid-flex & origami FPC folds**, **orthogonal slotted multi-boards**, **L/U-shaped PCB & L-battery macro-island nesting**, **EMI-shield-to-midframe thermal bridges**, and **front-loaded DFT test-point columns**.
+  - **Thermal, DFT, Derating & WCCA Iron Rules**: Strict **tri-state audit** (`pass` / `fail` / `warn` / `not_evaluated` — missing input != pass, never fill `0`), `D4/D12` derating guards, `S>=8` mandatory FMEA closure (`F13/F14`), and `W8/W9/W14/W17` WCCA checks.
+- **Zero-Dependency Auditor & High-Density Stackup Upgrades**:
+  - New [`scripts/integration_audit.py`](product-ecad-mcad-studio/scripts/integration_audit.py) (`audit` & `metrics` CLI) executing all 4-domain gates + volumetric packing ratio & PCB fill metrics.
+  - Enhanced [`scripts/stackup_check.py`](product-ecad-mcad-studio/scripts/stackup_check.py) with `integration_metrics`, `thermal_coupling`, `decoupling_distance` (supporting under-IC bottom MLCCs), and `dft_access_blocked` vertical probe-column checks.
+
+## 📱 Also Included Since `v1.3.0` — Consumer Electronics KB, 3 Domain Cards & `compare_specs.py`
+
+- **Verified Consumer Electronics Hardware KB** ([`consumer_gadgets_kb.json`](product-ecad-mcad-studio/assets/electronics_kb/consumer_gadgets_kb.json), safely extracted via static read-only `pickletools` from `zyovo-0829/GadgetGuide_AI-`, MIT) covering 6 flagship smartphone & laptop envelopes (`iPhone 15 Pro / 16 Pro / 16 Pro Max`, `MacBook Air 13" M3 / M4`, `MacBook Pro 14" M4`), paired with 2 new domain cards ([`smartphone_flagship.json`](product-ecad-mcad-studio/assets/domain_cards/smartphone_flagship.json), [`laptop_ultrabook.json`](product-ecad-mcad-studio/assets/domain_cards/laptop_ultrabook.json)), [`references/consumer-electronics-specs.md`](product-ecad-mcad-studio/references/consumer-electronics-specs.md), 7th Cortico Experience Card (`326/350` tokens), and stdlib [`scripts/compare_specs.py`](product-ecad-mcad-studio/scripts/compare_specs.py) with `unverified_not_in_kb` anti-hallucination guard.
 
 ---
 
@@ -88,18 +105,18 @@ Built end-to-end by [`build_induction_cooker.py`](product-ecad-mcad-studio/scrip
 
 ## 📦 Download Packages & Quick Install
 
-### 1. Pre-Packaged Distribution Releases (`v1.2.0`)
+### 1. Pre-Packaged Distribution Releases (`v1.4.0`)
 
-Both packages contain the exact same **95 pure open-standard files** inside `product-ecad-mcad-studio/` (including 38 curated visually-audited reference images & OSHWHub design drawings + 6 Cortico `<=350`-token Experience Cards + 27 stdlib/Blender scripts; zero `__pycache__`, zero client-private manifests, verified `✅ Skill is valid!` by `skill-creator`):
+Both packages contain the exact same **104 pure open-standard files** inside `product-ecad-mcad-studio/` (including 12 progressive references, 3 domain cards, verified consumer electronics KB, 38 curated visually-audited reference images & OSHWHub design drawings, 8 Cortico `<=350`-token Experience Cards, and 29 stdlib/Blender scripts; zero `__pycache__`, zero client-private manifests, verified `✅ Skill is valid!` by `skill-creator`):
 
 | Package | Format & Best Use | Direct Download | Size & SHA-256 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.2.0/product-ecad-mcad-studio.skill) | `3,951,071 B` (`3.77 MB`) · `b0c79aba...b333` |
-| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.2.0/product-ecad-mcad-studio.zip) | `3,951,071 B` (`3.77 MB`) · `b0c79aba...b333` |
+| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.4.0/product-ecad-mcad-studio.skill) | `3,987,798 B` (`3.80 MB`) · `462343bd...9b09` |
+| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.4.0/product-ecad-mcad-studio.zip) | `3,987,798 B` (`3.80 MB`) · `462343bd...9b09` |
 
 Full SHA-256 checksum (identical for both packages):
 ```text
-b0c79aba06d74f0c76d6e6b0460c52b8a848c321239d778cbf3ffc9c569db333
+462343bd8f3eae17dc64acc51786b3669a81c84382a6e5a06d7ecf3e41df9b09
 ```
 
 ### 2. One-Line Quick Install
@@ -108,7 +125,7 @@ b0c79aba06d74f0c76d6e6b0460c52b8a848c321239d778cbf3ffc9c569db333
 
 - **Windows (PowerShell — Global User Scope)**:
   ```powershell
-  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.2.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.4.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
   Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
   ```
 - **Windows (PowerShell — Current Workspace Scope)**:
@@ -118,7 +135,7 @@ b0c79aba06d74f0c76d6e6b0460c52b8a848c321239d778cbf3ffc9c569db333
 - **macOS / Linux (Bash — Global User Scope)**:
   ```bash
   curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
-    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.2.0/product-ecad-mcad-studio.zip"
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.4.0/product-ecad-mcad-studio.zip"
   mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
   ```
 
@@ -204,7 +221,9 @@ Every script under `product-ecad-mcad-studio/scripts/` supports `--help` and run
 | `scripts/normalize_part.py` | Multi-source normalization to `part.schema.json`, `mm/cm/m/mil/in` conversion, provenance gate, `proxy_3d` & attribution tagging | `python scripts/normalize_part.py --input raw.json --export-unit m --strict` |
 | `scripts/kb_store.py` | Local component KB (`./.part_kb/` default, `--dir` configurable) CRUD, domain-filtered search, traceable BOM export (MD/CSV/JSON) | `python scripts/kb_store.py export-bom --format md` |
 | `scripts/circuit_bridge.py` | `circuit-agent-client` wrapper with safe degradation + strict `netlist.schema.json` & semantic validator (`unmatched` vs `not_requested`) | `python scripts/circuit_bridge.py validate netlist.json` |
-| `scripts/stackup_check.py` | Pure-Python 6-gate physical verifier: 3D AABB collision, KiCad Y-flip (`y_3d = -y_kicad`), PCB seating, thermal keep-out, HV/LV gap, coil Z-clearance | `python scripts/stackup_check.py layout.json` |
+| `scripts/integration_audit.py` | Tri-state 4-domain integration gate (Interface N1–N7, Power Tree DAG PW7–PW16, SI/PI stackup, Derating/FMEA/WCCA, decoupling red lines) + 3D packing metrics | `python scripts/integration_audit.py audit spec.json --strict` |
+| `scripts/compare_specs.py` | Grounded consumer-electronics KB lookup & multi-product Markdown table comparison with `unverified_not_in_kb` anti-hallucination guard | `python scripts/compare_specs.py compare "iPhone 15 Pro" "iPhone 16 Pro"` |
+| `scripts/stackup_check.py` | Pure-Python physical & high-density verifier: 3D AABB collision, KiCad Y-flip (`y_3d = -y_kicad`), PCB seating, thermal keep-out/coupling, decoupling proximity, DFT probe-column access, HV/LV gap, coil Z-clearance & packing metrics | `python scripts/stackup_check.py layout.json` |
 | `scripts/kicad_export.py` | Probes `kicad-cli` via `shutil.which` + checks `kicad-python` IPC API; exports STEP/BOM or emits explicit proxy 3D board spec | `python scripts/kicad_export.py probe` |
 | `scripts/3d_scripts/build_induction_cooker.py` | Parametric Blender `bpy` builder for standard `280×350×62 mm` induction cooker (runs via headless CLI, live Blender MCP, or Blender UI) | `blender -b --python scripts/3d_scripts/build_induction_cooker.py -- --output ./out --render --export-glb` |
 | `scripts/3d_scripts/export_scene.py` | Blender 4.x / 5.x compatible GLB export, studio lighting, non-destructive half-section cutaway, and exploded-view rendering helpers | `blender -b --python scripts/3d_scripts/export_scene.py -- --help` |
@@ -269,8 +288,8 @@ Every script under `product-ecad-mcad-studio/scripts/` supports `--help` and run
 
 | Verification Suite | Status | Coverage |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **94 / 94 PASS** | Open-Spec frontmatter (`v1.2.0`), 83 lines / 11.7 KB, 10 references, 13 JSON schemas/recipes/indexes, 38 curated reference gallery images (`<512 KB`), 6 Cortico `<=350`-token Experience Cards, 10 `<350`-line `model_sources` modules, all 27 scripts `py_compile` & `--help` exit `0` |
-| `python -B dev_tests/test_scripts.py` | **15 / 15 PASS** | Fake HTML STEP rejection, live KiCad GitLab STEP download, live CC0 PBR extraction (`ambientCG v3` + `Poly Haven` auto-fallback), live PartReel & multi-source `sourcing_hub`, Pillow PCB/marking maps, 35-component stackup `0 errors / 0 warnings` |
+| `python -B dev_tests/validate_skill.py` | **101 / 101 PASS** | Open-Spec frontmatter (`v1.4.0`), 87 lines / 13.8 KB, 12 references, 16 JSON schemas/recipes/KB/domain-cards, 38 curated reference gallery images (`<512 KB`), 8 Cortico `<=350`-token Experience Cards (`291–344` tokens), 10 `<350`-line `model_sources` modules, all 29 scripts `py_compile` & `--help` exit `0` |
+| `python -B dev_tests/test_scripts.py` | **19 / 19 PASS** | 4-domain integration audit (`N1–N7`, `PW7–PW16`, `SI/PI`, `D4/D12/F13/F14/W8/W9/W14/W17`, tri-state & decoupling guards), high-density double-sided SMT / thermal coupling / decoupling / DFT checks, consumer KB comparison, fake HTML STEP rejection, live KiCad GitLab STEP & CC0 PBR & PartReel & `sourcing_hub`, Pillow maps, 35-component stackup `0 errors` |
 | GitHub Actions CI (`ubuntu-latest`) | **Passing** | Automatically verifies every push & pull request |
 | Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes)** | `v1.1.0` induction cooker (487 objects, 4× `1600×1200` views) + `v1.2.0` micro PCB atlas (28 parts, 301 objects) & macro thermal/fan/4-mesh atlas (11 assemblies, 145 objects), 5-round visual QA approved |
 

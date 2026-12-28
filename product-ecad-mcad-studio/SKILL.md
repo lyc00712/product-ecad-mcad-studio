@@ -5,10 +5,10 @@ license: MIT
 compatibility: "Python 3.9+ stdlib for all core scripts. Optional: Pillow (surface & PCB PNG textures), Blender 4.x/5.x (CLI or Blender MCP), KiCad 9+ (kicad-cli / kicad-python), easyeda2kicad (AGPL external CLI), circuit-agent-client, ecadlib, codetocad, PartReel MCP."
 metadata:
   author: product-ecad-mcad-studio
-  version: "1.2.0"
+  version: "1.4.0"
 ---
 
-# Product ECAD-MCAD Studio (v1.2.0)
+# Product ECAD-MCAD Studio (v1.4.0)
 
 Design and verify industrial hardware products across appearance (ID), multi-source electronics (ECAD), and high-detail 3D structure (MCAD/DCC) with zero forced host-MCP lock-in.
 
@@ -34,6 +34,8 @@ Load ONLY the reference file needed for the active branch:
 | Track-A reference photo inspection gate, Pillow component/PCB silkscreen generation, ambientCG v3 / Poly Haven CC0 PBR & BSDF sockets | `references/textures-and-reference-images.md` |
 | Choosing/bridging Blender, Rhino, Maya, 3ds Max, SOLIDWORKS, Fusion 360, CATIA; dual-track STEP vs GLB; KiCad coordinate transforms | `references/software-adapters.md` |
 | PartReel, CircuitAgent, ecadlib, OpenParts disambiguation (`OpenPartsLibrary` vs OpenSCAD vs Seeed OPL), CodeToCAD, KiCad 9+ | `references/ecad-platforms.md` |
+| Designing/comparing flagship smartphones, fanless ultrabooks, or active-cooled Pro laptops (envelope, thermal, battery, optics, I/O benchmarks & grounded comparison tables) | `references/consumer-electronics-specs.md` + `assets/electronics_kb/consumer_gadgets_kb.json` + `assets/domain_cards/{smartphone_flagship,laptop_ultrabook}.json` |
+| High-density internal electronics integration (functional/physical/interconnect balance, decoupling boundaries, power-tree DAG, stackup/return-path first, 3D double-sided/mezzanine/rigid-flex/slotted-board packing, thermal/DFT/derating/WCCA guardrails) | `references/integration-architecture.md` + `assets/experience_cards/integration-density-and-guardrails.md` |
 | Designing/auditing an induction cooker (电磁炉), physics corrections, mandatory 9 subsystems | `references/domain-induction-cooker.md` + `assets/domain_cards/induction_cooker.json` |
 | Collision, PCB seating, heatsink/airflow, IPC-2221 HV clearance/creepage, magnetic shielding, harness bend radius | `references/physics-constraints.md` |
 | `part.schema.json` / `netlist.schema.json` fields, provenance gate, unit conversions | `references/schemas.md` |
@@ -42,7 +44,7 @@ Load ONLY the reference file needed for the active branch:
 
 - **Multi-Source 3D & Sourcing**: `scripts/sourcing_hub.py`, `scripts/model_sources/asset_resolver.py`, `scripts/model_sources/verify.py`, `scripts/model_sources/{local_kicad,kicad_gitlab,lcsc_easyeda,partreel,ultralibrarian,traceparts,sketchfab}.py`, `scripts/search_parts.py` (compat)
 - **Visual Reference & CC0 PBR**: `scripts/fetch_reference_images.py` (Track A -> `refs/`), `scripts/fetch_pbr_material.py` (ambientCG v3 & Poly Haven -> `.ecad_assets/materials/`)
-- **Data, Netlist & Physical Verification**: `scripts/normalize_part.py`, `scripts/kb_store.py`, `scripts/circuit_bridge.py`, `scripts/stackup_check.py`, `scripts/kicad_export.py`
+- **Data, Comparison, Integration, Netlist & Physical Verification**: `scripts/integration_audit.py` (4-domain tri-state integration gate & 3D packing density metrics), `scripts/compare_specs.py` (grounded consumer-electronics KB lookup & comparison), `scripts/normalize_part.py`, `scripts/kb_store.py`, `scripts/circuit_bridge.py`, `scripts/stackup_check.py`, `scripts/kicad_export.py`
 - **3D Fine Craft & Rendering (`scripts/3d_scripts/`)**: `fine_package_builder.py`, `fine_extended_builder.py`, `model_importer.py`, `texture_gen.py`, `pcb_texture_gen.py`, `build_induction_cooker.py`, `build_component_atlas_demo.py`, `export_scene.py`
 
 ---
@@ -53,9 +55,10 @@ Load ONLY the reference file needed for the active branch:
 1. Confirm **Level A (Concept)**, **Level B (Engineering)**, or **Level C (Manufacturing — declare licensed electrical-safety sign-off required for mains/HV)**. Note whether `blockout` draft mode was explicitly requested (default: fine visual modeling, `visible_bare_box_count = 0`).
 2. Normalize tool names (`blander` -> **Blender**) and read `references/software-adapters.md`.
 
-### P1 — Functional Decomposition & Physics Audit
+### P1 — Functional Decomposition, Integration Boundaries & Physics Audit
 1. Build the `Function -> Subsystem -> Component Category` tree and load matching `assets/domain_cards/*.json`.
-2. Audit and correct physics errors immediately before modeling (e.g., induction cooker uses edge-wound flat copper / Litz coil + radial soft-magnetic Mn-Zn ferrite bars, high-temp PBT/Bakelite tray, non-metallic bottom chassis, and all 9 mandatory subsystems).
+2. Balance **Functional, Physical & Interconnect integration** (`references/integration-architecture.md`): freeze HW/SW partition and check the **4 decoupling red lines** (frequent spec churn, mandatory second-source, safety-critical isolation, saturated thermal path) before merging into SoC/SiP/single-PMIC architectures.
+3. Audit and correct physics errors immediately before modeling (e.g., induction cooker uses edge-wound flat copper / Litz coil + radial soft-magnetic Mn-Zn ferrite bars, high-temp PBT/Bakelite tray, non-metallic bottom chassis, and all 9 mandatory subsystems).
 
 ### P2 — Multi-Source 3D Acquisition, WebSearch Backfill & Reference Inspection
 Read `references/sourcing-playbook.md`, `references/asset-licenses.md`, and `references/textures-and-reference-images.md`:
@@ -64,15 +67,16 @@ Read `references/sourcing-playbook.md`, `references/asset-licenses.md`, and `ref
 3. **Track-A Reference Photo & Experience Card Gate**: Before modeling any non-trivial part, load the matching `<=350`-token card from `assets/experience_cards/` and inspect bundled photos/design drawings in `assets/reference_gallery/` (`read_file`). For parts outside the bundled gallery, fetch 1–2 real product photos + datasheet outline into `refs/` via `scripts/fetch_reference_images.py` and visually inspect them to confirm aspect ratio, pin count/pitch, solder fillets, wall thickness, and polarity marks.
 4. Normalize every component via `scripts/normalize_part.py` (enforcing `part_domain`, provenance gate, `license`, `commercial_use_allowed`, `resolution_trace`) and persist to local KB.
 
-### P3 — Deterministic Circuit & Netlist Verification
+### P3 — Deterministic Circuit, Power Tree & Integration Gate
 1. Invoke `scripts/circuit_bridge.py synthesize`; if `circuit-agent-client` is absent, prompt `pip install circuit-agent-client` and execute **Manufacturer Reference Circuit + Human Confirmation** (never invent wiring).
 2. Explicitly separate and report `unmatched` vs `not_requested`, and validate with `scripts/circuit_bridge.py validate <netlist.json>`.
+3. For multi-rail or high-density products, run `scripts/integration_audit.py audit <spec.json>` to verify interface baseline (`N1/N2/N3/N7/N5`), power-tree DAG (`PW7/PW8/PW9/PW13/PW14/PW16`), stackup/return-path priority, and DFT/derating/FMEA/WCCA guardrails (`D4/D12/F13/F14/W8/W9/W14/W17`) using tri-state reporting (`missing != pass`, never fill `0`).
 
-### P4 — Fine 3D Assembly, Surface Textures & Physical Stackup Gate
-Read `references/package-geometry-recipes.md`, `references/textures-and-reference-images.md`, and `references/physics-constraints.md`:
+### P4 — High-Density 3D Assembly, Surface Textures & Physical Stackup Gate
+Read `references/package-geometry-recipes.md`, `references/integration-architecture.md`, `references/textures-and-reference-images.md`, and `references/physics-constraints.md`:
 1. Generate component marking textures (`texture_gen.py`), UV-aligned PCB solder-mask/pad/silkscreen maps (`pcb_texture_gen.py`), and fetch CC0 PBR materials (`fetch_pbr_material.py`) into `.ecad_assets/`.
-2. Assemble every part via `model_importer.py` (scale/origin calibration, multi-material restoration, `suspicious_box_model` rejection, LOD1 decimate, instancing) or `fine_package_builder.py` (explicit metallic leads/end-caps/fins/holes/wires). Keep simple bboxes ONLY in a hidden collision collection.
-3. Run `scripts/stackup_check.py <layout.json>` and pass all 6 physical gates (`0 errors`): zero collision, PCB seating (`≤ 0.5 mm`), heatsink contact (`≤ 1.0 mm`) & electrolytic thermal keep-out (`≥ 15 mm`), IPC-2221 HV-to-LV keep-out (`≥ 6.0 mm`), coil-to-PCB magnetic Z-clearance (`≥ 16 mm`), and harness bend radius.
+2. Assemble every part via `model_importer.py` (scale/origin calibration, multi-material restoration, `suspicious_box_model` rejection, LOD1 decimate, instancing) or `fine_package_builder.py` (explicit metallic leads/end-caps/fins/holes/wires). Apply product-appropriate **3D co-integration** (double-sided SMT with bottom under-IC decoupling MLCCs, mezzanine/sandwich stacked PCBs, rigid-flex/FPC folds, orthogonal slotted multi-boards, L/U-shaped PCB+battery cavity nesting, EMI-shield-to-midframe thermal bridges, and accessible DFT test-point columns). Keep simple bboxes ONLY in a hidden collision collection.
+3. Run `scripts/stackup_check.py <layout.json>` and `scripts/integration_audit.py metrics <layout.json>` to pass all physical & integration gates (`0 errors`): zero collision, PCB seating (`≤ 0.5 mm`), heatsink contact (`≤ 1.0 mm`), electrolytic thermal keep-out (`≥ 15 mm`), thermal-coupling & decoupling-loop proximity, DFT probe-column access, IPC-2221 HV-to-LV keep-out (`≥ 6.0 mm`), coil-to-PCB magnetic Z-clearance (`≥ 16 mm`), and harness bend radius.
 
 ### P5 — ECAD↔MCAD Handoff
 Run `scripts/kicad_export.py probe` and `export-step` for STEP/BOM integration; when `kicad-cli` is absent, use the proxy board spec and declare that copper traces & ERC/DRC were not generated.

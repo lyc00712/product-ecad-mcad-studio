@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Comprehensive v1.1.0 functional, physics, authenticity, texture & live-API test suite."""
+"""Comprehensive v1.4.0 functional, integration, physics, authenticity, texture & live-API test suite."""
 
 from __future__ import annotations
 
@@ -193,6 +193,189 @@ def test_textures_and_bridges(tmp: Path) -> List[Dict[str, Any]]:
     ptp = run_script("model_sources/traceparts.py", ["search", "TO-220"], env_extra={"TRACEPARTS_TENANT_UID": "", "TRACEPARTS_API_KEY": ""})
     ok_opt = json.loads(pul.stdout)["status"] == "skipped_no_credentials" and json.loads(ptp.stdout)["status"] == "skipped_no_credentials"
     cases.append({"test": "optional_credentialed_sources_skip_cleanly", "passed": ok_opt})
+
+    # 4. Grounded consumer-electronics KB lookup, Markdown comparison & unverified guard (GadgetGuide_AI- MIT)
+    p_ls = run_script("compare_specs.py", ["list"])
+    p_cmp = run_script("compare_specs.py", ["compare", "iPhone 15 Pro", "iPhone 16 Pro"])
+    p_miss = run_script("compare_specs.py", ["lookup", "QuantumPhone 9000"])
+    ok_kb = (
+        p_ls.returncode == 0
+        and json.loads(p_ls.stdout).get("product_count", 0) >= 6
+        and p_cmp.returncode == 0
+        and "| **Dimensions (mm)** |" in p_cmp.stdout
+        and "149.6" in p_cmp.stdout
+        and p_miss.returncode != 0
+        and json.loads(p_miss.stdout).get("status") == "unverified_not_in_kb"
+    )
+    cases.append({"test": "consumer_electronics_kb_compare_and_unverified_guard", "passed": ok_kb})
+
+    # 5. v1.4.0 Integration Audit: clean tri-state pass + empty insufficient-input block
+    clean_spec = tmp / "clean_integration.json"
+    clean_spec.write_text(
+        json.dumps(
+            {
+                "proposed_path": "board",
+                "modules": ["MCU", "PMIC", "SENSOR"],
+                "interfaces": [
+                    {
+                        "id": "IF_I2C_SDA",
+                        "voltage_domain": "VDD_1V8",
+                        "endpoints": [
+                            {"module": "MCU", "direction": "open_drain"},
+                            {"module": "SENSOR", "direction": "open_drain"},
+                        ],
+                    },
+                    {
+                        "id": "IF_PMIC_EN",
+                        "voltage_domain": "VDD_3V3",
+                        "endpoints": [
+                            {"module": "MCU", "direction": "output"},
+                            {"module": "PMIC", "direction": "input"},
+                        ],
+                    },
+                ],
+                "power_tree": {
+                    "rails": [
+                        {"id": "VBUS_5V", "role": "source", "v_out_v": 5.0, "sequence_order": 0},
+                        {"id": "VDD_3V3", "upstream": "VBUS_5V", "v_in_min_v": 4.2, "v_in_max_v": 5.5, "v_out_v": 3.3, "sequence_order": 1, "loads": ["MCU"]},
+                        {"id": "VDD_1V8", "upstream": "VDD_3V3", "v_in_min_v": 2.5, "v_in_max_v": 3.6, "v_out_v": 1.8, "sequence_order": 2, "loads": ["SENSOR"]},
+                    ]
+                },
+                "interconnect": {
+                    "pcb_layers": 6,
+                    "hdi_microvia": True,
+                    "stackup_defined_before_routing": True,
+                    "continuous_reference_planes": True,
+                    "assembly_path": "board",
+                },
+                "reliability": {
+                    "derating": [
+                        {"ref": "C_BULK", "parameter": "voltage", "table_limit": 0.7, "declared_limit": 0.65, "actual_stress": 5.0, "rated_value": 10.0}
+                    ],
+                    "fmea": [
+                        {"id": "FM_PMIC", "S": 9, "single_point": True, "mitigation": "OVP + thermal shutdown + backup reset supervisor", "verification": "Fault-injection bench test"}
+                    ],
+                    "wcca": [
+                        {
+                            "id": "WC_VREF",
+                            "extremes_aligned": True,
+                            "dimensions_covered": ["eol_aging", "self_heating_temp_drift", "dc_ac_transient", "parasitic_mechanical"],
+                            "margin_reference": "spec",
+                            "result_within_spec": True,
+                        }
+                    ],
+                    "dft": {"test_points_reserved": True, "fault_isolation_partitioned": True},
+                },
+                "decoupling_triggers": {"frequent_req_change": False, "mandatory_second_source": False, "safety_critical_isolation": False, "thermal_path_saturated": False},
+            }
+        ),
+        encoding="utf-8",
+    )
+    p_ic_ok = run_script("integration_audit.py", ["audit", str(clean_spec), "--strict"])
+    r_ic_ok = json.loads(p_ic_ok.stdout) if p_ic_ok.stdout.strip() else {}
+    empty_spec = tmp / "empty_integration.json"
+    empty_spec.write_text("{}", encoding="utf-8")
+    p_ic_empty = run_script("integration_audit.py", ["audit", str(empty_spec)])
+    r_ic_empty = json.loads(p_ic_empty.stdout) if p_ic_empty.stdout.strip() else {}
+    cases.append(
+        {
+            "test": "integration_audit_clean_and_tristate_guard",
+            "passed": p_ic_ok.returncode == 0
+            and r_ic_ok.get("decision") == "freeze_integration"
+            and p_ic_empty.returncode == 1
+            and r_ic_empty.get("decision") == "insufficient_input_not_evaluated",
+        }
+    )
+
+    # 6. v1.4.0 Integration Audit catches N1/N2/N3/N7, PW7/PW8/PW14/PW16, SI/PI, D4/D12/F13/F14/W8/W9/W14/W17 & decoupling conflict
+    bad_spec = tmp / "bad_integration.json"
+    bad_spec.write_text(
+        json.dumps(
+            {
+                "proposed_path": "sip",
+                "modules": ["MCU"],
+                "interfaces": [
+                    {"id": "SIG1", "endpoints": [{"module": "MCU", "direction": "output"}, {"module": "GHOST", "direction": "output"}]},
+                    {"id": "SIG1", "endpoints": [{"module": "MCU", "direction": "bogus_dir"}]},
+                ],
+                "power_tree": {
+                    "rails": [
+                        {"id": "RA", "upstream": "RB", "sequence_order": 2, "v_out_v": 1.2},
+                        {"id": "RB", "upstream": "RA", "sequence_order": 1, "v_out_v": 5.0, "v_in_min_v": 3.0, "v_in_max_v": 4.0},
+                        {"id": "RC", "upstream": "NO_SUCH_RAIL", "sequence_order": 1},
+                    ]
+                },
+                "interconnect": {"hdi_microvia": True, "stackup_defined_before_routing": False, "continuous_reference_planes": False},
+                "reliability": {
+                    "derating": [
+                        {"ref": "R1", "parameter": "power"},
+                        {"ref": "C1", "parameter": "voltage", "table_limit": 0.7, "declared_limit": 0.85, "actual_stress": None, "rated_value": 16.0},
+                    ],
+                    "fmea": [{"id": "FM1", "S": 9, "single_point": True, "mitigation": "", "verification": ""}],
+                    "wcca": [{"id": "WC1", "extremes_aligned": False, "dimensions_covered": ["eol_aging"], "margin_reference": "", "result_within_spec": False}],
+                },
+                "decoupling_triggers": {"safety_critical_isolation": True, "thermal_path_saturated": True},
+            }
+        ),
+        encoding="utf-8",
+    )
+    p_ic_bad = run_script("integration_audit.py", ["audit", str(bad_spec)])
+    r_ic_bad = json.loads(p_ic_bad.stdout) if p_ic_bad.stdout.strip() else {}
+    caught_rules = {
+        b["rule"]
+        for dom in ("interfaces", "power_tree", "interconnect", "reliability")
+        for b in (r_ic_bad.get(dom, {}).get("blocking") or [])
+    }
+    expected_rules = {"N1", "N2", "N3", "N7", "PW7", "PW8", "PW14", "PW16", "SI_PI_STACKUP", "SI_PI_RETURN", "D4", "D12", "F13", "F14", "W8", "W9", "W14", "W17"}
+    cases.append(
+        {
+            "test": "integration_audit_catches_all_4domain_rules_and_decoupling",
+            "passed": p_ic_bad.returncode == 1
+            and expected_rules.issubset(caught_rules)
+            and r_ic_bad.get("decoupling_boundaries", {}).get("high_integration_conflict") is True,
+            "missing_rules": sorted(expected_rules - caught_rules),
+        }
+    )
+
+    # 7. v1.4.0 High-density stackup checks (double-sided SMT, thermal coupling, decoupling loop, DFT access) + metrics CLI
+    hd_layout = tmp / "hd_layout.json"
+    hd_layout.write_text(
+        json.dumps(
+            {
+                "enclosure_inner_mm": {"min_mm": [-40, -40, 0], "max_mm": [40, 40, 20]},
+                "pcb": {"name": "Main", "center_mm": [0, 0, 5.0], "size_mm": [60, 60, 1.6]},
+                "components": [
+                    {"name": "U_SOC", "pcb_name": "Main", "kicad_pos_mm": [0, 0], "side": "top", "bbox_mm": [12, 12, 2.0], "heat_source": True, "power_dissipation_w": 2.5},
+                    {"name": "U_PMIC", "pcb_name": "Main", "kicad_pos_mm": [11.5, 0], "side": "top", "bbox_mm": [6, 6, 1.5], "heat_source": True, "power_dissipation_w": 1.1},
+                    {"name": "C_UNDER", "pcb_name": "Main", "kicad_pos_mm": [0, 0], "side": "bottom", "bbox_mm": [2, 1, 0.8], "decouples_ref": "U_SOC"},
+                    {"name": "C_FAR", "pcb_name": "Main", "kicad_pos_mm": [-20, 0], "side": "top", "bbox_mm": [2, 1, 0.8], "decouples_ref": "U_SOC"},
+                    {"name": "TP_SWD", "pcb_name": "Main", "kicad_pos_mm": [0, 20], "side": "top", "bbox_mm": [2, 2, 0.5], "role": "test_point"},
+                    {"name": "SHIELD_COVER", "mount_surface": "chassis", "pos_mm": [0, -20, 8.0], "bbox_mm": [8, 8, 2.0]},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    p_hd = run_script("stackup_check.py", [str(hd_layout)])
+    r_hd = json.loads(p_hd.stdout)
+    hd_err_types = {e["type"] for e in r_hd.get("errors", [])}
+    hd_warn_types = {w["type"] for w in r_hd.get("warnings", [])}
+    far_warn_parts = [w["parts"] for w in r_hd.get("warnings", []) if w["type"] == "decoupling_distance"]
+    p_met = run_script("integration_audit.py", ["metrics", str(hd_layout)])
+    r_met = json.loads(p_met.stdout) if p_met.returncode == 0 else {}
+    ok_hd = (
+        p_hd.returncode == 1
+        and "dft_access_blocked" in hd_err_types
+        and "thermal_coupling" in hd_warn_types
+        and "decoupling_distance" in hd_warn_types
+        and all("C_UNDER" not in p for p in far_warn_parts)
+        and r_hd.get("integration_metrics", {}).get("double_sided_smt") is True
+        and p_met.returncode == 0
+        and r_met.get("double_sided_smt") is True
+        and isinstance(r_met.get("volumetric_packing_ratio"), float)
+        and isinstance(r_met.get("pcb_power_density_w_per_cm2"), float)
+    )
+    cases.append({"test": "high_density_stackup_and_integration_metrics", "passed": ok_hd, "errs": sorted(hd_err_types), "warns": sorted(hd_warn_types)})
 
     return cases
 

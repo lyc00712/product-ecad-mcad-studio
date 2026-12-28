@@ -37,3 +37,17 @@ When an external STEP/GLB/WRL/OBJ model is imported:
 2. Normalize scale against `bbox_mm` (fixing `mm`/`m` or VRML `2.54 mm` KiCad unit mismatches) and shift bottom-center to local `(0, 0, 0)`.
 3. Apply non-destructive Decimate LOD1 when a single part exceeds `100,000` triangles; share mesh datablocks across identical repeated SMD packages to conserve RAM (critical on 16 GB machines).
 4. Restore multi-materials: match existing material names (`PIN`, `LEAD`, `TERMINAL`, `PAD`, `TAB`, `BODY`, `ALUMINUM`) or classify elongated low-Z metallic protrusions as `Solder_Tin`, metallic tabs/cans as `Aluminum_Brushed`, and main dielectric shells as `Body_Epoxy_Matte`.
+
+## 4. High-Density 3D Co-Integration Assembly Patterns (Beyond Flat Single Boards)
+
+When modeling compact consumer, industrial, or power electronics (`references/integration-architecture.md`), model realistic volumetric packing rather than a sparse rectangular single-sided board:
+
+| 3D Co-Integration Pattern | Structural Geometry to Model | Mechanical / Thermal / DFM Rules |
+|---|---|---|
+| **Double-Sided SMT** | Top side: SoC/PMIC, inductors, tall caps, connectors; Bottom side (`rot_x = 180°`): `0201`/`0402`/`0603` decoupling MLCCs directly under BGA/QFN power vias + ESD/TVS diodes | Keep heavy THT/tall magnetics on top; maintain `>= 1.5 mm` bottom air gap or insulating Mylar barrier over chassis ribs |
+| **Stacked Sandwich / Mezzanine PCBs** | Two parallel PCBs linked by perimeter solder-ball interposer frame (`~2.4 mm` sandwich) or low-profile B2B mezzanine headers + brass/PEM standoffs | Check Z-envelope & B2B mating height; add thermal putty/pad bridging inner hot ICs to metal midframe or EMI shield |
+| **Rigid-Flex & Origami FPC Folding** | Thin amber polyimide FPC ribbons (`0.15–0.30 mm`) with FR-4/stainless stiffeners under ZIF/B2B plugs, smoothly curved around batteries, cameras, or hinges | Replace bulky wire harnesses in slim envelopes; keep smooth bend radii (`>= 6–10×` FPC thickness) with zero sharp kinks |
+| **Orthogonal Slotted Multi-Board** | Vertical daughterboards (PD controller, PFC, secondary rectifier) slotted perpendicularly into main board slots with fillet solder joints | Exploits vertical Z-space in compact GaN chargers/adapters while preserving milled HV-to-LV creepage air slots |
+| **Shaped PCBs & Macro-Island Nesting** | L/U/C-shaped cut PCB + stepped/L-shaped Li-Po pouch battery tightly nesting around camera arrays, centrifugal blowers, Taptic LRAs, and speaker boxes | Eliminates dead cavity volume; verify `volumetric_packing_ratio` without choking fan intake/exhaust ducts |
+| **EMI Shield & Chassis Thermal Bridge** | Stamped nickel-silver RF/SoC shield cans (with vent holes & perimeter solder fence) thermally coupled via graphite sheet / thermal pad into CNC aluminum midframe or extruded Al slide-in rails | Dual-purpose EMI shielding + heat spreading; keep chassis ground strictly on LV side (never breach HV reinforced barriers) |
+| **Front-Loaded DFT & Partition Zoning** | Dedicated exposed gold test-pad clusters, SWD/JTAG header pads, and clear physical zoning (Digital / Switching Power / RF / Analog / Isolated HV) | Never bury test points under tall caps or stacked shields (`stackup_check.py` enforces `dft_access_blocked`) |

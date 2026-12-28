@@ -1,0 +1,24 @@
+{
+  "domain_id": "laptop_ultrabook",
+  "display_name": "CNC Unibody Ultrabook (Fanless 11.3 mm) & Pro Laptop (Active-Cooled 15.5 mm)",
+  "version": "1.3.0",
+  "provenance": "Derived from verified consumer-electronics specs in zyovo-0829/GadgetGuide_AI- (MacBook Air 13 M3/M4 & MacBook Pro 14 M4, MIT) + OSHWHub/macro visual gallery.",
+  "standard_reference_envelope_mm": {
+    "fanless_ultrabook_13": {"width": 304.1, "depth": 215.0, "height": 11.3, "weight_g": 1240, "battery_wh": 53.8},
+    "active_pro_14": {"width": 312.6, "depth": 221.2, "height": 15.5, "weight_g": 1550, "battery_wh": 72.4}
+  },
+  "mandatory_subsystems": [
+    {"id": "unibody_enclosure_hinge", "name": "CNC Recycled-Aluminum Unibody Chassis & Clutch Hinge", "key_parts": ["CNC top case deck", "stamped/machined bottom cover with rubber feet", "dual torque clutch hinges", "Wi-Fi/BT antenna window hidden in hinge bar"]},
+    {"id": "display_lid", "name": "Liquid Retina IPS or Mini-LED XDR Display Lid", "key_parts": ["13.6-in IPS (500 nits) or 14.2-in Mini-LED XDR (1600 nits peak, 120Hz)", "12MP Center Stage camera + ambient light sensor", "eDP/LVDS flex cable routed cleanly through hinge barrel"]},
+    {"id": "main_logic_board", "name": "Compact Unified-Memory SoC Logic Board", "key_parts": ["ARM/x86 SoC with on-package Unified Memory (100–120+ GB/s)", "multi-phase buck VRM (molded ferrite inductors + polymer/MLCC banks)", "NAND flash", "USB-C PD / Thunderbolt 4-5 controllers", "Wi-Fi 6E / BT 5.3 module under EMI shield"]},
+    {"id": "thermal_cooling", "name": "Fanless Passive Spreader vs Active Blower + Heatpipe Stack", "key_parts": ["Fanless 11.3mm track: die-to-graphite thermal spreader + chassis dissipation (0 fans)", "Active 15.5mm Pro track: 36–50 blade centrifugal blower fan + flattened copper heatpipe + dense 0.4mm stamped copper/aluminum rear exhaust fin stack + side intake louvers"]},
+    {"id": "battery_power_io", "name": "Multi-Cell Li-Po Pouch Pack & High-Speed I/O", "key_parts": ["52.6–72.4 Wh segmented Li-Po pouch cells + BMS protection board", "magnetic MagSafe 3 DC-in board", "2–3x Thunderbolt 4/5 USB-C ports", "HDMI 2.1 + SDXC slot (Pro tier)", "3.5mm high-impedance audio jack"]},
+    {"id": "input_acoustics", "name": "Scissor Keyboard, Haptic Trackpad & Force-Cancelling Speakers", "key_parts": ["78/79-key scissor-switch backlit keyboard + Touch ID button", "glass Force Touch haptic trackpad (electromagnetic LRA)", "4-speaker (Air) or 6-speaker force-cancelling dual-woofer acoustic chambers (Pro)", "3-mic directional beamforming MEMS array"]}
+  ],
+  "physics_and_dfm_guardrails": [
+    "Respect the thermal-thickness boundary: sustained high-TDP Pro loads require >= 15.5 mm chassis height to accommodate a centrifugal blower (height ~7–11 mm), flattened copper heatpipe, and rear hinge exhaust fins; <= 11.3 mm fanless chassis must cap sustained TDP and bond graphite spreaders to the aluminum shell.",
+    "Never route display FPC/eDP cables over sharp metal hinge edges; preserve >= 5x thickness bend radius inside the hinge clutch cavity.",
+    "Isolate force-cancelling woofer chambers with elastomeric mounts to prevent trackpad/keyboard chassis vibration.",
+    "Keep multi-cell Li-Po pouch cells separated from high-temp VRM inductors & heatpipes by structural ribs or thermal barriers."
+  ]
+}

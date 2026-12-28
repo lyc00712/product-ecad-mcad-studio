@@ -1,8 +1,20 @@
-# Validation & Verification Report: `product-ecad-mcad-studio` (v1.2.0)
+# Validation & Verification Report: `product-ecad-mcad-studio` (v1.4.0)
 
-- **Skill Package Path**: `product-ecad-mcad-studio/` (`95` pure open-standard files; packaged `.skill`/`.zip`: `3,951,071 B`, SHA-256 `b0c79aba06d74f0c76d6e6b0460c52b8a848c321239d778cbf3ffc9c569db333`)
+- **Skill Package Path**: `product-ecad-mcad-studio/` (`104` pure open-standard files; packaged `.skill`/`.zip`: `3,987,798 B`, SHA-256 `462343bd8f3eae17dc64acc51786b3669a81c84382a6e5a06d7ecf3e41df9b09`)
 - **Specification Target**: [Agent Skills Open Specification](https://agentskills.io/specification)
-- **Verification Environment**: Windows 11, Python 3.12.10 (Pillow 13.0.0), Blender 5.3.1, Cortico Self-Evolution (`evo` ledger `oshwhub-visual-anatomy-v1.2` = `pass`)
+- **Verification Environment**: Windows 11, Python 3.12.10 (Pillow 13.0.0), Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `oshwhub-visual-anatomy-v1.2`, `gadgetguide-electronics-kb-v1.3`, `electronics-integration-principles-v1.4` = all `pass`)
+
+## -2. `v1.4.0` Electronics Integration Architecture & High-Density 3D Co-Integration Summary
+
+- **4-Domain Integration Principles & 3D Co-Integration**: Added `references/integration-architecture.md`, 8th Cortico Experience Card `assets/experience_cards/integration-density-and-guardrails.md` (`330 / 350` tokens), and upgraded `SKILL.md` (87 lines / 13,810 B), `references/physics-constraints.md` (Section 7), and `references/package-geometry-recipes.md` (Section 4: 7 high-density 3D co-integration assembly patterns).
+- **Deterministic Integration Auditor & High-Density Stackup Upgrades**:
+  - Added pure-stdlib `scripts/integration_audit.py` implementing tri-state auditing (`pass` / `fail` / `warn` / `not_evaluated` — missing != pass, never fill `0`) across Interface Baseline (`N1/N2/N3/N5/N7`), Power Tree DAG (`PW7/PW8/PW9/PW13/PW14/PW16`), SI/PI Stackup priority, Derating/FMEA/WCCA (`D4/D12/F13/F14/W8/W9/W14/W17`), 4 Decoupling Red Lines, and 3D physical packing metrics.
+  - Upgraded `scripts/stackup_check.py` with `integration_metrics`, `thermal_coupling`, `decoupling_distance` (supporting bottom-side under-IC MLCC placement), and `dft_access_blocked` probe-column verification.
+- **Automated Suites (`v1.4.0`)**: `dev_tests/validate_skill.py` **101 / 101 PASS** (`12` references, `8` `<=350`-token cards, `38` gallery images, `16` JSONs, `29` scripts); `dev_tests/test_scripts.py` **19 / 19 PASS**; `skill-creator` validator **`✅ Skill is valid!`**.
+
+## -1. `v1.3.0` Consumer Electronics Hardware KB & Comparison CLI Summary
+
+- Safely extracted **370** official specification chunks (via static read-only `pickletools.genops()`, zero `pickle.load` execution) from `zyovo-0829/GadgetGuide_AI-` (MIT), bundling `assets/electronics_kb/consumer_gadgets_kb.json`, 2 new domain cards (`smartphone_flagship.json`, `laptop_ultrabook.json`), `references/consumer-electronics-specs.md`, 7th Cortico Experience Card (`326 / 350` tokens), and stdlib `scripts/compare_specs.py` with `unverified_not_in_kb` anti-hallucination protection.
 
 ## 0. `v1.2.0` Visual Anatomy & Micro/Macro/Mesh Evolution Summary
 

@@ -1,4 +1,4 @@
-# Installation Guide: `product-ecad-mcad-studio` (v1.1.0)
+# Installation Guide: `product-ecad-mcad-studio` (v1.4.0)
 
 `product-ecad-mcad-studio` is a cross-agent standard skill conforming to the [Agent Skills Open Specification](https://agentskills.io/specification). It carries zero client-private manifests and runs all core ECAD/MCAD workflows with Python 3.9+ standard library scripts even when no MCP server is configured.
 
@@ -19,7 +19,7 @@
 
 ## 3. Core Requirements (Zero Mandatory Third-Party Python Packages)
 
-All core scripts (`search_parts.py`, `sourcing_hub.py`, `model_sources/*.py`, `fetch_reference_images.py`, `fetch_pbr_material.py`, `normalize_part.py`, `kb_store.py`, `circuit_bridge.py`, `stackup_check.py`, `kicad_export.py`) run purely on **Python 3.9+ standard library**.
+All core scripts (`integration_audit.py`, `compare_specs.py`, `search_parts.py`, `sourcing_hub.py`, `model_sources/*.py`, `fetch_reference_images.py`, `fetch_pbr_material.py`, `normalize_part.py`, `kb_store.py`, `circuit_bridge.py`, `stackup_check.py`, `kicad_export.py`) run purely on **Python 3.9+ standard library**.
 
 ## 4. Optional Python Packages & CLI Tools
 

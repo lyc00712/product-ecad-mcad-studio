@@ -128,6 +128,8 @@ def check_assembly(
     electrolytic_to_heatsink_min_mm: float = 15.0,
     coil_to_pcb_min_z_mm: float = 16.0,
     interference_tol_mm: float = 0.05,
+    heat_source_spacing_mm: float = 5.0,
+    max_decoupling_dist_mm: float = 5.0,
 ) -> Dict[str, Any]:
     rules = assembly.get("rules") or {}
     min_clearance_mm = float(rules.get("min_clearance_mm", min_clearance_mm))
@@ -135,6 +137,8 @@ def check_assembly(
     hv_to_lv_keepout_mm = float(rules.get("hv_to_lv_keepout_mm", hv_to_lv_keepout_mm))
     electrolytic_to_heatsink_min_mm = float(rules.get("electrolytic_to_heatsink_min_mm", electrolytic_to_heatsink_min_mm))
     coil_to_pcb_min_z_mm = float(rules.get("coil_to_pcb_min_z_mm", coil_to_pcb_min_z_mm))
+    heat_source_spacing_mm = float(rules.get("heat_source_spacing_mm", heat_source_spacing_mm))
+    max_decoupling_dist_mm = float(rules.get("max_decoupling_dist_mm", max_decoupling_dist_mm))
 
     pcbs_in = assembly.get("pcbs") or ([] if "pcb" not in assembly else [assembly["pcb"]])
     pcb_map: Dict[str, Dict[str, Any]] = {}
@@ -311,6 +315,23 @@ def check_assembly(
                         }
                     )
 
+            # High-density thermal coupling check between two separate heat sources
+            if bool(a.get("heat_source")) and bool(b.get("heat_source")) and not contact_allowed:
+                shared_hs = bool(a_contacts & b_contacts)
+                if not shared_hs and dist < heat_source_spacing_mm:
+                    warnings.append(
+                        {
+                            "type": "thermal_coupling",
+                            "parts": [a["name"], b["name"]],
+                            "distance_mm": round(dist, 4),
+                            "min_recommended_mm": heat_source_spacing_mm,
+                            "detail": (
+                                f"Heat sources {a['name']} and {b['name']} are {dist:.2f} mm apart (< {heat_source_spacing_mm:.2f} mm); "
+                                "verify thermal coupling Tj rise or add a shared thermal bridge."
+                            ),
+                        }
+                    )
+
     # 4. Heatsink contact check for power devices requiring heatsinking
     heatsinks = [c for c in resolved if str(c.get("role", "")).lower() == "heatsink"]
     for item in resolved:
@@ -356,6 +377,99 @@ def check_assembly(
                     }
                 )
 
+    # 6. High-density decoupling capacitor loop-proximity check (opt-in via 'decouples_ref')
+    resolved_by_name = {c["name"]: c for c in resolved}
+    for item in resolved:
+        target_ref = item.get("decouples_ref")
+        if not target_ref or str(target_ref) not in resolved_by_name:
+            continue
+        tgt = resolved_by_name[str(target_ref)]
+        gx = max(0.0, max(item["min_mm"][0], tgt["min_mm"][0]) - min(item["max_mm"][0], tgt["max_mm"][0]))
+        gy = max(0.0, max(item["min_mm"][1], tgt["min_mm"][1]) - min(item["max_mm"][1], tgt["max_mm"][1]))
+        xy_dist = math.sqrt(gx * gx + gy * gy)
+        if xy_dist > max_decoupling_dist_mm:
+            warnings.append(
+                {
+                    "type": "decoupling_distance",
+                    "parts": [item["name"], tgt["name"]],
+                    "xy_distance_mm": round(xy_dist, 4),
+                    "max_recommended_mm": max_decoupling_dist_mm,
+                    "detail": (
+                        f"Decoupling cap {item['name']} is {xy_dist:.2f} mm XY from {tgt['name']} "
+                        f"(> {max_decoupling_dist_mm:.2f} mm); move closer or place on bottom side under IC to minimize loop inductance."
+                    ),
+                }
+            )
+
+    # 7. DFT test-point vertical probe-column access check (opt-in via role='test_point' or dft_required=true)
+    for tp in resolved:
+        if str(tp.get("role", "")).lower() != "test_point" and not tp.get("dft_required"):
+            continue
+        tp_side = str(tp.get("side", "top")).lower()
+        for other in resolved:
+            if other["name"] == tp["name"]:
+                continue
+            ov_x = min(tp["max_mm"][0], other["max_mm"][0]) - max(tp["min_mm"][0], other["min_mm"][0])
+            ov_y = min(tp["max_mm"][1], other["max_mm"][1]) - max(tp["min_mm"][1], other["min_mm"][1])
+            if ov_x <= interference_tol_mm or ov_y <= interference_tol_mm:
+                continue
+            blocked = (
+                (tp_side == "top" and other["min_mm"][2] >= tp["max_mm"][2] - interference_tol_mm)
+                or (tp_side == "bottom" and other["max_mm"][2] <= tp["min_mm"][2] + interference_tol_mm)
+            )
+            if blocked:
+                errors.append(
+                    {
+                        "type": "dft_access_blocked",
+                        "parts": [tp["name"], other["name"]],
+                        "detail": f"DFT probe access to {tp['name']} ({tp_side} side) is obstructed vertically by {other['name']}.",
+                    }
+                )
+
+    # 8. Formula-based physical integration density metrics
+    total_pcb_area = sum(max(0.0, float(p["size_mm"][0]) * float(p["size_mm"][1])) for p in pcb_map.values())
+    total_pcb_vol = sum(max(0.0, float(p["size_mm"][0]) * float(p["size_mm"][1]) * float(p["size_mm"][2])) for p in pcb_map.values())
+    top_area, bot_area, top_n, bot_n, total_comp_vol = 0.0, 0.0, 0, 0, 0.0
+    power_known, total_power_w = False, 0.0
+    for item in resolved:
+        dx = max(0.0, item["max_mm"][0] - item["min_mm"][0])
+        dy = max(0.0, item["max_mm"][1] - item["min_mm"][1])
+        dz = max(0.0, item["max_mm"][2] - item["min_mm"][2])
+        total_comp_vol += dx * dy * dz
+        mount = str(item.get("mount_surface", "pcb" if "kicad_pos_mm" in item else "chassis")).lower()
+        if mount == "pcb":
+            if str(item.get("side", "top")).lower() == "bottom":
+                bot_area += dx * dy
+                bot_n += 1
+            else:
+                top_area += dx * dy
+                top_n += 1
+        if item.get("power_dissipation_w") is not None:
+            power_known = True
+            total_power_w += float(item["power_dissipation_w"])
+
+    cavity_vol: Optional[float] = None
+    vol_packing: Optional[float] = None
+    if isinstance(cavity, dict) and "min_mm" in cavity and "max_mm" in cavity:
+        cmin_v = [float(v) for v in cavity["min_mm"]]
+        cmax_v = [float(v) for v in cavity["max_mm"]]
+        cavity_vol = max(0.0, (cmax_v[0] - cmin_v[0]) * (cmax_v[1] - cmin_v[1]) * (cmax_v[2] - cmin_v[2]))
+        if cavity_vol > 0:
+            vol_packing = round((total_comp_vol + total_pcb_vol) / cavity_vol, 4)
+
+    integration_metrics = {
+        "total_pcb_area_mm2": round(total_pcb_area, 2),
+        "top_footprint_area_mm2": round(top_area, 2),
+        "bottom_footprint_area_mm2": round(bot_area, 2),
+        "double_sided_smt": top_n > 0 and bot_n > 0,
+        "pcb_top_fill_ratio": round(top_area / total_pcb_area, 4) if total_pcb_area > 0 else None,
+        "pcb_bottom_fill_ratio": round(bot_area / total_pcb_area, 4) if total_pcb_area > 0 else None,
+        "total_component_volume_mm3": round(total_comp_vol, 2),
+        "enclosure_inner_volume_mm3": round(cavity_vol, 2) if cavity_vol is not None else None,
+        "volumetric_packing_ratio": vol_packing,
+        "pcb_power_density_w_per_cm2": round(total_power_w / (total_pcb_area / 100.0), 4) if (power_known and total_pcb_area > 0) else "not_evaluated",
+    }
+
     return {
         "passed": len(errors) == 0,
         "summary": {
@@ -364,6 +478,7 @@ def check_assembly(
             "error_count": len(errors),
             "warning_count": len(warnings),
         },
+        "integration_metrics": integration_metrics,
         "errors": errors,
         "warnings": warnings,
         "resolved_components": [
