@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20%E6%A0%87%E5%87%86%E5%BA%93-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20%E5%B7%B2%E5%AE%9E%E6%B5%8B-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v2.0.0](https://img.shields.io/badge/Release-v2.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v2.1.0](https://img.shields.io/badge/Release-v2.1.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v2.0.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
+[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v2.1.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,26 @@
 
 ---
 
-## ✨ `v2.0.0` 重磅进化：工业设计审美认知 × 苹果一体成型与 M4 内部架构 × PCB 3D 凸起黄铜走线 × 日用器物美学（水杯/锅/碗/瓢/盆）
+## 🔬 `v2.1.0` 精进升级：芯片与电子器物磨砂颗粒质感 × 哑光磨砂 PCB 表面 × 6 级反光率分层矩阵（彻底打破反光率趋同）
+
+彻底根除残留的 CG 塑料感与“全场景材质反光率趋同”问题，在 Skill 规则库、物理色表、经验卡与 Blender 程序化着色引擎中系统固化 **双层 `Voronoi F1` + `Noise` 磨砂颗粒引擎**、**真哑光干膜 LPI 磨砂主板（`Coat = 0.0`）** 及 **6 级反光率分层体系**（粗糙度跨度 `0.82`、介质反光率跨度 `0.44`）：
+- **芯片与电子器物真实磨砂硅粉颗粒质感**（`fine_package_builder.py` + `fine_extended_builder.py` + `assets/pbr_physical_table.json` + **第 13 张 Cortico `≤350 token` 经验卡** [`matte-granular-and-reflectance-tiers.md`](product-ecad-mcad-studio/assets/experience_cards/matte-granular-and-reflectance-tiers.md)，`347/350` tokens）：
+  - 以物体空间 **60% `Voronoi F1` 离散硅粉微颗粒 + 40% 高频 `Noise`** 驱动强微凹凸（`Bump 0.18–0.38`）与 `±10%` 矿物微斑点，将 IC 环氧模塑料压实至 `Roughness 0.64–0.82`、`Specular IOR Level 0.11–0.14`、`Coat = 0.0`；同时消除 Blender 5.x 默认白色 `Sheen Tint` 导致的深色芯片发灰发白问题。
+- **主板表面全面改版为真哑光磨砂阻焊（衬托亮面金属触点）**（`pcb_texture_gen.py` + `build_realistic_pcb_board`）：
+  - 移除原先的亮面塑料清漆层（`Coat = 0.24`, `R = 0.30`），升级为真实干膜/LPI 哑光磨砂阻焊（`Coat = 0.0`、`Roughness 0.58–0.74`、`Specular 0.17–0.21`），并通过 `(1 - Metallic)` 蒙版仅对非金属阻焊区施加 `Voronoi + Noise` 磨砂颗粒，使表面**3D 凸起黄铜走线、ENIG 沉金焊盘与 SAC305 焊锡（`M = 1.0, R = 0.13–0.16`）**产生极强金属光泽反差。
+- **6 级反光率分层矩阵（`Tier 0` → `Tier 5`，严禁材质反光率趋同）**：
+  - `T0 极哑光吸光`（烧结 Mn-Zn 铁氧体 `R=0.84, Spec=0.09`、橡胶脚垫 `R=0.86`、FR-4 玻纤切边 `R=0.82`）→ `T1 磨砂颗粒哑光`（IC 硅粉 EMC `R=0.74, Spec=0.14`、哑光磨砂 PCB `R=0.66, Spec=0.18`、VDI-27 塑料/MKP/继电器）→ `T2 微珠喷砂缎面`（各向同性苹果银/深炭黑阳极铝 `R=0.35–0.44`，修复顶盖辐射着色折痕与 profile 别名漏配 Bug）→ `T3 拉丝金属`（不锈钢/散热鳍片/屏蔽罩 `M=1, R=0.24–0.28, Aniso=0.65`）→ `T4 亮面电镀与回流焊`（3D 黄铜走线/沉金焊盘/焊锡 `M=1, R=0.11–0.16`）→ `T5 光学镜面与高光点缀`（镜面硅裸片 `R=0.05` 呈暗枪灰到亮银渐变、蘸漆钴蓝 MOV、尼吉康 PET 亮膜、深琥珀透明 Kapton 胶带）。
+- **Blender 5.3.1 四轮 VIGA 视觉评审验收（`docs/images/v2_1/`，`1600×1200` Cycles）**：全部核心图 **PASS**（`hub_pcb_closeup` 对比度 `216.6`，`apple_hub_exterior` 裁切压低至 `0.608%` 且顶盖零折痕，`apple_hub_pcb_brass_macro` 对比度 `205.4`、颗粒纹理能量 `3.91`）。
+
+| `v2.1.0` 微距：哑光磨砂黑板、深炭黑颗粒 LPDDR5/NAND × 镜面硅裸片与 3D 黄铜走线 | `v2.1.0` 微距：硅粉颗粒 `U1` 芯片与哑光绿板 × 多孔铁氧体、高光 MOV/PET/琥珀 Kapton 与紫铜排 |
+| :---: | :---: |
+| ![v2.1.0 苹果主板磨砂颗粒与镜面硅片微距](docs/images/v2_1/apple_hub_pcb_brass_macro.png) | ![v2.1.0 140W GaN 主板六级反光率微距](docs/images/v2_1/hub_pcb_closeup.png) |
+| **`v2.1.0` 各向同性微珠喷砂一体银铝（裁切 `0.608%` · 顶盖零折痕）** | **`v2.1.0` M4 级内部去盖总览（6 级反光率清晰分离）** |
+| ![v2.1.0 苹果一体机身外观](docs/images/v2_1/apple_hub_exterior.png) | ![v2.1.0 苹果内部装配总览](docs/images/v2_1/apple_hub_internal_open.png) |
+
+---
+
+## ✨ 同步包含 `v2.0.0`：工业设计审美认知 × 苹果一体成型与 M4 内部架构 × PCB 3D 凸起黄铜走线 × 日用器物美学（水杯/锅/碗/瓢/盆）
 
 将 `product-ecad-mcad-studio` 从“结构正确”全面跃迁至**精致、唯美、和谐的工业设计审美体系**，打通电子产品与非电子日用器物全品类：
 - **设计大师哲学与造型认知体系**（[`assets/design_aesthetics_rules.json`](product-ecad-mcad-studio/assets/design_aesthetics_rules.json)、[`references/industrial-design-aesthetics-and-apple-id.md`](product-ecad-mcad-studio/references/industrial-design-aesthetics-and-apple-id.md)、[`references/everyday-objects-and-vessel-craft.md`](product-ecad-mcad-studio/references/everyday-objects-and-vessel-craft.md) + **第 12 张 Cortico `≤350 token` 经验卡** [`design-aesthetics-apple-and-vessels.md`](product-ecad-mcad-studio/assets/experience_cards/design-aesthetics-apple-and-vessels.md)，`348/350` tokens）：
@@ -178,19 +197,19 @@
 
 ## 📦 安装包下载与快速安装
 
-### 1. 官方预打包发行版（`v2.0.0`）
+### 1. 官方预打包发行版（`v2.1.0`）
 
-以下两个安装包均通过 `skill-creator` 官方打包工具前置校验（`✅ Skill is valid!`），内容完全一致，均包含纯净的 **120 个开放标准文件**（含 18 份参考文档、工业设计美学与大师造型法则 JSON、RAL/OKLCH 工业 CMF 配色表、CC0 物理材质基准表、3 份整机品类卡、消费电子硬件知识库、38 张精选立创开源/微距参考图与设计图、12 张 Cortico `≤350 token` 经验卡及 32 个脚本；无 `__pycache__`、无任何客户端私有配置）：
+以下两个安装包均通过 `skill-creator` 官方打包工具前置校验（`✅ Skill is valid!`），内容完全一致，均包含纯净的 **121 个开放标准文件**（含 18 份参考文档、工业设计美学与大师造型法则 JSON、RAL/OKLCH 工业 CMF 配色表、6 级反光率分层 CC0 物理材质基准表、3 份整机品类卡、消费电子硬件知识库、38 张精选立创开源/微距参考图与设计图、13 张 Cortico `≤350 token` 经验卡及 32 个脚本；无 `__pycache__`、无任何客户端私有配置）：
 
 | 安装包文件名 | 适用场景 | 直接下载链接 | 体积与校验 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | 标准 `.skill` 单文件分发包，可直接导入支持 `.skill` 的 Agent 客户端 | [点击下载 `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.skill) | `4,073,336 B` (`3.88 MB`) · `a8421b55...7f27` |
-| **`product-ecad-mcad-studio.zip`** | 通用 `.zip` 解压包，Windows / macOS / Linux 一键解压即用 | [点击下载 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.zip) | `4,073,336 B` (`3.88 MB`) · `a8421b55...7f27` |
-| **`product-ecad-mcad-studio-v2.0.0-renders.zip`** | `v2.0.0` 全套 `1600×1200` Cycles 演示图打包（5 张 PNG） | [点击下载渲染图包 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio-v2.0.0-renders.zip) | `11,177,914 B` (`10.66 MB`) · `c6132419...aeaf` |
+| **`product-ecad-mcad-studio.skill`** | 标准 `.skill` 单文件分发包，可直接导入支持 `.skill` 的 Agent 客户端 | [点击下载 `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.skill) | `4,080,298 B` (`3.89 MB`) · `2f04063d...01f9` |
+| **`product-ecad-mcad-studio.zip`** | 通用 `.zip` 解压包，Windows / macOS / Linux 一键解压即用 | [点击下载 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.zip) | `4,080,298 B` (`3.89 MB`) · `2f04063d...01f9` |
+| **`product-ecad-mcad-studio-v2.1.0-renders.zip`** | `v2.1.0` 全套 `1600×1200` 磨砂颗粒与 6 级反光率演示图打包（7 张 PNG） | [点击下载渲染图包 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio-v2.1.0-renders.zip) | `16,715,258 B` (`15.94 MB`) · `4ede9d16...ca49` |
 
 完整 SHA-256 校验值（`.skill` 与 `.zip` 完全一致）：
 ```text
-a8421b555b8bd4444b14aedd29581466e241c477ccf0b0e28ae0255be10f7f27
+2f04063d3bac1e27cb1591d8a6c21c2adad842e17fe3c20c74a898b491c601f9
 ```
 
 ### 2. 一键快速安装命令
@@ -199,7 +218,7 @@ a8421b555b8bd4444b14aedd29581466e241c477ccf0b0e28ae0255be10f7f27
 
 - **Windows（PowerShell · 全局生效，推荐）**：
   ```powershell
-  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
   Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
   ```
 - **Windows（PowerShell · 仅当前工作区生效）**：
@@ -209,7 +228,7 @@ a8421b555b8bd4444b14aedd29581466e241c477ccf0b0e28ae0255be10f7f27
 - **macOS / Linux（Bash · 全局生效）**：
   ```bash
   curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
-    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.zip"
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.zip"
   mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
   ```
 
@@ -362,10 +381,10 @@ P6 可追溯成果交付        原生工程 + STEP + GLB；多视角外观 / �
 
 | 验证套件 | 实测结果 | 覆盖重点 |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **110 / 110 通过** | 开放标准 frontmatter（`v2.0.0`）、93 行 / 17.5 KB、18 份参考文档、19 份 JSON（新增工业美学与大师造型规则库）、38 张内置精选图库、12 张 Cortico `≤350 token` 经验卡（`291–348` tokens）、10 个 `<350` 行 `model_sources` 模块、32 个脚本 `py_compile` 与 `--help` 退出码 `0` |
-| `python -B dev_tests/test_scripts.py` | **25 / 25 通过** | `v2.0.0` 工业美学规则库、G2/G3 超椭圆苹果风计算主机（`0 错误/0 警告`）与五器物全家福、3D 凸起黄铜/沉金 PCB 走线、RAL/OKLCH CMF 配色表与 Taiyo PCB 色彩科学校验、4 贴图 PBR PCB 与 RGBA 透明丝印、机箱防穿模/导轨/悬高/端口开孔门禁、38 器件 140W GaN Hub 整机 `0 错误/0 警告`、CC0 PBR 物理表 F82、Poly Haven HDRI、四域集成审计、消费电子知识库对比、KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`、35 器件电磁炉叠层 `0 错误` |
+| `python -B dev_tests/validate_skill.py` | **110 / 110 通过** | 开放标准 frontmatter（`v2.1.0`）、93 行 / 18.0 KB、18 份参考文档、19 份 JSON（6 级反光率物理材质表 + CMF 色表 + 美学规则库）、38 张内置精选图库、13 张 Cortico `≤350 token` 经验卡（`291–348` tokens）、10 个 `<350` 行 `model_sources` 模块、32 个脚本 `py_compile` 与 `--help` 退出码 `0` |
+| `python -B dev_tests/test_scripts.py` | **26 / 26 通过** | `v2.1.0` 芯片/PCB 磨砂颗粒与 6 级反光率分层校验（粗糙度跨度 `0.82`、介质反光率跨度 `0.44`）、`v2.0.0` 工业美学规则库、苹果风计算主机（`0 错误/0 警告`）与五器物全家福、3D 凸起黄铜/沉金 PCB 走线、RAL/OKLCH CMF 与 Taiyo PCB 色彩科学、4 贴图 PBR PCB 与 RGBA 透明丝印、机箱防穿模门禁、38 器件 140W GaN Hub 整机 `0 错误/0 警告`、CC0 PBR F82、Poly Haven HDRI、四域集成审计、消费电子知识库对比、KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`、35 器件电磁炉叠层 `0 错误` |
 | GitHub Actions CI (`ubuntu-latest`) | **绿色通过** | 每次推送与 PR 自动执行全套校验 |
-| Blender 5.3.1 视觉 QA 实测 | **100% PASS（大师审美 · 零穿模）** | `v2.0.0` 苹果风 Unibody + M4 内部架构 + 3D 黄铜 PCB 微距 + 五器物工艺全家福 5 视图（`0.014%–1.816%` 裁切、对比度最高 `193.8`）+ `v1.7.0` 140W GaN Hub 与图集 6 视图 + `v1.1.0` 电磁炉整机（487 对象，4 视图） |
+| Blender 5.3.1 视觉 QA 实测 | **100% PASS（磨砂颗粒 · 6 级反光率）** | `v2.1.0` 芯片/PCB 磨砂颗粒与 6 级反光率分层 7 视图（4 轮 VIGA 评审通过，`hub_pcb_closeup` 对比度 `216.6`、`apple_hub_exterior` 裁切 `0.608%`）+ `v2.0.0` 五器物全家福（5 视图）+ `v1.1.0` 电磁炉整机（487 对象，4 视图） |
 
 ---
 

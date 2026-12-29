@@ -74,11 +74,24 @@ class FineMaterialBank:
         out_r = next((s for s in mix_node.outputs if s.name == "Result" and s.enabled), mix_node.outputs[2])
         return in_fac, in_a, in_b, out_r
 
+    _PROFILE_ALIASES = {
+        "metal_anodized": "anodized_alu",
+        "metal_brushed": "brushed_metal",
+        "metal_polished": "gold_plated",
+        "ceramic_stoneware": "ceramic_matte",
+    }
+
+    @classmethod
+    def _canonical_profile(cls, profile: str) -> str:
+        return cls._PROFILE_ALIASES.get(profile, profile)
+
     @staticmethod
     def _infer_surface_profile(name: str, metallic: float, roughness: float) -> str:
         low = name.lower()
         if "pcb" in low or "soldermask" in low:
             return "pcb_soldermask"
+        if "silicon_mirror" in low or "mirror_die" in low:
+            return "silicon_mirror"
         if "lens" in low or "glass" in low:
             return "glass_optical"
         if "led" in low:
@@ -97,15 +110,15 @@ class FineMaterialBank:
             return "brushed_metal"
         if "ferrite" in low or "inductor" in low:
             return "ferrite_sintered"
-        if "epoxy" in low or "smd_res" in low or "ic_" in low:
+        if "epoxy" in low or "smd_res" in low or "ic_" in low or "nand" in low or "lpddr" in low:
             return "ic_epoxy"
         if "mlcc" in low or "mov_" in low:
             return "ceramic_glazed"
-        if "alumina" in low or "ceramic" in low or "crystal" in low:
+        if "alumina" in low or "ceramic" in low or "crystal" in low or "fr4_" in low:
             return "ceramic_matte"
         if "rubber" in low or "silicone" in low or "thermalpad" in low:
             return "rubber_matte"
-        if any(k in low for k in ("mkp", "relay", "kapton", "fpc", "tantalum", "elec_")):
+        if any(k in low for k in ("kapton", "elec_")):
             return "polymer_satin"
         return "polymer_matte"
 
@@ -119,34 +132,46 @@ class FineMaterialBank:
         profile: str,
         enable_bevel: bool = True,
     ) -> None:
-        """Build Object-space procedural micro-roughness, micro-bump, AO crevice & Bevel edge catchlights."""
+        """Build Object-space dual-layer Voronoi+Noise granular micro-roughness, micro-bump, mineral speckle, AO & Bevel catchlights."""
         nodes = mat.node_tree.nodes
         links = mat.node_tree.links
+        profile = self._canonical_profile(profile)
 
-        if profile in ("glass_optical", "led_emissive"):
+        if profile in ("glass_optical", "led_emissive", "silicon_mirror"):
             return
 
-        # Profile physical parameters: (scale_vec, noise_detail, noise_rough, distortion, r_lo, r_hi, bump_str, bump_dist, bevel_r, ao_floor, ao_dist)
+        # 6-Tier Reflectance & Granular Micro-Surface Parameters:
+        # (noise_scale_vec, noise_detail, noise_rough, distortion, r_lo, r_hi, bump_str, bump_dist, bevel_r, ao_floor, ao_dist, vor_scale, vor_mix, speckle_amp)
         cfg = {
-            "brushed_metal":    ((420.0, 26.0, 420.0),  8.0, 0.62, 0.15, max(0.10, roughness - 0.065), min(0.65, roughness + 0.065), 0.042, 0.00030, 0.00018, 0.80, 0.006),
-            "nickel_steel":     ((260.0, 72.0, 260.0),  7.0, 0.60, 0.12, max(0.11, roughness - 0.055), min(0.55, roughness + 0.055), 0.032, 0.00025, 0.00015, 0.82, 0.005),
-            "solder_reflow":    ((520.0, 520.0, 520.0), 6.0, 0.55, 0.45, max(0.09, roughness - 0.060), min(0.42, roughness + 0.050), 0.036, 0.00022, 0.00008, 0.78, 0.004),
-            "enameled_copper":  ((300.0, 300.0, 300.0), 6.0, 0.55, 0.18, max(0.11, roughness - 0.045), min(0.40, roughness + 0.045), 0.024, 0.00020, 0.00012, 0.82, 0.005),
-            "gold_plated":      ((360.0, 120.0, 360.0), 5.0, 0.52, 0.10, max(0.09, roughness - 0.040), min(0.32, roughness + 0.040), 0.020, 0.00018, 0.00012, 0.84, 0.004),
-            "anodized_alu":     ((1500.0, 1500.0, 1500.0), 8.0, 0.68, 0.05, max(0.18, roughness - 0.050), min(0.52, roughness + 0.055), 0.048, 0.00024, 0.00020, 0.78, 0.007),
-            "ic_epoxy":         ((2200.0, 2200.0, 2200.0), 10.0, 0.74, 0.08, max(0.44, roughness - 0.060), min(0.72, roughness + 0.090), 0.075, 0.00025, 0.00012, 0.68, 0.005),
-            "ferrite_sintered": ((1650.0, 1650.0, 1650.0), 11.0, 0.80, 0.15, max(0.54, roughness - 0.060), min(0.82, roughness + 0.090), 0.105, 0.00038, 0.00016, 0.65, 0.006),
-            "ceramic_glazed":   ((420.0, 420.0, 420.0), 6.0, 0.58, 0.20, max(0.16, roughness - 0.050), min(0.45, roughness + 0.060), 0.026, 0.00020, 0.00010, 0.78, 0.004),
-            "ceramic_matte":    ((1800.0, 1800.0, 1800.0), 9.0, 0.70, 0.10, max(0.46, roughness - 0.060), min(0.74, roughness + 0.080), 0.058, 0.00025, 0.00014, 0.74, 0.005),
-            "polymer_matte":    ((1400.0, 1400.0, 1400.0), 8.0, 0.66, 0.08, max(0.36, roughness - 0.060), min(0.68, roughness + 0.080), 0.052, 0.00025, 0.00016, 0.72, 0.006),
-            "polymer_satin":    ((560.0, 560.0, 560.0), 6.0, 0.56, 0.10, max(0.18, roughness - 0.045), min(0.48, roughness + 0.055), 0.022, 0.00020, 0.00014, 0.78, 0.006),
-            "rubber_matte":     ((1900.0, 1900.0, 1900.0), 9.0, 0.76, 0.12, max(0.66, roughness - 0.060), min(0.92, roughness + 0.070), 0.078, 0.00030, 0.00018, 0.68, 0.006),
-            "pcb_soldermask":   ((620.0, 620.0, 620.0), 5.0, 0.52, 0.05, max(0.22, roughness - 0.050), min(0.44, roughness + 0.050), 0.026, 0.00018, 0.00012, 0.80, 0.005),
+            # Tier 3-4 Conductors (directional brushed, smooth reflow, bright plated — zero powdery grit)
+            "brushed_metal":    ((440.0, 24.0, 440.0),   8.0, 0.62, 0.14, max(0.16, roughness - 0.055), min(0.42, roughness + 0.055), 0.044, 0.00028, 0.00018, 0.80, 0.006, 0.0,    0.0,  0.0),
+            "nickel_steel":     ((280.0, 64.0, 280.0),   7.0, 0.60, 0.12, max(0.16, roughness - 0.050), min(0.38, roughness + 0.050), 0.034, 0.00024, 0.00015, 0.82, 0.005, 0.0,    0.0,  0.0),
+            "solder_reflow":    ((520.0, 520.0, 520.0),  6.0, 0.55, 0.45, max(0.09, roughness - 0.045), min(0.24, roughness + 0.045), 0.032, 0.00020, 0.00008, 0.78, 0.004, 0.0,    0.0,  0.0),
+            "enameled_copper":  ((300.0, 300.0, 300.0),  6.0, 0.55, 0.18, max(0.10, roughness - 0.040), min(0.28, roughness + 0.040), 0.020, 0.00018, 0.00012, 0.82, 0.005, 0.0,    0.0,  0.0),
+            "gold_plated":      ((360.0, 120.0, 360.0),  5.0, 0.52, 0.10, max(0.08, roughness - 0.035), min(0.22, roughness + 0.035), 0.018, 0.00016, 0.00012, 0.84, 0.004, 0.0,    0.0,  0.0),
+            # Tier 2 Bead-Blasted Anodized Aluminum (fine silky ceramic micro-blast)
+            "anodized_alu":     ((1800.0, 1800.0, 1800.0), 9.0, 0.72, 0.05, max(0.30, roughness - 0.050), min(0.50, roughness + 0.055), 0.105, 0.00024, 0.00020, 0.78, 0.007, 5200.0, 0.48, 0.03),
+            # Tier 1 Granular Silica-Filled IC EMC (powdery sandblasted matte + Voronoi mineral grit + silica micro-speckle!)
+            "ic_epoxy":         ((1800.0, 1800.0, 1800.0), 12.0, 0.80, 0.08, max(0.64, roughness - 0.075), min(0.86, roughness + 0.090), 0.280, 0.00045, 0.00014, 0.64, 0.005, 3800.0, 0.62, 0.10),
+            # Tier 0 Ultra-Matte Porous Sintered Ferrite (coarse charcoal powder grit, near-zero glare!)
+            "ferrite_sintered": ((1200.0, 1200.0, 1200.0), 12.0, 0.84, 0.14, max(0.76, roughness - 0.060), min(0.94, roughness + 0.080), 0.380, 0.00060, 0.00016, 0.60, 0.006, 2400.0, 0.68, 0.11),
+            # Tier 5 Glazed Ceramic / Dipped MOV (distinct glossy contrast vs matte PCB & IC!)
+            "ceramic_glazed":   ((420.0, 420.0, 420.0),  6.0, 0.56, 0.18, max(0.14, roughness - 0.045), min(0.34, roughness + 0.050), 0.022, 0.00018, 0.00010, 0.80, 0.004, 0.0,    0.0,  0.0),
+            # Tier 1 Chalky Matte Alumina & FR-4 Cut Fiberglass Edge
+            "ceramic_matte":    ((1600.0, 1600.0, 1600.0), 10.0, 0.76, 0.10, max(0.62, roughness - 0.065), min(0.86, roughness + 0.080), 0.220, 0.00038, 0.00014, 0.72, 0.005, 3600.0, 0.55, 0.06),
+            # Tier 1 Matte VDI-27 Spark-Eroded Polymer Housings / Connectors / Relays / MKP
+            "polymer_matte":    ((1400.0, 1400.0, 1400.0), 10.0, 0.74, 0.08, max(0.56, roughness - 0.070), min(0.78, roughness + 0.085), 0.200, 0.00038, 0.00016, 0.70, 0.006, 3200.0, 0.54, 0.06),
+            # Tier 5 Glossy Optical Film / PET Shrink Sleeve / Kapton Tape
+            "polymer_satin":    ((540.0, 540.0, 540.0),  6.0, 0.54, 0.10, max(0.12, roughness - 0.040), min(0.34, roughness + 0.045), 0.018, 0.00018, 0.00014, 0.80, 0.006, 0.0,    0.0,  0.0),
+            # Tier 0 Ultra-Matte Light-Absorbing Elastomer / Rubber Feet
+            "rubber_matte":     ((1800.0, 1800.0, 1800.0), 10.0, 0.80, 0.12, max(0.80, roughness - 0.055), min(0.95, roughness + 0.065), 0.240, 0.00042, 0.00018, 0.64, 0.006, 4000.0, 0.56, 0.05),
+            # Tier 1 Matte Granular LPI PCB Solder Mask (powdery dry-film micro-grain, zero plastic sheen!)
+            "pcb_soldermask":   ((1600.0, 1600.0, 1600.0), 10.0, 0.76, 0.06, max(0.58, roughness - 0.065), min(0.76, roughness + 0.075), 0.175, 0.00030, 0.00012, 0.74, 0.005, 4600.0, 0.58, 0.05),
         }.get(profile)
         if cfg is None:
             return
 
-        sc_vec, n_det, n_rgh, n_dist, r_lo, r_hi, b_str, b_dist, bev_r, ao_floor, ao_dist = cfg
+        sc_vec, n_det, n_rgh, n_dist, r_lo, r_hi, b_str, b_dist, bev_r, ao_floor, ao_dist, vor_scale, vor_mix, speckle_amp = cfg
 
         tex_coord = nodes.new("ShaderNodeTexCoord")
         mapping = nodes.new("ShaderNodeMapping")
@@ -161,20 +186,40 @@ class FineMaterialBank:
             noise.inputs["Distortion"].default_value = n_dist
         links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
 
+        height_socket = noise.outputs["Fac"]
+        # Dual-layer Voronoi F1 mineral grit + Noise blend for visibly granular matte chips, housings & matte PCB
+        if vor_scale > 0.0 and vor_mix > 0.0:
+            vor = nodes.new("ShaderNodeTexVoronoi")
+            vor.feature = "F1"
+            vor.distance = "EUCLIDEAN"
+            vor.inputs["Scale"].default_value = vor_scale
+            links.new(tex_coord.outputs["Object"], vor.inputs["Vector"])
+
+            mix_g = nodes.new("ShaderNodeMix")
+            mix_g.data_type = "FLOAT"
+            mix_g.inputs[0].default_value = vor_mix
+            in_fa = next((s for s in mix_g.inputs if s.name == "A" and s.enabled), mix_g.inputs[2])
+            in_fb = next((s for s in mix_g.inputs if s.name == "B" and s.enabled), mix_g.inputs[3])
+            out_fr = next((s for s in mix_g.outputs if s.name == "Result" and s.enabled), mix_g.outputs[0])
+            links.new(noise.outputs["Fac"], in_fa)
+            links.new(vor.outputs["Distance"], in_fb)
+            height_socket = out_fr
+
         # 1. Procedural micro-roughness variation (never flat scalar!)
         mr_rough = nodes.new("ShaderNodeMapRange")
-        mr_rough.inputs["From Min"].default_value = 0.28
-        mr_rough.inputs["From Max"].default_value = 0.72
+        mr_rough.inputs["From Min"].default_value = 0.22
+        mr_rough.inputs["From Max"].default_value = 0.78
         mr_rough.inputs["To Min"].default_value = r_lo
         mr_rough.inputs["To Max"].default_value = r_hi
-        links.new(noise.outputs["Fac"], mr_rough.inputs["Value"])
+        links.new(height_socket, mr_rough.inputs["Value"])
         links.new(mr_rough.outputs["Result"], bsdf.inputs["Roughness"])
 
-        # 2. Micro-bump + Cycles Bevel micro-edge catchlight
+        # 2. Granular Micro-bump + Cycles Bevel micro-edge catchlight
         bump = nodes.new("ShaderNodeBump")
+        bump.name = "MicroGrainBump"
         bump.inputs["Strength"].default_value = b_str
         bump.inputs["Distance"].default_value = b_dist
-        links.new(noise.outputs["Fac"], bump.inputs["Height"])
+        links.new(height_socket, bump.inputs["Height"])
 
         if enable_bevel and bev_r > 0.0:
             try:
@@ -186,7 +231,7 @@ class FineMaterialBank:
                 pass
         links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-        # 3. Subtle Ambient Occlusion crevice grounding + tiny albedo variation
+        # 3. Ambient Occlusion crevice grounding + subtle mineral silica micro-albedo speckle
         try:
             ao = nodes.new("ShaderNodeAmbientOcclusion")
             ao.samples = 8
@@ -199,6 +244,20 @@ class FineMaterialBank:
             mr_ao.inputs["To Max"].default_value = 1.0
             links.new(ao.outputs["AO"], mr_ao.inputs["Value"])
 
+            ao_factor_out = mr_ao.outputs["Result"]
+            if speckle_amp > 0.0:
+                mr_sp = nodes.new("ShaderNodeMapRange")
+                mr_sp.inputs["From Min"].default_value = 0.15
+                mr_sp.inputs["From Max"].default_value = 0.85
+                mr_sp.inputs["To Min"].default_value = 1.0 - speckle_amp
+                mr_sp.inputs["To Max"].default_value = 1.0 + speckle_amp * 1.4
+                links.new(height_socket, mr_sp.inputs["Value"])
+                mul_sp = nodes.new("ShaderNodeMath")
+                mul_sp.operation = "MULTIPLY"
+                links.new(ao_factor_out, mul_sp.inputs[0])
+                links.new(mr_sp.outputs["Result"], mul_sp.inputs[1])
+                ao_factor_out = mul_sp.outputs["Value"]
+
             mix_col = nodes.new("ShaderNodeMix")
             mix_col.data_type = "RGBA"
             mix_col.blend_type = "MULTIPLY"
@@ -206,9 +265,9 @@ class FineMaterialBank:
             in_fac.default_value = 1.0
             in_a.default_value = color
             comb = nodes.new("ShaderNodeCombineColor")
-            links.new(mr_ao.outputs["Result"], comb.inputs["Red"])
-            links.new(mr_ao.outputs["Result"], comb.inputs["Green"])
-            links.new(mr_ao.outputs["Result"], comb.inputs["Blue"])
+            links.new(ao_factor_out, comb.inputs["Red"])
+            links.new(ao_factor_out, comb.inputs["Green"])
+            links.new(ao_factor_out, comb.inputs["Blue"])
             links.new(comb.outputs["Color"], in_b)
             links.new(out_r, bsdf.inputs["Base Color"])
         except Exception:
@@ -247,7 +306,7 @@ class FineMaterialBank:
         out = nodes.new("ShaderNodeOutputMaterial")
         links.new(bsdf.outputs[0], out.inputs[0])
 
-        profile = surface_profile or self._infer_surface_profile(name, metallic, roughness)
+        profile = self._canonical_profile(surface_profile or self._infer_surface_profile(name, metallic, roughness))
 
         bsdf.inputs["Base Color"].default_value = color
         bsdf.inputs["Metallic"].default_value = metallic
@@ -255,19 +314,20 @@ class FineMaterialBank:
         if "IOR" in bsdf.inputs:
             bsdf.inputs["IOR"].default_value = ior
 
-        # Calibrate dielectric Specular IOR Level to eliminate oily plastic sheen
+        # 6-Tier calibrated dielectric Specular IOR Level (anti-convergence & zero oily plastic sheen!)
         if specular_ior_level is None:
             spec_defaults = {
-                "ic_epoxy": 0.34,
-                "ferrite_sintered": 0.32,
-                "rubber_matte": 0.28,
-                "ceramic_matte": 0.36,
-                "polymer_matte": 0.38,
-                "polymer_satin": 0.44,
-                "ceramic_glazed": 0.46,
-                "pcb_soldermask": 0.48,
+                "rubber_matte": 0.08,
+                "ferrite_sintered": 0.09,
+                "ic_epoxy": 0.14,
+                "ceramic_matte": 0.16,
+                "pcb_soldermask": 0.18,
+                "polymer_matte": 0.18,
+                "polymer_satin": 0.50,
+                "ceramic_glazed": 0.52,
+                "glass_optical": 0.55,
             }
-            specular_ior_level = spec_defaults.get(profile, 0.50)
+            specular_ior_level = spec_defaults.get(profile, 0.36)
         for sk in ("Specular IOR Level", "Specular"):
             if sk in bsdf.inputs:
                 bsdf.inputs[sk].default_value = specular_ior_level
@@ -297,6 +357,14 @@ class FineMaterialBank:
             bsdf.inputs["Sheen Weight"].default_value = sheen
             if "Sheen Roughness" in bsdf.inputs:
                 bsdf.inputs["Sheen Roughness"].default_value = 0.65
+            # Tint Sheen to dark base color so dark matte materials NEVER wash out to pale grey under grazing light!
+            if "Sheen Tint" in bsdf.inputs:
+                st = bsdf.inputs["Sheen Tint"]
+                try:
+                    if hasattr(st.default_value, "__len__") and len(st.default_value) == 4:
+                        st.default_value = (min(1.0, color[0] * 1.3 + 0.015), min(1.0, color[1] * 1.3 + 0.015), min(1.0, color[2] * 1.3 + 0.015), 1.0)
+                except Exception:
+                    pass
 
         if emission is not None:
             for ek in ("Emission Color", "Emission"):
@@ -323,8 +391,8 @@ class FineMaterialBank:
         name: str,
         image_path: Optional[str],
         fallback_color: Tuple[float, float, float, float],
-        roughness: float = 0.46,
-        coat: float = 0.04,
+        roughness: float = 0.72,
+        coat: float = 0.0,
         surface_profile: Optional[str] = None,
         alpha_stencil: bool = True,
     ):
@@ -356,33 +424,40 @@ class FineMaterialBank:
         return mat
 
     def core_palette(self) -> Dict[str, Any]:
-        # Grounded in AntonPalmqvist/physically-based-api (CC0-1.0) linear sRGB + OpenPBR F82
+        # 6-Tier Reflectance-Stratified Palette grounded in physically-based-api (CC0) + OpenPBR F82 (v2.1.0)
         return {
-            "solder": self.get("Solder_Tin", (0.760, 0.780, 0.810, 1.0), metallic=1.0, roughness=0.18, f82_tint=(0.860, 0.880, 0.910, 1.0), surface_profile="solder_reflow"),
-            "alu": self.get("Aluminum_Brushed", (0.916, 0.923, 0.924, 1.0), metallic=1.0, roughness=0.25, f82_tint=(0.910, 0.936, 0.959, 1.0), anisotropic=0.55, pbr_key="brushed_metal", surface_profile="brushed_metal"),
-            "copper": self.get("Copper_Enameled", (0.760, 0.350, 0.180, 1.0), metallic=1.0, roughness=0.20, f82_tint=(0.990, 0.800, 0.660, 1.0), coat=0.55, coat_roughness=0.12, coat_ior=1.56, coat_tint=(0.86, 0.38, 0.11, 1.0), surface_profile="enameled_copper"),
-            "brass": self.get("Brass_Terminal", (0.860, 0.710, 0.365, 1.0), metallic=1.0, roughness=0.22, f82_tint=(0.952, 0.979, 1.0, 1.0), anisotropic=0.30, surface_profile="brushed_metal"),
-            "epoxy": self.get("Body_Epoxy_Matte", (0.020, 0.021, 0.024, 1.0), metallic=0.0, roughness=0.58, ior=1.54, specular_ior_level=0.25, surface_profile="ic_epoxy"),
-            "smd_res": self.get("SMD_Resistor_DarkCoat", (0.024, 0.026, 0.030, 1.0), metallic=0.0, roughness=0.55, ior=1.54, specular_ior_level=0.26, surface_profile="ic_epoxy"),
-            "mlcc": self.get("MLCC_TanCeramic", (0.480, 0.310, 0.145, 1.0), metallic=0.0, roughness=0.28, ior=1.50, specular_ior_level=0.42, coat=0.36, coat_roughness=0.15, surface_profile="ceramic_glazed"),
-            "ferrite": self.get("Ferrite_MnZn_Dark", (0.036, 0.038, 0.042, 1.0), metallic=0.06, roughness=0.66, ior=1.65, specular_ior_level=0.26, surface_profile="ferrite_sintered"),
-            "pbt": self.get("PBT_Bakelite_Tray", (0.165, 0.078, 0.040, 1.0), metallic=0.0, roughness=0.52, ior=1.54, specular_ior_level=0.34, surface_profile="polymer_matte"),
-            "nylon_w": self.get("Nylon_White", (0.720, 0.705, 0.665, 1.0), metallic=0.0, roughness=0.48, ior=1.53, specular_ior_level=0.34, surface_profile="polymer_matte"),
-            "nylon_b": self.get("Nylon_Black", (0.019, 0.020, 0.024, 1.0), metallic=0.0, roughness=0.54, ior=1.53, specular_ior_level=0.28, surface_profile="polymer_matte"),
-            "thermal_pad": self.get("ThermalPad_Silicone", (0.280, 0.490, 0.600, 1.0), metallic=0.0, roughness=0.68, ior=1.48, specular_ior_level=0.28, sheen=0.16, surface_profile="rubber_matte"),
-            "mov_blue": self.get("MOV_BlueCeramic", (0.018, 0.068, 0.235, 1.0), metallic=0.0, roughness=0.34, ior=1.50, specular_ior_level=0.36, coat=0.26, coat_roughness=0.18, surface_profile="ceramic_glazed"),
-            "ceramic_w": self.get("Fuse_CeramicWhite", (0.760, 0.750, 0.710, 1.0), metallic=0.0, roughness=0.56, ior=1.50, specular_ior_level=0.34, surface_profile="ceramic_matte"),
-            "kapton": self.get("Transformer_KaptonYellow", (0.480, 0.285, 0.034, 1.0), metallic=0.0, roughness=0.24, ior=1.50, specular_ior_level=0.40, coat=0.42, coat_roughness=0.14, surface_profile="polymer_satin"),
-            "mkp_y": self.get("MKP_Yellow", (0.360, 0.295, 0.140, 1.0), metallic=0.0, roughness=0.46, ior=1.492, specular_ior_level=0.30, surface_profile="polymer_matte"),
-            "mkp_b": self.get("MKP_Black", (0.048, 0.050, 0.056, 1.0), metallic=0.0, roughness=0.36, ior=1.492, specular_ior_level=0.40, surface_profile="polymer_satin"),
-            "mkp_r": self.get("MKP_Red", (0.560, 0.095, 0.070, 1.0), metallic=0.0, roughness=0.34, ior=1.492, specular_ior_level=0.42, surface_profile="polymer_satin"),
-            "rubber": self.get("Rubber_Dark", (0.023, 0.023, 0.025, 1.0), metallic=0.0, roughness=0.78, ior=1.50, specular_ior_level=0.28, sheen=0.18, surface_profile="rubber_matte"),
-            "silicone_w": self.get("Silicone_White", (0.850, 0.840, 0.810, 1.0), metallic=0.0, roughness=0.64, ior=1.48, specular_ior_level=0.30, sheen=0.15, surface_profile="rubber_matte"),
-            "wire_red": self.get("Wire_HV_Red", (0.720, 0.070, 0.055, 1.0), metallic=0.0, roughness=0.42, ior=1.542, specular_ior_level=0.40, surface_profile="polymer_satin"),
-            "wire_brown": self.get("Wire_HV_Brown", (0.340, 0.145, 0.062, 1.0), metallic=0.0, roughness=0.44, ior=1.542, specular_ior_level=0.40, surface_profile="polymer_satin"),
-            "wire_blk": self.get("Wire_Signal_Black", (0.028, 0.030, 0.034, 1.0), metallic=0.0, roughness=0.48, ior=1.542, specular_ior_level=0.36, surface_profile="polymer_matte"),
-            "wire_ribbon": self.get("Wire_Ribbon_Grey", (0.480, 0.500, 0.540, 1.0), metallic=0.0, roughness=0.50, ior=1.542, specular_ior_level=0.38, surface_profile="polymer_matte"),
-            "led_red": self.get("LED_RedGlow", (0.95, 0.03, 0.01, 1.0), roughness=0.18, emission=(1.0, 0.04, 0.01, 1.0), emission_strength=4.2, surface_profile="led_emissive"),
+            # Tier 4 Bright Electroplated / Reflowed Conductors
+            "solder": self.get("Solder_Tin", (0.760, 0.780, 0.810, 1.0), metallic=1.0, roughness=0.14, f82_tint=(0.860, 0.880, 0.910, 1.0), surface_profile="solder_reflow"),
+            "brass": self.get("Brass_Terminal", (0.860, 0.710, 0.365, 1.0), metallic=1.0, roughness=0.18, f82_tint=(0.952, 0.979, 1.0, 1.0), anisotropic=0.30, surface_profile="brushed_metal"),
+            # Tier 3 Directional Brushed Industrial Metals
+            "alu": self.get("Aluminum_Brushed", (0.916, 0.923, 0.924, 1.0), metallic=1.0, roughness=0.26, f82_tint=(0.910, 0.936, 0.959, 1.0), anisotropic=0.68, pbr_key="brushed_metal", surface_profile="brushed_metal"),
+            # Tier 4-5 Enameled Copper Wire (bright metallic core + glossy amber polyurethane overcoat)
+            "copper": self.get("Copper_Enameled", (0.760, 0.350, 0.180, 1.0), metallic=1.0, roughness=0.18, f82_tint=(0.990, 0.800, 0.660, 1.0), coat=0.72, coat_roughness=0.09, coat_ior=1.56, coat_tint=(0.86, 0.38, 0.11, 1.0), surface_profile="enameled_copper"),
+            # Tier 1 Granular Matte Silica-Filled IC EMC & Resistors (deep charcoal mineral grain, ZERO plastic glare, ZERO white sheen washout!)
+            "epoxy": self.get("Body_Epoxy_Matte", (0.022, 0.024, 0.027, 1.0), metallic=0.0, roughness=0.74, ior=1.50, specular_ior_level=0.14, coat=0.0, sheen=0.0, surface_profile="ic_epoxy"),
+            "smd_res": self.get("SMD_Resistor_DarkCoat", (0.025, 0.027, 0.031, 1.0), metallic=0.0, roughness=0.70, ior=1.50, specular_ior_level=0.15, coat=0.0, sheen=0.0, surface_profile="ic_epoxy"),
+            # Tier 5 Glazed / Dipped / Glossy Film Contrast Accents (deliberately glossy against matte PCB/IC!)
+            "mlcc": self.get("MLCC_TanCeramic", (0.480, 0.310, 0.145, 1.0), metallic=0.0, roughness=0.22, ior=1.54, specular_ior_level=0.52, coat=0.55, coat_roughness=0.10, surface_profile="ceramic_glazed"),
+            "mov_blue": self.get("MOV_BlueCeramic", (0.018, 0.068, 0.235, 1.0), metallic=0.0, roughness=0.24, ior=1.54, specular_ior_level=0.48, coat=0.45, coat_roughness=0.12, surface_profile="ceramic_glazed"),
+            "kapton": self.get("Transformer_KaptonYellow", (0.340, 0.140, 0.012, 1.0), metallic=0.0, roughness=0.12, ior=1.56, specular_ior_level=0.62, coat=0.88, coat_roughness=0.05, coat_tint=(0.92, 0.42, 0.04, 1.0), surface_profile="polymer_satin"),
+            # Tier 0 Ultra-Matte Porous Light Absorbers
+            "ferrite": self.get("Ferrite_MnZn_Dark", (0.036, 0.039, 0.044, 1.0), metallic=0.02, roughness=0.84, ior=1.56, specular_ior_level=0.09, coat=0.0, sheen=0.0, surface_profile="ferrite_sintered"),
+            "rubber": self.get("Rubber_Dark", (0.020, 0.020, 0.022, 1.0), metallic=0.0, roughness=0.86, ior=1.46, specular_ior_level=0.08, coat=0.0, sheen=0.28, surface_profile="rubber_matte"),
+            "thermal_pad": self.get("ThermalPad_Silicone", (0.280, 0.490, 0.600, 1.0), metallic=0.0, roughness=0.82, ior=1.46, specular_ior_level=0.10, coat=0.0, sheen=0.24, surface_profile="rubber_matte"),
+            "silicone_w": self.get("Silicone_White", (0.830, 0.820, 0.790, 1.0), metallic=0.0, roughness=0.78, ior=1.46, specular_ior_level=0.12, coat=0.0, sheen=0.22, surface_profile="rubber_matte"),
+            # Tier 1 Granular VDI-27 Matte Polymers & Chalky Alumina
+            "pbt": self.get("PBT_Bakelite_Tray", (0.165, 0.078, 0.040, 1.0), metallic=0.0, roughness=0.66, ior=1.50, specular_ior_level=0.18, coat=0.0, surface_profile="polymer_matte"),
+            "nylon_w": self.get("Nylon_White", (0.720, 0.705, 0.665, 1.0), metallic=0.0, roughness=0.64, ior=1.50, specular_ior_level=0.18, coat=0.0, surface_profile="polymer_matte"),
+            "nylon_b": self.get("Nylon_Black", (0.019, 0.020, 0.024, 1.0), metallic=0.0, roughness=0.68, ior=1.50, specular_ior_level=0.16, coat=0.0, surface_profile="polymer_matte"),
+            "ceramic_w": self.get("Fuse_CeramicWhite", (0.760, 0.750, 0.710, 1.0), metallic=0.0, roughness=0.72, ior=1.50, specular_ior_level=0.16, coat=0.0, surface_profile="ceramic_matte"),
+            "mkp_y": self.get("MKP_Yellow", (0.360, 0.295, 0.140, 1.0), metallic=0.0, roughness=0.62, ior=1.492, specular_ior_level=0.19, coat=0.0, surface_profile="polymer_matte"),
+            "mkp_b": self.get("MKP_Black", (0.040, 0.042, 0.048, 1.0), metallic=0.0, roughness=0.60, ior=1.492, specular_ior_level=0.20, coat=0.0, surface_profile="polymer_matte"),
+            "mkp_r": self.get("MKP_Red", (0.520, 0.088, 0.064, 1.0), metallic=0.0, roughness=0.58, ior=1.492, specular_ior_level=0.22, coat=0.0, surface_profile="polymer_matte"),
+            "wire_red": self.get("Wire_HV_Red", (0.720, 0.070, 0.055, 1.0), metallic=0.0, roughness=0.44, ior=1.542, specular_ior_level=0.34, surface_profile="polymer_satin"),
+            "wire_brown": self.get("Wire_HV_Brown", (0.340, 0.145, 0.062, 1.0), metallic=0.0, roughness=0.46, ior=1.542, specular_ior_level=0.34, surface_profile="polymer_satin"),
+            "wire_blk": self.get("Wire_Signal_Black", (0.026, 0.028, 0.032, 1.0), metallic=0.0, roughness=0.64, ior=1.52, specular_ior_level=0.18, surface_profile="polymer_matte"),
+            "wire_ribbon": self.get("Wire_Ribbon_Grey", (0.480, 0.500, 0.540, 1.0), metallic=0.0, roughness=0.62, ior=1.52, specular_ior_level=0.20, surface_profile="polymer_matte"),
+            "led_red": self.get("LED_RedGlow", (0.95, 0.03, 0.01, 1.0), roughness=0.12, emission=(1.0, 0.04, 0.01, 1.0), emission_strength=4.2, surface_profile="led_emissive"),
         }
 
 
@@ -540,17 +615,19 @@ def build_realistic_pcb_board(
     obj = bpy.data.objects.new(name, mesh)
     col.objects.link(obj)
 
-    base_col = {"black": (0.020, 0.022, 0.026, 1.0), "blue": (0.014, 0.045, 0.120, 1.0)}.get(solder_mask_color.lower(), (0.012, 0.068, 0.026, 1.0))
-    pcb_mat = mats.get(f"Mat_PCB_{name}", base_col, metallic=0.0, roughness=0.32, coat=0.24, coat_roughness=0.18, ior=1.52, specular_ior_level=0.42, surface_profile="pcb_soldermask")
+    base_col = {"black": (0.016, 0.018, 0.022, 1.0), "blue": (0.012, 0.042, 0.115, 1.0)}.get(solder_mask_color.lower(), (0.012, 0.064, 0.024, 1.0))
+    spec_mask = 0.17 if solder_mask_color.lower() == "black" else 0.21
+    # Matte granular dry-film LPI PCB solder mask (Tier 1: Coat=0.0, R~0.66, low Specular -> crisp contrast vs Metallic=1.0 ENIG/brass!)
+    pcb_mat = mats.get(f"Mat_PCB_{name}", base_col, metallic=0.0, roughness=0.66, coat=0.0, coat_roughness=0.42, ior=1.48, specular_ior_level=spec_mask, sheen=0.0, surface_profile="pcb_soldermask")
 
-    # Wire full 4-map PBR (basecolor sRGB + metallic Non-Color + roughness Non-Color + bump Non-Color) + authentic LPI resin translucency
+    # Wire full 4-map PBR (basecolor sRGB + metallic Non-Color + roughness Non-Color + bump Non-Color) + masked matte micro-grain
     nodes = pcb_mat.node_tree.nodes
     links = pcb_mat.node_tree.links
     bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
     if solder_mask_color.lower() != "black" and "Subsurface Weight" in bsdf.inputs:
-        bsdf.inputs["Subsurface Weight"].default_value = 0.05
+        bsdf.inputs["Subsurface Weight"].default_value = 0.03
         if "Subsurface Scale" in bsdf.inputs:
-            bsdf.inputs["Subsurface Scale"].default_value = 0.0004
+            bsdf.inputs["Subsurface Scale"].default_value = 0.0003
     bc_path = pcb_tex.get("basecolor_path") or pcb_tex.get("basecolor")
     mt_path = pcb_tex.get("metallic_path") or pcb_tex.get("metallic")
     rg_path = pcb_tex.get("roughness_path") or pcb_tex.get("roughness")
@@ -565,11 +642,24 @@ def build_realistic_pcb_board(
             links.new(t_bc.outputs["Color"], in_a)
         else:
             links.new(t_bc.outputs["Color"], bsdf.inputs["Base Color"])
+    t_m = None
     if mt_path and Path(mt_path).exists():
         t_m = nodes.new("ShaderNodeTexImage")
         t_m.image = bpy.data.images.load(mt_path, check_existing=True)
         t_m.image.colorspace_settings.name = "Non-Color"
         links.new(t_m.outputs["Color"], bsdf.inputs["Metallic"])
+        # Mask procedural Voronoi+Noise matte solder-mask bump by (1 - Metallic) so metallic pads/traces stay crisp & glossy!
+        mg_bump = next((n for n in nodes if n.type == "BUMP" and n.name == "MicroGrainBump"), None)
+        if mg_bump is not None:
+            inv_m = nodes.new("ShaderNodeMath")
+            inv_m.operation = "SUBTRACT"
+            inv_m.inputs[0].default_value = 1.0
+            links.new(t_m.outputs["Color"], inv_m.inputs[1])
+            sc_m = nodes.new("ShaderNodeMath")
+            sc_m.operation = "MULTIPLY"
+            sc_m.inputs[1].default_value = 0.19
+            links.new(inv_m.outputs["Value"], sc_m.inputs[0])
+            links.new(sc_m.outputs["Value"], mg_bump.inputs["Strength"])
     if rg_path and Path(rg_path).exists():
         t_r = nodes.new("ShaderNodeTexImage")
         t_r.image = bpy.data.images.load(rg_path, check_existing=True)
@@ -580,17 +670,17 @@ def build_realistic_pcb_board(
         t_b.image = bpy.data.images.load(bp_path, check_existing=True)
         t_b.image.colorspace_settings.name = "Non-Color"
         pcb_bump = nodes.new("ShaderNodeBump")
-        pcb_bump.inputs["Strength"].default_value = 0.22
-        pcb_bump.inputs["Distance"].default_value = 0.00032
+        pcb_bump.inputs["Strength"].default_value = 0.24
+        pcb_bump.inputs["Distance"].default_value = 0.00034
         links.new(t_b.outputs["Color"], pcb_bump.inputs["Height"])
-        # Chain onto existing Bevel/Bump normal if present
+        # Chain onto existing Bevel + Matte Granular Micro-Bump normal
         cur_n = bsdf.inputs["Normal"].links[0].from_socket if bsdf.inputs["Normal"].is_linked else None
         if cur_n is not None:
             links.new(cur_n, pcb_bump.inputs["Normal"])
         links.new(pcb_bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # Slot 1: Authentic matte woven tan-amber FR-4 fiberglass cut perimeter edge
-    fr4_edge = mats.get("FR4_Fiberglass_Edge", (0.340, 0.285, 0.145, 1.0), metallic=0.0, roughness=0.70, ior=1.52, specular_ior_level=0.30, surface_profile="ceramic_matte")
+    # Slot 1: Authentic ultra-matte dry woven tan-amber FR-4 fiberglass cut perimeter edge (Tier 0)
+    fr4_edge = mats.get("FR4_Fiberglass_Edge", (0.340, 0.285, 0.145, 1.0), metallic=0.0, roughness=0.82, ior=1.50, specular_ior_level=0.12, coat=0.0, surface_profile="ceramic_matte")
     obj.data.materials.append(pcb_mat)
     obj.data.materials.append(fr4_edge)
 

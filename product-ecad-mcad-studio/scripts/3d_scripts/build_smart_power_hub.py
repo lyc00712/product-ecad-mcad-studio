@@ -849,14 +849,14 @@ def build_and_render_smart_hub(
     mats = fpb.FineMaterialBank(texture_paths=tex_map)
     recipes = fpb.load_recipes()
 
-    # Heavy 60-30-10 RAL-grounded CMF: Space-Black bead-blasted anodized body + Anthracite CNC endplates + Diamond-cut silver catchlights + RAL 2004 orange functional collar
-    alu_body = mats.get("Hub_CNC_Alu_Dark", (0.048, 0.052, 0.059, 1.0), metallic=0.88, roughness=0.30, f82_tint=(0.84, 0.87, 0.92, 1.0), anisotropic=0.36, surface_profile="metal_anodized")
-    alu_plate = mats.get("Hub_CNC_Endplate", (0.032, 0.035, 0.041, 1.0), metallic=0.84, roughness=0.34, f82_tint=(0.80, 0.84, 0.90, 1.0), anisotropic=0.28, surface_profile="metal_anodized")
-    alu_chamfer = mats.get("Hub_CNC_SilverBevel", (0.76, 0.78, 0.81, 1.0), metallic=1.0, roughness=0.14, f82_tint=(0.95, 0.96, 0.99, 1.0), anisotropic=0.22, surface_profile="metal_brushed")
-    screw_mat = mats.get("Stainless_M25_Screw", (0.64, 0.66, 0.70, 1.0), metallic=1.0, roughness=0.22, f82_tint=(0.86, 0.88, 0.92, 1.0), surface_profile="metal_brushed")
-    socket_dark = mats.get("HexSocket_Recess", (0.014, 0.015, 0.018, 1.0), metallic=0.4, roughness=0.65, surface_profile="polymer_matte")
-    accent_orange = mats.get("Accent_RAL2004_Collar", (0.64, 0.145, 0.022, 1.0), metallic=0.0, roughness=0.36, ior=1.52, specular_ior_level=0.36, surface_profile="polymer_satin")
-    rubber_mat = mats.get("Silicone_Foot_Black", (0.020, 0.021, 0.024, 1.0), metallic=0.0, roughness=0.82, ior=1.48, surface_profile="polymer_matte")
+    # 6-Tier Reflectance-Stratified Space-Black CMF: Bead-blasted anodized body (T2) vs Diamond-cut silver catchlight (T4) vs Brushed screws (T3) vs Ultra-matte rubber feet (T0)
+    alu_body = mats.get("Hub_CNC_Alu_Dark", (0.046, 0.050, 0.057, 1.0), metallic=0.88, roughness=0.40, f82_tint=(0.84, 0.87, 0.92, 1.0), anisotropic=0.18, surface_profile="anodized_alu")
+    alu_plate = mats.get("Hub_CNC_Endplate", (0.032, 0.035, 0.041, 1.0), metallic=0.84, roughness=0.44, f82_tint=(0.80, 0.84, 0.90, 1.0), anisotropic=0.14, surface_profile="anodized_alu")
+    alu_chamfer = mats.get("Hub_CNC_SilverBevel", (0.76, 0.78, 0.81, 1.0), metallic=1.0, roughness=0.11, f82_tint=(0.95, 0.96, 0.99, 1.0), anisotropic=0.20, surface_profile="gold_plated")
+    screw_mat = mats.get("Stainless_M25_Screw", (0.64, 0.66, 0.70, 1.0), metallic=1.0, roughness=0.24, f82_tint=(0.86, 0.88, 0.92, 1.0), anisotropic=0.60, surface_profile="brushed_metal")
+    socket_dark = mats.get("HexSocket_Recess", (0.012, 0.013, 0.016, 1.0), metallic=0.0, roughness=0.82, specular_ior_level=0.10, coat=0.0, surface_profile="rubber_matte")
+    accent_orange = mats.get("Accent_RAL2004_Collar", (0.64, 0.145, 0.022, 1.0), metallic=0.0, roughness=0.56, ior=1.50, specular_ior_level=0.22, coat=0.0, surface_profile="polymer_matte")
+    rubber_mat = mats.get("Silicone_Foot_Black", (0.020, 0.021, 0.024, 1.0), metallic=0.0, roughness=0.88, ior=1.46, specular_ior_level=0.08, coat=0.0, sheen=0.28, surface_profile="rubber_matte")
 
     # 1. LOWER EXTRUDED ALUMINUM CHASSIS + INTERNAL RAILS + FLOOR RIBS + 4 RUBBER FEET
     p_bot = fpb._make_parent("Chassis_Lower_Root", (0.0, 0.0, 0.0), col_shell_bot)

@@ -447,11 +447,11 @@ def _build_apple_soc_package(comp: Dict[str, Any], col, mats, fpb):
     cx, cy, z0 = comp["pos_mm"]
     sx, sy, sz = comp["bbox_mm"]
     parent = fpb._make_parent(comp["name"], (cx, cy, z0), col)
-    sub_mat = mats.get("SoC_Substrate_Black", (0.018, 0.020, 0.024, 1.0), metallic=0.0, roughness=0.42, ior=1.52, surface_profile="pcb_soldermask")
-    die_mat = mats.get("Silicon_Mirror_Die", (0.045, 0.052, 0.068, 1.0), metallic=0.92, roughness=0.06, f82_tint=(0.76, 0.84, 0.96, 1.0), coat=0.65, coat_roughness=0.04, surface_profile="glass_optical")
-    ram_mat = mats.get("LPDDR5_Die_Matte", (0.024, 0.025, 0.028, 1.0), metallic=0.0, roughness=0.48, specular_ior_level=0.28, surface_profile="ic_epoxy")
-    gold_mat = mats.get("Gold_ENIG_Pin", (0.94, 0.75, 0.30, 1.0), metallic=1.0, roughness=0.14, surface_profile="gold_plated")
-    solder_mat = mats.get("Solder_Tin", (0.76, 0.78, 0.81, 1.0), metallic=1.0, roughness=0.20, surface_profile="solder_reflow")
+    sub_mat = mats.get("SoC_Substrate_Black", (0.012, 0.014, 0.017, 1.0), metallic=0.0, roughness=0.68, ior=1.48, specular_ior_level=0.16, coat=0.0, surface_profile="pcb_soldermask")
+    die_mat = mats.get("Silicon_Mirror_Die", (0.240, 0.270, 0.340, 1.0), metallic=0.96, roughness=0.05, f82_tint=(0.74, 0.78, 0.86, 1.0), coat=0.75, coat_roughness=0.025, surface_profile="silicon_mirror")
+    ram_mat = mats.get("LPDDR5_Die_Matte", (0.011, 0.012, 0.014, 1.0), metallic=0.0, roughness=0.78, ior=1.48, specular_ior_level=0.11, coat=0.0, sheen=0.0, surface_profile="ic_epoxy")
+    gold_mat = mats.get("Gold_ENIG_Pin", (0.94, 0.75, 0.30, 1.0), metallic=1.0, roughness=0.13, surface_profile="gold_plated")
+    solder_mat = mats.get("Solder_Tin", (0.76, 0.78, 0.81, 1.0), metallic=1.0, roughness=0.14, surface_profile="solder_reflow")
 
     # Gold corner BGA alignment ring + matte-black organic package substrate
     fpb._cbox("Substrate", 0.0, 0.0, 0.25, sx, sy, 1.15, parent, col, sub_mat, bevel=0.15)
@@ -474,10 +474,10 @@ def _build_modular_ssd_card(comp: Dict[str, Any], col, mats, fpb):
     cx, cy, z0 = comp["pos_mm"]
     sx, sy, sz = comp["bbox_mm"]
     parent = fpb._make_parent(comp["name"], (cx, cy, z0), col)
-    pcb_blk = mats.get("SSD_PCB_Black", (0.018, 0.020, 0.024, 1.0), metallic=0.0, roughness=0.38, surface_profile="pcb_soldermask")
-    nand_mat = mats.get("NAND_Epoxy_Matte", (0.022, 0.023, 0.026, 1.0), metallic=0.0, roughness=0.56, specular_ior_level=0.25, surface_profile="ic_epoxy")
-    gold_mat = mats.get("Gold_ENIG_Pin", (0.94, 0.75, 0.30, 1.0), metallic=1.0, roughness=0.14, surface_profile="gold_plated")
-    steel_mat = mats.get("Steel_Bracket", (0.68, 0.70, 0.74, 1.0), metallic=1.0, roughness=0.22, surface_profile="metal_brushed")
+    pcb_blk = mats.get("SSD_PCB_Black", (0.012, 0.014, 0.017, 1.0), metallic=0.0, roughness=0.68, ior=1.48, specular_ior_level=0.16, coat=0.0, surface_profile="pcb_soldermask")
+    nand_mat = mats.get("NAND_Epoxy_Matte", (0.011, 0.012, 0.014, 1.0), metallic=0.0, roughness=0.78, ior=1.48, specular_ior_level=0.11, coat=0.0, sheen=0.0, surface_profile="ic_epoxy")
+    gold_mat = mats.get("Gold_ENIG_Pin", (0.94, 0.75, 0.30, 1.0), metallic=1.0, roughness=0.13, surface_profile="gold_plated")
+    steel_mat = mats.get("Steel_Bracket", (0.68, 0.70, 0.74, 1.0), metallic=1.0, roughness=0.24, anisotropic=0.65, surface_profile="brushed_metal")
 
     fpb._cbox("SSD_Board", 0.0, 0.0, 1.0, sx, sy, 1.0, parent, col, pcb_blk, bevel=0.12)
     fpb._cbox("NAND_Die_A", 0.0, 4.5, 2.0, 13.5, 10.5, 1.05, parent, col, nand_mat, bevel=0.10)
@@ -549,9 +549,33 @@ def build_and_render_apple_hub(
         add_backdrop=True,
         hdri_path=hdri_path,
         hdri_rotation_deg=52.0,
-        exposure=-0.76 if (hdri_path and hdri_path.exists()) else -0.32,
+        exposure=-0.94 if (hdri_path and hdri_path.exists()) else -0.42,
         mood="cinematic_dark",
     )
+    # Calibrate studio lights for bright bead-blasted silver aluminum + specular-only reflection card (diffuse_factor=0 -> zero PCB blow-out!)
+    for lobj in bpy.data.objects:
+        if lobj.type == "LIGHT":
+            if "Key" in lobj.name:
+                lobj.data.energy *= 0.58
+            elif "Rim" in lobj.name:
+                lobj.data.energy *= 0.70
+    spec_ld = bpy.data.lights.new("Silicon_SpecStrip_Data", type="AREA")
+    spec_ld.shape = "RECTANGLE"
+    spec_ld.size = 0.14
+    spec_ld.size_y = 0.055
+    spec_ld.energy = 0.40
+    spec_ld.color = (0.82, 0.90, 1.0)
+    if hasattr(spec_ld, "diffuse_factor"):
+        spec_ld.diffuse_factor = 0.0
+    if hasattr(spec_ld, "specular_factor"):
+        spec_ld.specular_factor = 1.0
+    if hasattr(spec_ld, "spread"):
+        spec_ld.spread = math.radians(42.0)
+    spec_obj = bpy.data.objects.new("Silicon_SpecStrip", spec_ld)
+    spec_obj.location = (-0.042, 0.138, 0.275)
+    from mathutils import Vector as _Vec  # type: ignore
+    spec_obj.rotation_euler = (_Vec((-0.004, -0.018, 0.019)) - spec_obj.location).to_track_quat("-Z", "Y").to_euler()
+    scene.collection.objects.link(spec_obj)
 
     col_unibody = bpy.data.collections.new("01_Unibody_Monolith_And_Plinth")
     col_ext_monolith = bpy.data.collections.new("02_Unibody_Seamless_Exterior")
@@ -562,14 +586,14 @@ def build_and_render_apple_hub(
     mats = fpb.FineMaterialBank(texture_paths=tex_map)
     recipes = fpb.load_recipes()
 
-    # Apple Natural Bead-Blasted Silver Anodized Aluminum (fine ceramic micro-blast, silky satin!)
-    apple_silver = mats.get("Apple_Unibody_Silver", (0.640, 0.655, 0.672, 1.0), metallic=0.90, roughness=0.31, f82_tint=(0.90, 0.92, 0.95, 1.0), anisotropic=0.14, surface_profile="metal_anodized")
-    apple_chamfer = mats.get("Apple_Port_Chamfer", (0.800, 0.815, 0.835, 1.0), metallic=1.0, roughness=0.16, f82_tint=(0.95, 0.97, 1.0, 1.0), surface_profile="metal_brushed")
-    plinth_black = mats.get("Apple_Plinth_MatteBlack", (0.014, 0.015, 0.018, 1.0), metallic=0.0, roughness=0.66, specular_ior_level=0.22, surface_profile="polymer_matte")
-    port_cavity = mats.get("Apple_Port_DarkCavity", (0.008, 0.009, 0.011, 1.0), metallic=0.0, roughness=0.80, surface_profile="polymer_matte")
-    led_white = mats.get("Apple_Pinpoint_LED", (0.98, 0.99, 1.0, 1.0), roughness=0.10, emission=(1.0, 0.98, 0.95, 1.0), emission_strength=5.5, surface_profile="led_emissive")
-    fpc_black = mats.get("Apple_FPC_MatteBlack", (0.022, 0.023, 0.027, 1.0), metallic=0.0, roughness=0.36, coat=0.20, surface_profile="polymer_satin")
-    bracket_steel = mats.get("Apple_B2B_Bracket", (0.68, 0.70, 0.74, 1.0), metallic=1.0, roughness=0.20, surface_profile="metal_brushed")
+    # 6-Tier Reflectance-Stratified Materials: Isotropic bead-blasted silver (T2, zero radial pinch!) vs Diamond-cut chamfer (T4) vs Matte plinth/FPC (T1) vs Brushed bracket (T3)
+    apple_silver = mats.get("Apple_Unibody_Silver", (0.580, 0.600, 0.620, 1.0), metallic=0.94, roughness=0.35, f82_tint=(0.90, 0.92, 0.95, 1.0), anisotropic=0.0, surface_profile="anodized_alu")
+    apple_chamfer = mats.get("Apple_Port_Chamfer", (0.800, 0.815, 0.835, 1.0), metallic=1.0, roughness=0.12, f82_tint=(0.95, 0.97, 1.0, 1.0), surface_profile="gold_plated")
+    plinth_black = mats.get("Apple_Plinth_MatteBlack", (0.014, 0.015, 0.018, 1.0), metallic=0.0, roughness=0.74, specular_ior_level=0.14, coat=0.0, surface_profile="polymer_matte")
+    port_cavity = mats.get("Apple_Port_DarkCavity", (0.008, 0.009, 0.011, 1.0), metallic=0.0, roughness=0.88, specular_ior_level=0.08, coat=0.0, surface_profile="rubber_matte")
+    led_white = mats.get("Apple_Pinpoint_LED", (0.98, 0.99, 1.0, 1.0), roughness=0.08, emission=(1.0, 0.98, 0.95, 1.0), emission_strength=5.5, surface_profile="led_emissive")
+    fpc_black = mats.get("Apple_FPC_MatteBlack", (0.020, 0.021, 0.025, 1.0), metallic=0.0, roughness=0.58, specular_ior_level=0.20, coat=0.0, surface_profile="polymer_matte")
+    bracket_steel = mats.get("Apple_B2B_Bracket", (0.68, 0.70, 0.74, 1.0), metallic=1.0, roughness=0.24, anisotropic=0.65, surface_profile="brushed_metal")
 
     # 1. RECESSED 360-DEG FLOATING MATTE-BLACK CIRCULAR THERMAL PLINTH (Z = 0.0..7.0 mm, Ø 96 mm -> iconic floating shadow gap!)
     p_base = fpb._make_parent("Unibody_Base_Root", (0.0, 0.0, 0.0), col_unibody)
@@ -653,6 +677,7 @@ def build_and_render_apple_hub(
 
     if do_render:
         # View 1: Seamless Apple Unibody Exterior Hero (80mm telephoto, poised floating 360° shadow plinth + generous Ku negative space!)
+        spec_obj.hide_render = True
         col_open_wall.hide_render = True
         col_open_wall.hide_viewport = True
         col_ext_monolith.hide_render = False
@@ -667,6 +692,7 @@ def build_and_render_apple_hub(
         renders["exterior"] = str(p_ext)
 
         # View 2: iFixit-Style Open Internal View (seamless shell swapped for open lower wall -> matte-black PCB, blower, copper fin-stack, SoC, SSD & brass traces!)
+        spec_obj.hide_render = False
         col_ext_monolith.hide_render = True
         col_ext_monolith.hide_viewport = True
         col_open_wall.hide_render = False

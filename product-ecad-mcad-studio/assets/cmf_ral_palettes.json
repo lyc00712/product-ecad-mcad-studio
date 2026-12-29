@@ -17,29 +17,29 @@
   },
   "industrial_chassis_palettes": {
     "space_black_hard_anodized": {
-      "ral_ref": "RAL 7021 / 9005 Dark Graphite",
-      "linear_rgba": [0.048, 0.052, 0.059, 1.0],
+      "ral_ref": "RAL 7021 / 9005 Dark Graphite (Bead-Blasted Hard Anodized, Tier 2)",
+      "linear_rgba": [0.046, 0.050, 0.057, 1.0],
       "metallic": 0.88,
-      "roughness": 0.30,
-      "anisotropic": 0.36,
+      "roughness": 0.40,
+      "anisotropic": 0.18,
       "f82_tint": [0.84, 0.87, 0.92, 1.0],
       "lrv_pct": 6.5
     },
     "gunmetal_cnc_endplate": {
-      "ral_ref": "RAL 7016 Anthracite Grey",
+      "ral_ref": "RAL 7016 Anthracite Grey (Matte Bead-Blasted Endplate, Tier 2)",
       "linear_rgba": [0.032, 0.035, 0.041, 1.0],
       "metallic": 0.84,
-      "roughness": 0.34,
-      "anisotropic": 0.28,
+      "roughness": 0.44,
+      "anisotropic": 0.14,
       "f82_tint": [0.80, 0.84, 0.90, 1.0],
       "lrv_pct": 4.8
     },
     "diamond_cut_silver_chamfer": {
-      "ral_ref": "Raw Machined AL6061-T6",
+      "ral_ref": "Raw Machined AL6061-T6 (Tier 4 Catchlight)",
       "linear_rgba": [0.76, 0.78, 0.81, 1.0],
       "metallic": 1.0,
-      "roughness": 0.14,
-      "anisotropic": 0.22,
+      "roughness": 0.11,
+      "anisotropic": 0.20,
       "f82_tint": [0.95, 0.96, 0.99, 1.0],
       "lrv_pct": 78.0
     },
@@ -70,69 +70,79 @@
   },
   "authentic_electronics_colors": {
     "pcb_solder_mask_taiyo_green": {
-      "notes": "Deep olive-emerald LPI solder mask; bare FR-4 darker, copper-backed areas shift warmer pine-olive",
+      "notes": "Matte granular Taiyo PSR-4000 deep olive-emerald LPI solder mask (zero plastic clearcoat; exposed pads/traces pop with crisp metallic sheen)",
       "bare_srgb": [8, 30, 17],
       "copper_pour_srgb": [15, 48, 26],
       "copper_trace_srgb": [26, 70, 36],
-      "subsurface_weight": 0.05,
-      "roughness_range": [0.18, 0.34],
-      "coat_weight": 0.24
+      "subsurface_weight": 0.03,
+      "roughness_range": [0.56, 0.72],
+      "specular_ior_level": 0.21,
+      "coat_weight": 0.0
     },
     "pcb_solder_mask_matte_black": {
-      "notes": "Industrial matte-black ENIG PCBA; subtle graphite sheen over copper pours",
-      "bare_srgb": [15, 17, 20],
-      "copper_pour_srgb": [23, 26, 31],
-      "copper_trace_srgb": [33, 37, 44],
+      "notes": "True matte granular black ENIG logic board solder mask (zero clearcoat; ultra-high reflectance contrast against exposed 3D brass traces & ENIG pads)",
+      "bare_srgb": [14, 16, 19],
+      "copper_pour_srgb": [21, 24, 29],
+      "copper_trace_srgb": [30, 34, 41],
       "subsurface_weight": 0.0,
-      "roughness_range": [0.30, 0.46],
-      "coat_weight": 0.10
+      "roughness_range": [0.60, 0.74],
+      "specular_ior_level": 0.17,
+      "coat_weight": 0.0
     },
     "pcb_fr4_woven_edge": {
-      "notes": "Warm amber-tan cut fiberglass laminate edge",
+      "notes": "Ultra-matte dry woven amber-tan cut fiberglass laminate edge (Tier 0)",
       "linear_rgba": [0.34, 0.285, 0.145, 1.0],
-      "roughness": 0.70
+      "roughness": 0.82,
+      "specular_ior_level": 0.12
     },
     "ic_silica_epoxy_matte": {
-      "notes": "Heavy matte charcoal-graphite IC molding compound (never glossy plastic)",
-      "linear_rgba": [0.020, 0.021, 0.024, 1.0],
-      "roughness": 0.58,
-      "specular_ior_level": 0.25
+      "notes": "Granular matte charcoal silica-filled IC EMC (70-90% fused silica powder; Voronoi+Noise micro-grit, zero plastic glare, Tier 1)",
+      "linear_rgba": [0.022, 0.024, 0.027, 1.0],
+      "roughness": 0.74,
+      "specular_ior_level": 0.14,
+      "coat_weight": 0.0
     },
     "mov_cobalt_dipped_epoxy": {
-      "notes": "Deep industrial cobalt-slate MOV varistor (14D471K), never baby pastel blue",
-      "linear_rgba": [0.032, 0.112, 0.345, 1.0],
-      "roughness": 0.34,
-      "coat_weight": 0.28
+      "notes": "Glossy dipped-epoxy industrial cobalt MOV varistor (14D471K — Tier 5 glossy contrast against matte PCB/IC)",
+      "linear_rgba": [0.026, 0.098, 0.320, 1.0],
+      "roughness": 0.26,
+      "specular_ior_level": 0.48,
+      "coat_weight": 0.45
     },
     "mkp_x2_ochre_polypropylene": {
-      "notes": "Muted warm industrial mustard-ivory polypropylene safety capacitor box",
+      "notes": "Matte VDI-27 textured mustard-ivory polypropylene safety capacitor box (Tier 1)",
       "linear_rgba": [0.46, 0.385, 0.195, 1.0],
-      "roughness": 0.44,
-      "specular_ior_level": 0.34
+      "roughness": 0.60,
+      "specular_ior_level": 0.20,
+      "coat_weight": 0.0
     },
     "electrolytic_nichicon_navy": {
-      "notes": "Deep midnight-navy PET shrink sleeve with subtle satin clearcoat",
+      "notes": "Glossy midnight-navy PET heat-shrink sleeve (Tier 5 contrast next to matte PCB & brushed aluminum top cap)",
       "linear_rgba": [0.014, 0.042, 0.148, 1.0],
-      "roughness": 0.28,
-      "coat_weight": 0.32
+      "roughness": 0.20,
+      "specular_ior_level": 0.50,
+      "coat_weight": 0.52
     },
     "songle_relay_deep_pbt": {
-      "notes": "Dense industrial cobalt-blue PBT relay case",
+      "notes": "Matte-satin VDI-27 industrial cobalt-blue PBT relay case (Tier 1-2)",
       "linear_rgba": [0.014, 0.142, 0.420, 1.0],
-      "roughness": 0.40,
-      "specular_ior_level": 0.34
+      "roughness": 0.56,
+      "specular_ior_level": 0.22,
+      "coat_weight": 0.0
     },
     "kapton_amber_transformer_tape": {
-      "notes": "Deep translucent amber-mustard polyimide/polyester insulation tape",
+      "notes": "High-gloss translucent amber-mustard polyimide insulation tape (Tier 5 optical film)",
       "linear_rgba": [0.56, 0.355, 0.048, 1.0],
-      "roughness": 0.22,
-      "coat_weight": 0.48
+      "roughness": 0.15,
+      "specular_ior_level": 0.54,
+      "coat_weight": 0.68
     },
     "mnzn_sintered_ferrite": {
-      "notes": "Dark porous charcoal sintered Mn-Zn ferrite core",
+      "notes": "Ultra-matte porous charcoal powder-sintered Mn-Zn ferrite core (Tier 0 light absorber)",
       "linear_rgba": [0.036, 0.038, 0.042, 1.0],
-      "roughness": 0.66,
-      "specular_ior_level": 0.26
+      "roughness": 0.84,
+      "specular_ior_level": 0.09,
+      "coat_weight": 0.0
     },
     "industrial_bare_copper": {
       "notes": "Warm rich reddish-amber electrical C1100 copper busbar",

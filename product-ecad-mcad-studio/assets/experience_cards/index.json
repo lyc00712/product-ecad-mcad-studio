@@ -263,6 +263,26 @@
       "rawChars": 1159,
       "rawTokens": 348,
       "withinBudget": true
+    },
+    {
+      "id": "matte-granular-and-reflectance-tiers",
+      "file": "matte-granular-and-reflectance-tiers.md",
+      "title": "Granular Matte IC/PCB & 6-Tier Reflectance",
+      "applicableDomains": [
+        "ic_emc_matte_grain",
+        "matte_pcb_soldermask",
+        "reflectance_stratification",
+        "anti_plastic_shaders",
+        "voronoi_micro_surface"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/01_components/ic_tqfp100_mcu_solder_macro.jpg",
+        "assets/reference_gallery/02_pcb_interconnects/oshw_black_enig_usbhub_pcba.jpg",
+        "assets/reference_gallery/04_structural_enclosures/oshw_alu_hub_isometric_finish.jpg"
+      ],
+      "rawChars": 1155,
+      "rawTokens": 347,
+      "withinBudget": true
     }
   ]
 }

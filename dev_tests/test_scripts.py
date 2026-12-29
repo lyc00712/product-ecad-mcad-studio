@@ -496,6 +496,35 @@ def test_textures_and_bridges(tmp: Path) -> List[Dict[str, Any]]:
     )
     cases.append({"test": "v20_aesthetics_apple_hub_zero_errors_and_everyday_vessels", "passed": ok_v20, "apple_summary": r_as.get("summary")})
 
+    # 13. v2.1.0 Granular matte IC/PCB surfaces & 6-tier anti-convergence reflectance stratification
+    pbr_v21 = json.loads((SKILL_DIR / "assets" / "pbr_physical_table.json").read_text(encoding="utf-8"))
+    cmf_v21 = json.loads((SKILL_DIR / "assets" / "cmf_ral_palettes.json").read_text(encoding="utf-8"))
+    tiers = pbr_v21.get("reflectance_tiers") or {}
+    ep = pbr_v21.get("electronics_presets") or {}
+    ae = cmf_v21.get("authentic_electronics_colors") or {}
+    # Verify wide roughness & specular spread across presets (anti-convergence!)
+    diel_specs = [v["specular_ior_level"] for v in ep.values() if "specular_ior_level" in v]
+    all_r_lo = [v["roughness_range"][0] for v in ep.values() if "roughness_range" in v]
+    all_r_hi = [v["roughness_range"][1] for v in ep.values() if "roughness_range" in v]
+    ok_v21 = (
+        len([k for k in tiers if k.startswith("tier_")]) == 6
+        and ep.get("Body_Epoxy_Matte", {}).get("specular_ior_level", 1.0) <= 0.16
+        and ep.get("Body_Epoxy_Matte", {}).get("roughness_range", [0, 0])[0] >= 0.64
+        and ep.get("Body_Epoxy_Matte", {}).get("coat_weight", 1.0) == 0.0
+        and ep.get("PCB_SolderMask_Matte", {}).get("coat_weight", 1.0) == 0.0
+        and ep.get("PCB_SolderMask_Matte", {}).get("roughness_range", [0, 0])[0] >= 0.56
+        and ae.get("pcb_solder_mask_matte_black", {}).get("coat_weight", 1.0) == 0.0
+        and ae.get("pcb_solder_mask_taiyo_green", {}).get("coat_weight", 1.0) == 0.0
+        and (max(all_r_hi) - min(all_r_lo)) >= 0.75
+        and (max(diel_specs) - min(diel_specs)) >= 0.38
+    )
+    cases.append({
+        "test": "v21_granular_matte_ic_pcb_and_6tier_reflectance_stratification",
+        "passed": ok_v21,
+        "roughness_span": round(max(all_r_hi) - min(all_r_lo), 3) if all_r_hi else 0.0,
+        "specular_span": round(max(diel_specs) - min(diel_specs), 3) if diel_specs else 0.0,
+    })
+
     return cases
 
 

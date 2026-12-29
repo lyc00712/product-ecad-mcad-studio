@@ -51,11 +51,13 @@ def generate_pcb_textures(
     px_per_mm: int = 14,
     solder_mask_color: str = "green",
     pad_finish: str = "enig",
+    solder_mask_finish: str = "matte",
 ) -> Dict[str, Any]:
     pil = _load_pil()
     if pil is None:
         return {"ok": False, "reason": "pillow_not_installed", "install_hint": "pip install pillow"}
     Image, ImageDraw, ImageFont = pil
+    from PIL import ImageChops  # type: ignore
 
     pcx, pcy, _ = [float(v) for v in pcb_info["center_mm"]]
     psx, psy, _ = [float(v) for v in pcb_info["size_mm"]]
@@ -85,10 +87,17 @@ def generate_pcb_textures(
     silk_white = (224, 228, 232, 255)
     slot_dark = (10, 12, 14, 255)
 
+    # Matte granular dry-film LPI solder mask roughness defaults (v2.1.0 anti-gloss!)
+    matte_mask = solder_mask_finish.strip().lower() != "satin"
+    r_bare = 184 if matte_mask else 112    # ~0.72 matte bare FR-4 vs 0.44 satin
+    r_pour = 158 if matte_mask else 84     # ~0.62 matte copper-backed pour vs 0.33 satin
+    r_trace = 148 if matte_mask else 74    # ~0.58 matte covered trace vs 0.29 satin
+    r_silk = 204                           # ~0.80 chalky matte white epoxy silkscreen
+
     # 4 PBR maps: Color (RGBA), Metallic (L), Roughness (L), Bump/Height (L)
     img_c = Image.new("RGBA", (w, h), mask_bare)
     img_m = Image.new("L", (w, h), 0)
-    img_r = Image.new("L", (w, h), 108)  # bare FR-4 dielectric roughness (~0.42)
+    img_r = Image.new("L", (w, h), r_bare)
     img_b = Image.new("L", (w, h), 96)   # base FR-4 height
 
     dc = ImageDraw.Draw(img_c)
@@ -121,23 +130,23 @@ def generate_pcb_textures(
         dc.line(pts, fill=mask_bare, width=moat_w, joint="curve")
         db.line(pts, fill=84, width=moat_w, joint="curve")
         if exposed_metal:
-            # Solder-mask-opened raw brass / ENIG copper surface trace (Metallic=1.0, low roughness, high relief!)
+            # Solder-mask-opened raw brass / ENIG copper surface trace (Tier 4: Metallic=1.0, crisp low roughness!)
             mcol = (218, 174, 78, 255) if brass_tint else (204, 126, 66, 255)
             dc.line(pts, fill=mcol, width=pw, joint="curve")
             dm.line(pts, fill=255, width=pw, joint="curve")
-            dr.line(pts, fill=44, width=pw, joint="curve")
+            dr.line(pts, fill=36, width=pw, joint="curve")
             db.line(pts, fill=216, width=pw, joint="curve")
             # Teardrop circular end-caps for realistic PCB copper-to-pad junction
             tr_r = max(2, int(round(pw * 0.68)))
             for ex, ey in (pts[0], pts[-1]):
                 dc.ellipse((ex - tr_r, ey - tr_r, ex + tr_r, ey + tr_r), fill=mcol)
                 dm.ellipse((ex - tr_r, ey - tr_r, ex + tr_r, ey + tr_r), fill=255)
-                dr.ellipse((ex - tr_r, ey - tr_r, ex + tr_r, ey + tr_r), fill=44)
+                dr.ellipse((ex - tr_r, ey - tr_r, ex + tr_r, ey + tr_r), fill=36)
                 db.ellipse((ex - tr_r, ey - tr_r, ex + tr_r, ey + tr_r), fill=218)
         else:
-            # Raised copper trace underneath translucent solder mask
+            # Raised copper trace underneath matte LPI solder mask
             dc.line(pts, fill=trace_rgb, width=pw, joint="curve")
-            dr.line(pts, fill=72, width=pw, joint="curve")
+            dr.line(pts, fill=r_trace, width=pw, joint="curve")
             db.line(pts, fill=182, width=pw, joint="curve")
 
     def _draw_test_pad(x_mm: float, y_mm: float, d_mm: float = 1.35):
@@ -239,7 +248,7 @@ def generate_pcb_textures(
     for zx, zy, zsx, zsy in pour_zones:
         zb = _rect_mm(zx, zy, zsx, zsy)
         dc.rounded_rectangle(zb, radius=max(4, int(1.2 * px_per_mm)), fill=pour_rgb)
-        dr.rounded_rectangle(zb, radius=max(4, int(1.2 * px_per_mm)), fill=78)
+        dr.rounded_rectangle(zb, radius=max(4, int(1.2 * px_per_mm)), fill=r_pour)
         db.rounded_rectangle(zb, radius=max(4, int(1.2 * px_per_mm)), fill=152)
 
     # 2. Perimeter GND stitching via fence + optical fiducials + corner plated mounting holes
@@ -377,10 +386,10 @@ def generate_pcb_textures(
             ang = vi * math.pi / 3.0
             _draw_via(mx + 2.1 * math.cos(ang), my + 2.1 * math.sin(ang), od_mm=0.55, drill_mm=0.28)
 
-    # 4. Crisp board perimeter silkscreen
+    # 4. Crisp board perimeter silkscreen (chalky matte epoxy ink)
     b_ins = max(4, int(round(0.6 * px_per_mm)))
     dc.rectangle((b_ins, b_ins, w - b_ins - 1, h - b_ins - 1), outline=silk_white, width=max(2, int(0.18 * px_per_mm)))
-    dr.rectangle((b_ins, b_ins, w - b_ins - 1, h - b_ins - 1), outline=162, width=max(2, int(0.18 * px_per_mm)))
+    dr.rectangle((b_ins, b_ins, w - b_ins - 1, h - b_ins - 1), outline=r_silk, width=max(2, int(0.18 * px_per_mm)))
 
     # 5. Component footprints, true metallic pads, Pin-1 / '+' marks, and crisp non-occluded ref silkscreen
     font_ref = _get_font(ImageFont, max(14, int(2.2 * px_per_mm)))
@@ -395,7 +404,7 @@ def generate_pcb_textures(
         # Courtyard silkscreen outline slightly outside body
         pad_box = _rect_mm(cx, cy, sx + 0.85, sy + 0.85)
         dc.rectangle(pad_box, outline=silk_white, width=max(1, int(0.14 * px_per_mm)))
-        dr.rectangle(pad_box, outline=162, width=max(1, int(0.14 * px_per_mm)))
+        dr.rectangle(pad_box, outline=r_silk, width=max(1, int(0.14 * px_per_mm)))
         db.rectangle(pad_box, outline=182, width=max(1, int(0.14 * px_per_mm)))
 
         # Draw true physical metallic pads per package family
@@ -497,16 +506,29 @@ def generate_pcb_textures(
         tx = max(12, min(w - 86, tx))
         ty = max(12, min(h - 28, ty))
         dc.text((tx, ty), ref, fill=silk_white, font=fnt)
-        dr.text((tx, ty), ref, fill=162, font=fnt)
+        dr.text((tx, ty), ref, fill=r_silk, font=fnt)
         db.text((tx, ty), ref, fill=186, font=fnt)
 
     # Board title & revision block
     f_title = _get_font(ImageFont, max(15, int(2.2 * px_per_mm)))
     bx, by = _to_px(x_min + 12.0, y_min + 4.8)
-    title_str = str(pcb_info.get("title_text") or f"{pname} REV1.6  FR4-1.6mm ENIG")
+    title_str = str(pcb_info.get("title_text") or f"{pname} REV2.1  FR4-1.6mm MATTE-ENIG")
     dc.text((bx, by), title_str, fill=silk_white, font=f_title)
-    dr.text((bx, by), title_str, fill=162, font=f_title)
+    dr.text((bx, by), title_str, fill=r_silk, font=f_title)
     db.text((bx, by), title_str, fill=186, font=f_title)
+
+    # 6. Inject high-frequency matte granular micro-texture into non-metallic solder-mask regions only!
+    if matte_mask:
+        try:
+            grain = Image.effect_noise((w, h), 28.0)
+            # Zero-centered micro-grain modulation on roughness (±14) and bump (±18) ONLY where Metallic == 0
+            r_noisy = ImageChops.blend(img_r, grain, 0.16)
+            b_noisy = ImageChops.blend(img_b, grain, 0.24)
+            # Composite keeps crisp low-roughness metallic pads/brass traces untouched!
+            img_r = Image.composite(img_r, r_noisy, img_m)
+            img_b = Image.composite(img_b, b_noisy, img_m)
+        except Exception:
+            pass
 
     out_dir.mkdir(parents=True, exist_ok=True)
     slug = pname.lower()

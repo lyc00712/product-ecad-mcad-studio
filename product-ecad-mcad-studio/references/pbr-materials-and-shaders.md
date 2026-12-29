@@ -40,15 +40,15 @@ A flat scalar `Principled BSDF` (`Base Color = constant`, `Roughness = constant`
 
 | Electronics Material | Linear sRGB Albedo | Measured `IOR` | `Specular IOR Level` | `Roughness` Band | OpenPBR Layer / Micro-Surface |
 |---|---|---|---|---|---|
-| **IC Transfer-Mold Epoxy** | `(0.032, 0.034, 0.038)` | `1.54` | `0.34` | `0.48 – 0.64` | High-freq silica micro-grain bump (`Scale ~2200`, `Strength ~0.07`) + AO |
-| **Sintered Mn-Zn Ferrite** | `(0.068, 0.072, 0.080)` | `1.65` | `0.32` | `0.58 – 0.74` | `Metallic = 0.08`, porous ceramic-powder dual noise bump |
-| **MLCC Ceramic (BaTiO3)** | `(0.620, 0.430, 0.210)` | `1.50` | `0.46` | `0.22 – 0.34` | Glazed `Coat Weight = 0.42`, `Coat Roughness = 0.14` |
-| **Alumina Substrate ($Al_2O_3$)** | `(0.860, 0.850, 0.810)` | `1.50` | `0.36` | `0.52 – 0.66` | Chalky micro-ceramic bump, zero glossy plastic coat |
-| **Nylon PA66 / PBT / PC / PP** | Part color | `PP 1.492` / `PC 1.585` / `PVC 1.542` | `0.38 – 0.42` | `0.42 – 0.58` | Injection-mold EDM micro-grain (VDI-27), never mirror-smooth |
-| **Rubber / Silicone Elastomer** | `(0.023, 0.023, 0.025)` | `1.50` | `0.28` | `0.72 – 0.86` | `Sheen Weight = 0.18` (dust micro-scatter), fine matte grain |
-| **PCB Solder Mask (FR-4 Resin)** | Deep green/black | `1.52` | `0.48` | `0.26 – 0.38` | `Coat Weight = 0.32`, `Coat Roughness = 0.18` + faint fiberglass weave bump |
-| **Borosilicate Glass / Sapphire** | `(0.988, 0.992, 0.985)` | `1.52` / `1.768` | `0.50` | `0.02 – 0.06` | `Transmission Weight = 0.95–1.0` (or tinted AR `Coat = 0.90` on camera lenses) |
-| **Polyimide Kapton / FPC** | `(0.830, 0.288, 0.036)` | `1.50` | `0.48` | `0.18 – 0.28` | Translucent amber coat (`Coat Weight = 0.45`, `Coat Roughness = 0.12`) |
+| **IC Transfer-Mold Epoxy (EMC)** | `(0.022, 0.024, 0.027)` | `1.50` | `0.14` | `0.64 – 0.82` | **Tier 1 Granular**: `Voronoi F1` silica grit (`Scale 5200`) + `Noise` (`Bump 0.26`), `Coat = 0.0`, `Sheen = 0.08`, ±9% silica micro-speckle |
+| **Sintered Mn-Zn Ferrite** | `(0.042, 0.045, 0.050)` | `1.56` | `0.09` | `0.76 – 0.92` | **Tier 0 Ultra-Matte**: `Metallic = 0.02`, coarse `Voronoi F1` (`2600`) + `Noise` (`Bump 0.36`), `Coat = 0.0` |
+| **MLCC Ceramic (BaTiO3)** | `(0.560, 0.370, 0.180)` | `1.54` | `0.52` | `0.18 – 0.28` | **Tier 5 Glazed Contrast**: fired glaze `Coat Weight = 0.55`, `Coat Roughness = 0.10` |
+| **Alumina Substrate ($Al_2O_3$)** | `(0.820, 0.810, 0.770)` | `1.50` | `0.16` | `0.64 – 0.82` | **Tier 1 Chalky Matte**: `Voronoi F1` (`3800`) + `Noise` micro-grain, `Coat = 0.0` |
+| **Nylon PA66 / PBT / MKP (VDI-27)** | Part color | `1.50` | `0.18` | `0.56 – 0.74` | **Tier 1 EDM Matte**: `Voronoi F1` (`3400`) + `Noise` spark-eroded micro-grain (`Bump 0.19`), `Coat = 0.0` |
+| **Rubber / Silicone Elastomer** | `(0.020, 0.020, 0.022)` | `1.46` | `0.08` | `0.80 – 0.94` | **Tier 0 Absorber**: `Sheen Weight = 0.28`, fine micro-pebble grain, `Coat = 0.0` |
+| **PCB Solder Mask (Matte LPI)** | Deep green/black | `1.48` | `0.17 – 0.21` | `0.58 – 0.74` | **Tier 1 Matte Granular**: `Coat = 0.0`, `Voronoi F1` (`4800`) + `Noise` bump masked by `(1 - Metallic)` so ENIG pads/brass traces (`R = 0.13–0.16, M = 1.0`) pop sharply |
+| **Borosilicate Glass / Sapphire** | `(0.988, 0.992, 0.985)` | `1.52` / `1.768` | `0.55` | `0.02 – 0.06` | **Tier 5 Optical**: `Transmission Weight = 0.95–1.0` (or tinted AR `Coat = 0.90` on camera lenses) |
+| **Polyimide Kapton / PET Sleeve** | Part color | `1.52` | `0.50 – 0.54` | `0.15 – 0.22` | **Tier 5 Glossy Film**: `Coat Weight = 0.52–0.68`, `Coat Roughness = 0.08–0.12` (deliberate glossy contrast against matte PCB/IC) |
 
 ---
 
@@ -71,4 +71,24 @@ Follow the physical energy-conserving layer stack from bottom to top—activate 
   - **NO -> `TEXTURE`**: Silkscreen typography, EIA resistor codes (`103`/`10R0`), IC laser markings, capacitor sleeves, PCB pad/trace masks -> author via Pillow `texture_gen.py` / `pcb_texture_gen.py` and combine ON TOP of procedural micro-roughness/bump so printed text still obeys physical light!
 - **Color-Space Iron Law**: Albedo/silkscreen PNGs = **`sRGB`**; Roughness, Metalness, Normal, Bump, AO maps = **`Non-Color`**.
 - **Object-Space Scale Hygiene**: Use `ShaderNodeTexCoord.Object` (in meters, matching Blender scene scale) when UVs are absent or heterogeneous so grain frequency stays physically consistent across `0805` SMD parts and `280 mm` chassis panels.
-- **Iterative Visual Critic Loop**: After rendering, audit 5 dimensions—(1) *plastic sheen / over-smoothness*, (2) *metallic reflection richness & warm/cool tint accuracy*, (3) *edge readability (bevel catchlights & AO crevices)*, (4) *text/silkscreen legibility without blow-out*, (5) *shadow grounding*—adjust parameters and re-render before sign-off.
+- **Iterative Visual Critic Loop**: After rendering, audit 6 dimensions—(1) *plastic sheen / over-smoothness on IC chips & housings*, (2) *matte granular PCB mask vs bright metallic pads/traces*, (3) *reflectance separation across adjacent materials (no uniform gloss)*, (4) *metallic reflection richness & warm/cool tint accuracy*, (5) *edge readability (bevel catchlights & AO crevices)*, (6) *shadow grounding & text legibility*—adjust parameters and re-render before sign-off.
+
+---
+
+## 5. Mandatory 6-Tier Reflectance Stratification & Granular Micro-Surface Anti-Plastic Protocol (`v2.1.0`)
+
+A major CG failure mode is **Reflectance Convergence (反光率趋同)**: leaving every dielectric near `Roughness 0.30–0.45` and `Specular IOR Level 0.35–0.48` makes IC chips, PCB solder mask, ferrite cores, relays, and housings all catch the same broad vinyl-like highlight. **Every assembly MUST separate adjacent surfaces across the 6 physical tiers** (`assets/pbr_physical_table.json -> reflectance_tiers`):
+
+| Tier | Physical Surface Class | `Metallic` | `Roughness` | `Specular IOR` | `Coat` | Procedural Micro-Grain Recipe |
+|---|---|---:|---:|---:|---:|---|
+| **Tier 0** | Sintered Mn-Zn ferrite, rubber feet, raw unglazed clay, FR-4 cut edges | `0.0–0.02` | `0.76 – 0.94` | `0.07 – 0.12` | `0.0` | Coarse `Voronoi F1` (`2600–4200`) + `Noise`, `Bump 0.28–0.38`, `Sheen 0.12–0.28` |
+| **Tier 1** | **IC silica EMC packages** (SoC/QFN/QFP/BGA/NAND/LPDDR5), **matte LPI PCB solder mask**, VDI-27 PA66/PBT/MKP housings, alumina ceramic | `0.0` | `0.56 – 0.82` | `0.14 – 0.22` | `0.0` | Fine `Voronoi F1` silica/EDM grit (`3400–5200`) + `Noise` (`Detail 10–12`), `Bump 0.16–0.28`, subtle `±9%` mineral micro-speckle; **PCB grain masked by `(1 - Metallic)`** |
+| **Tier 2** | Bead-blasted anodized aluminum (Apple unibody / Space-Black chassis), matte ceramic glaze, oiled walnut | `0.86–0.94` (metal) / `0.0` (diel.) | `0.34 – 0.50` | `0.28 – 0.36` | `0.0–0.08` | Micro ceramic bead-blast `Voronoi` (`6400`) + `Noise`, `Bump 0.09–0.13` |
+| **Tier 3** | Brushed 304 stainless steel, CNC extruded AL6063 fins, nickel USB-C/EMI shields, bare copper busbars | `1.0` | `0.22 – 0.34` | F82 Tint | `0.0` | Directional stretched brushed streaks (`Anisotropic 0.55–0.82`) |
+| **Tier 4** | ENIG gold pads, **3D exposed brass PCB traces**, reflowed SAC305 solder fillets, diamond-cut chamfers | `1.0` | `0.10 – 0.19` | F82 Tint | `0.0` | Smooth reflow ripple or micro lathe (`Bump 0.018–0.032`) |
+| **Tier 5** | Bare mirror silicon compute die, borosilicate/OLED glass, dipped epoxy MOV, glossy Nichicon PET sleeve, amber Kapton tape, glazed MLCC | `0.94` (die) / `0.0` (diel.) | `0.03 – 0.24` | `0.46 – 0.80` | `0.40 – 0.85` | Minimal bump (`<= 0.02`), crisp specular reflection for deliberate visual contrast |
+
+### Why Granular Silica-EMC Requires `Voronoi F1` + `Noise` (Not Single Smooth Noise)
+- Real IC packages contain 70–90% fused silica mineral powder pressed in a matte EDM transfer mold; a single low-amplitude `Noise` node blurs into smooth satin plastic.
+- Blending **60% `ShaderNodeTexVoronoi(F1)`** (discrete mineral grains) with **40% high-detail `ShaderNodeTexNoise`** in Object-space meters, driving `Bump` (`Strength 0.24–0.28`), `Roughness` (`0.64–0.82`), and subtle `±9%` mineral albedo micro-speckle — combined with `Specular IOR Level = 0.14`, `Coat = 0.0`, and `Sheen = 0.08` — breaks up plastic glare completely and lets laser-etched IC tops read as powdery sandblasted matte ceramic-epoxy right next to mirror-polished silicon dies (`R = 0.045`) and bright ENIG brass traces (`R = 0.14`).
+- **Profile-Alias Guard**: `FineMaterialBank` canonicalizes `"metal_anodized" -> "anodized_alu"` and `"metal_brushed" -> "brushed_metal"` so no material silently skips procedural micro-surface wiring.

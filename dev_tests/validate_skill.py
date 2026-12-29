@@ -92,7 +92,7 @@ def run_validation() -> int:
 
     desc = str(fm.get("description", ""))
     record("description_length_valid", 1 <= len(desc) <= 1024, f"len={len(desc)} (limit 1..1024)")
-    record("version_2_0_0", str((fm.get("metadata") or {}).get("version")) == "2.0.0", f"metadata={fm.get('metadata')}")
+    record("version_2_1_0", str((fm.get("metadata") or {}).get("version")) == "2.1.0", f"metadata={fm.get('metadata')}")
 
     # 3. Check 18 reference files present
     refs = sorted((SKILL_DIR / "references").glob("*.md"))
@@ -121,7 +121,7 @@ def run_validation() -> int:
             toks = int(math.ceil(cjk * 0.6 + (len(txt) - cjk) * 0.3))
             if toks > 350:
                 over_budget.append(f"{card['file']}:{toks}>350")
-        record("cortico_experience_cards_le_350_tokens", len(ec_idx.get("cards", [])) >= 12 and not over_budget, f"cards={len(ec_idx.get('cards', []))}, over={over_budget}")
+        record("cortico_experience_cards_le_350_tokens", len(ec_idx.get("cards", [])) >= 13 and not over_budget, f"cards={len(ec_idx.get('cards', []))}, over={over_budget}")
     else:
         record("cortico_experience_cards_le_350_tokens", False, "missing experience_cards/index.json")
 

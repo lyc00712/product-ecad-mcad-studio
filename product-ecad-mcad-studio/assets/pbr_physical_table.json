@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.5.0",
+  "schema_version": "2.1.0",
   "provenance": {
     "source": "AntonPalmqvist/physically-based-api (deploy/v2/materials.json & lightsources.json)",
     "url": "https://github.com/AntonPalmqvist/physically-based-api",
@@ -688,103 +688,193 @@
       "surface_profile": "brushed_metal"
     },
     "Body_Epoxy_Matte": {
-      "ref": "Silica-filled IC transfer-mold epoxy",
+      "ref": "Silica-filled IC transfer-mold epoxy (70-90% fused silica EMC)",
+      "reflectance_tier": 1,
       "base_color_linear": [
-        0.032,
-        0.034,
-        0.038
+        0.022,
+        0.024,
+        0.027
       ],
       "metallic": 0.0,
-      "ior": 1.54,
-      "specular_ior_level": 0.34,
+      "ior": 1.50,
+      "specular_ior_level": 0.14,
+      "coat_weight": 0.0,
+      "sheen_weight": 0.0,
       "roughness_range": [
-        0.48,
-        0.64
+        0.64,
+        0.82
       ],
+      "granule_profile": "voronoi_silica_emc",
       "surface_profile": "ic_epoxy"
     },
     "Ferrite_MnZn_Dark": {
-      "ref": "Sintered Mn-Zn ferrite ceramic",
+      "ref": "Sintered Mn-Zn ferrite ceramic (porous powder-sintered)",
+      "reflectance_tier": 0,
       "base_color_linear": [
-        0.068,
-        0.072,
-        0.08
+        0.042,
+        0.045,
+        0.050
       ],
-      "metallic": 0.08,
-      "ior": 1.65,
-      "specular_ior_level": 0.32,
+      "metallic": 0.02,
+      "ior": 1.56,
+      "specular_ior_level": 0.09,
+      "coat_weight": 0.0,
+      "sheen_weight": 0.0,
+      "roughness_range": [
+        0.76,
+        0.92
+      ],
+      "granule_profile": "voronoi_sintered_grit",
+      "surface_profile": "ferrite_sintered"
+    },
+    "PCB_SolderMask_Matte": {
+      "ref": "Matte dry-film / LPI granular solder mask (Taiyo PSR-4000 matte black/green)",
+      "reflectance_tier": 1,
+      "base_color_linear": [
+        0.016,
+        0.018,
+        0.022
+      ],
+      "metallic": 0.0,
+      "ior": 1.48,
+      "specular_ior_level": 0.18,
+      "coat_weight": 0.0,
+      "sheen_weight": 0.05,
       "roughness_range": [
         0.58,
         0.74
       ],
-      "surface_profile": "ferrite_sintered"
+      "granule_profile": "matte_lpi_granule",
+      "surface_profile": "pcb_soldermask"
     },
     "MLCC_TanCeramic": {
-      "ref": "BaTiO3 ceramic + glaze",
+      "ref": "BaTiO3 ceramic + fired glaze (distinctly glossier than matte PCB/IC)",
+      "reflectance_tier": 5,
       "base_color_linear": [
-        0.62,
-        0.43,
-        0.21
+        0.56,
+        0.37,
+        0.18
       ],
       "metallic": 0.0,
-      "ior": 1.5,
-      "specular_ior_level": 0.46,
+      "ior": 1.54,
+      "specular_ior_level": 0.52,
       "roughness_range": [
-        0.22,
-        0.34
+        0.18,
+        0.28
       ],
-      "coat_weight": 0.42,
-      "coat_roughness": 0.14,
+      "coat_weight": 0.55,
+      "coat_roughness": 0.10,
       "surface_profile": "ceramic_glazed"
     },
     "Alumina_WhiteSubstrate": {
-      "ref": "Al2O3 sintered ceramic",
+      "ref": "Al2O3 sintered ceramic (chalky micro-granular)",
+      "reflectance_tier": 1,
       "base_color_linear": [
-        0.86,
-        0.85,
-        0.81
-      ],
-      "metallic": 0.0,
-      "ior": 1.5,
-      "specular_ior_level": 0.36,
-      "roughness_range": [
-        0.52,
-        0.66
-      ],
-      "surface_profile": "ceramic_matte"
-    },
-    "Polymer_Nylon_PA66": {
-      "ref": "Injection-molded PA66/PBT (VDI-27 EDM)",
-      "base_color_linear": [
-        0.84,
         0.82,
+        0.81,
         0.77
       ],
       "metallic": 0.0,
-      "ior": 1.53,
-      "specular_ior_level": 0.38,
+      "ior": 1.50,
+      "specular_ior_level": 0.16,
+      "coat_weight": 0.0,
       "roughness_range": [
-        0.44,
-        0.58
+        0.64,
+        0.82
       ],
+      "granule_profile": "voronoi_ceramic_chalk",
+      "surface_profile": "ceramic_matte"
+    },
+    "Polymer_Nylon_PA66": {
+      "ref": "Injection-molded PA66/PBT with VDI-27/30 EDM spark-eroded micro-grain",
+      "reflectance_tier": 1,
+      "base_color_linear": [
+        0.78,
+        0.76,
+        0.71
+      ],
+      "metallic": 0.0,
+      "ior": 1.50,
+      "specular_ior_level": 0.18,
+      "coat_weight": 0.0,
+      "roughness_range": [
+        0.56,
+        0.74
+      ],
+      "granule_profile": "vdi27_spark_eroded",
       "surface_profile": "polymer_matte"
     },
     "Rubber_Elastomer": {
-      "ref": "Tire / Silicone elastomer",
+      "ref": "Tire / Silicone elastomer (light-absorbing ultra-matte)",
+      "reflectance_tier": 0,
       "base_color_linear": [
-        0.023,
-        0.023,
-        0.025
+        0.020,
+        0.020,
+        0.022
       ],
       "metallic": 0.0,
-      "ior": 1.5,
-      "specular_ior_level": 0.28,
+      "ior": 1.46,
+      "specular_ior_level": 0.08,
+      "coat_weight": 0.0,
       "roughness_range": [
-        0.72,
-        0.86
+        0.80,
+        0.94
       ],
-      "sheen_weight": 0.18,
+      "sheen_weight": 0.28,
+      "granule_profile": "elastomer_micro_pebble",
       "surface_profile": "rubber_matte"
+    }
+  },
+  "reflectance_tiers": {
+    "description": "Mandatory 6-tier specular & roughness stratification matrix to prevent uniform CG reflectivity across adjacent materials.",
+    "tier_0_ultra_matte_absorber": {
+      "materials": ["Mn-Zn sintered ferrite", "rubber/silicone feet", "raw unglazed clay", "FR-4 raw cut edge"],
+      "metallic": [0.0, 0.02],
+      "roughness": [0.76, 0.94],
+      "specular_ior_level": [0.07, 0.12],
+      "coat_weight": 0.0,
+      "granule_bump": "coarse Voronoi F1 + Noise (Strength 0.28-0.38)"
+    },
+    "tier_1_matte_granular_emc_pcb": {
+      "materials": ["IC silica EMC packages (SoC/QFN/QFP/BGA/NAND/LPDDR5)", "matte black/green LPI PCB solder mask", "VDI-27 PA66/PBT housings/connectors/relays/MKP", "alumina ceramic"],
+      "metallic": [0.0, 0.0],
+      "roughness": [0.56, 0.82],
+      "specular_ior_level": [0.14, 0.22],
+      "coat_weight": 0.0,
+      "granule_bump": "fine Voronoi F1 silica grit + Noise (Strength 0.16-0.28) + micro-albedo speckle"
+    },
+    "tier_2_satin_bead_blasted": {
+      "materials": ["Apple bead-blasted anodized aluminum unibody", "Space-Black hard-anodized chassis", "matte celadon ceramic glaze", "oiled walnut wood"],
+      "metallic_metal": [0.86, 0.94],
+      "metallic_dielectric": [0.0, 0.0],
+      "roughness": [0.34, 0.50],
+      "specular_ior_level": [0.28, 0.36],
+      "coat_weight": [0.0, 0.08],
+      "granule_bump": "micro ceramic bead-blast Voronoi (Strength 0.09-0.13)"
+    },
+    "tier_3_directional_brushed_metal": {
+      "materials": ["brushed 304 stainless steel", "CNC extruded AL6063 heatsink fins", "nickel USB-C/EMI shield cans", "bare copper fin-stacks/busbars"],
+      "metallic": [1.0, 1.0],
+      "roughness": [0.22, 0.34],
+      "anisotropic": [0.55, 0.82],
+      "coat_weight": 0.0,
+      "granule_bump": "stretched directional brushed streaks"
+    },
+    "tier_4_bright_electroplated_reflow": {
+      "materials": ["ENIG gold pads & 3D exposed brass PCB traces", "reflowed SAC305 solder fillets", "diamond-cut chamfer catchlights", "MLCC tin/nickel end-caps"],
+      "metallic": [1.0, 1.0],
+      "roughness": [0.10, 0.19],
+      "anisotropic": [0.0, 0.25],
+      "coat_weight": 0.0,
+      "granule_bump": "minimal (smooth reflow ripple or fine lathe line, Strength 0.018-0.032)"
+    },
+    "tier_5_specular_vitreous_optical": {
+      "materials": ["bare mirror silicon compute die", "borosilicate glass/OLED cover", "dipped epoxy MOV", "glossy Nichicon PET sleeve", "amber Kapton tape", "glazed MLCC"],
+      "metallic_die": 0.94,
+      "roughness": [0.03, 0.24],
+      "specular_ior_level": [0.46, 0.80],
+      "coat_weight": [0.40, 0.85],
+      "coat_roughness": [0.03, 0.14]
     }
   },
   "studio_light_presets": {

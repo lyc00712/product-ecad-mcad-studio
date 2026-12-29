@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20Verified-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v2.0.0](https://img.shields.io/badge/Release-v2.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v2.1.0](https://img.shields.io/badge/Release-v2.1.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v2.0.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
+**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v2.1.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,26 @@ AI coding agents are increasingly used for hardware product concepts, BOM select
 
 ---
 
-## ✨ New in `v2.0.0` — Design Aesthetics Cognition, Apple Unibody & M4 Internals, 3D Exposed Brass PCB Traces & Everyday Craft Vessels
+## 🔬 New in `v2.1.0` — Granular Matte Silica-EMC Chips, Matte Granular PCB Surface & 6-Tier Anti-Convergence Reflectance Stratification
+
+Eliminates residual CG plastic sheen and uniform reflectivity across adjacent materials by introducing a **Dual-Layer `Voronoi F1` + `Noise` Granular Surface Engine**, **true matte dry-film LPI PCB surfaces (`Coat = 0.0`)**, and a **6-Tier Material Reflectance Stratification Matrix** (`roughness_span = 0.82`, `specular_span = 0.44`):
+- **Granular Matte IC EMC & Electronic Housings** (`fine_package_builder.py` + `fine_extended_builder.py` + `assets/pbr_physical_table.json` + **13th Cortico Experience Card** [`matte-granular-and-reflectance-tiers.md`](product-ecad-mcad-studio/assets/experience_cards/matte-granular-and-reflectance-tiers.md), `347/350` tokens):
+  - Blends **60% `Voronoi F1` discrete mineral grit + 40% high-detail `Noise`** in Object-space into `Bump (0.18–0.38)` + `±10%` silica micro-albedo speckle, driving `Roughness 0.64–0.82`, `Specular IOR Level = 0.11–0.14`, `Coat = 0.0` (eliminating Blender 5.x white default `Sheen Tint` washout on dark charcoal ICs/NANDs/LPDDR5/inductors).
+- **Matte Granular PCB Solder Mask vs Bright Metallic Contacts** (`pcb_texture_gen.py` + `build_realistic_pcb_board`):
+  - Replaced glossy PCB clearcoat (`Coat = 0.24`, `R = 0.30`) with genuine **powdery matte granular dry-film LPI** (`Coat = 0.0`, `Roughness = 0.58–0.74`, `Specular = 0.17–0.21`), masking procedural Voronoi+Noise grain by `(1 - Metallic)` so **exposed 3D brass traces, ENIG gold pads, and SAC305 solder fillets (`M = 1.0, R = 0.13–0.16`)** pop crisply off the matte board.
+- **6-Tier Anti-Convergence Reflectance Separation (`Tier 0` -> `Tier 5`)**:
+  - `T0 Ultra-Matte Absorbers` (sintered Mn-Zn ferrite `R=0.84, Spec=0.09`, rubber `R=0.86`, FR-4 cut edge `R=0.82`) -> `T1 Matte Granular` (IC silica EMC `R=0.74, Spec=0.14`, matte PCB `R=0.66, Spec=0.18`, VDI-27 MKP/PBT/relays) -> `T2 Bead-Blasted Satin` (isotropic Apple/Space-Black anodized aluminum `R=0.35–0.44`, fixed radial top-cap pinch & profile-alias bypass) -> `T3 Directional Brushed Metals` (steel/heatsink fins/shields `M=1, R=0.24–0.28, Aniso=0.65`) -> `T4 Bright Reflow/ENIG` (3D brass traces/ENIG/solder `M=1, R=0.11–0.16`) -> `T5 Specular Optical Accents` (mirror Silicon Compute Die `R=0.05` with crisp gunmetal-to-silver gradient, glossy cobalt MOV, Nichicon PET sleeve, deep translucent amber Kapton tape).
+- **Blender 5.3.1 4-Round VIGA Visual Critic QA (`docs/images/v2_1/`, `1600×1200` Cycles)**: All target renders **PASS** (`hub_pcb_closeup` contrast `216.6`, `apple_hub_exterior` `0.608%` clip with zero radial pinch, `apple_hub_pcb_brass_macro` contrast `205.4` & `tex_energy 3.91`).
+
+| `v2.1.0` Macro: Granular Matte Black PCB, Deep Charcoal Granular LPDDR5/NAND vs Mirror Silicon Die & 3D Brass Traces | `v2.1.0` Macro: Granular Matte `U1` IC & Matte Olive-Green PCB vs Sintered Ferrite, Glossy MOV/PET/Kapton & Copper Busbar |
+| :---: | :---: |
+| ![v2.1.0 Apple PCB Granular & Mirror Die Macro](docs/images/v2_1/apple_hub_pcb_brass_macro.png) | ![v2.1.0 140W GaN Hub 6-Tier Reflectance Macro](docs/images/v2_1/hub_pcb_closeup.png) |
+| **`v2.1.0` Isotropic Bead-Blasted Aluminum Unibody (`0.608%` clip, Zero Top Pinch)** | **`v2.1.0` M4-Class Open Internal Assembly (6-Tier Reflectance Separation)** |
+| ![v2.1.0 Apple Unibody Exterior](docs/images/v2_1/apple_hub_exterior.png) | ![v2.1.0 Apple Internal Open](docs/images/v2_1/apple_hub_internal_open.png) |
+
+---
+
+## ✨ Also Included Since `v2.0.0` — Design Aesthetics Cognition, Apple Unibody & M4 Internals, 3D Exposed Brass PCB Traces & Everyday Craft Vessels
 
 Elevates `product-ecad-mcad-studio` from pure mechanical correctness into **refined, poetic industrial design aesthetics** across both consumer electronics and non-electronic everyday craft objects:
 - **Design Masters & Industrial Form Cognition** ([`assets/design_aesthetics_rules.json`](product-ecad-mcad-studio/assets/design_aesthetics_rules.json), [`references/industrial-design-aesthetics-and-apple-id.md`](product-ecad-mcad-studio/references/industrial-design-aesthetics-and-apple-id.md), [`references/everyday-objects-and-vessel-craft.md`](product-ecad-mcad-studio/references/everyday-objects-and-vessel-craft.md) & **12th Cortico Experience Card** [`design-aesthetics-apple-and-vessels.md`](product-ecad-mcad-studio/assets/experience_cards/design-aesthetics-apple-and-vessels.md), `348/350` tokens):
@@ -178,19 +197,19 @@ Built end-to-end by [`build_induction_cooker.py`](product-ecad-mcad-studio/scrip
 
 ## 📦 Download Packages & Quick Install
 
-### 1. Pre-Packaged Distribution Releases (`v2.0.0`)
+### 1. Pre-Packaged Distribution Releases (`v2.1.0`)
 
-Both packages contain the exact same **120 pure open-standard files** inside `product-ecad-mcad-studio/` (including 18 progressive references, industrial design aesthetics rules, RAL/OKLCH CMF palette table, CC0 physical PBR table, 3 domain cards, verified consumer electronics KB, 38 curated visually-audited reference images & OSHWHub design drawings, 12 Cortico `<=350`-token Experience Cards, and 32 stdlib/Blender scripts; zero `__pycache__`, zero client-private manifests, verified `✅ Skill is valid!` by `skill-creator`):
+Both packages contain the exact same **121 pure open-standard files** inside `product-ecad-mcad-studio/` (including 18 progressive references, industrial design aesthetics rules, RAL/OKLCH CMF palette table, 6-tier reflectance CC0 physical PBR table, 3 domain cards, verified consumer electronics KB, 38 curated visually-audited reference images & OSHWHub design drawings, 13 Cortico `<=350`-token Experience Cards, and 32 stdlib/Blender scripts; zero `__pycache__`, zero client-private manifests, verified `✅ Skill is valid!` by `skill-creator`):
 
 | Package | Format & Best Use | Direct Download | Size & SHA-256 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.skill) | `4,073,336 B` (`3.88 MB`) · `a8421b55...7f27` |
-| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.zip) | `4,073,336 B` (`3.88 MB`) · `a8421b55...7f27` |
-| **`product-ecad-mcad-studio-v2.0.0-renders.zip`** | Full `1600×1200` Cycles `v2.0.0` showcase render pack (`5` PNGs) | [Download Renders `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio-v2.0.0-renders.zip) | `11,177,914 B` (`10.66 MB`) · `c6132419...aeaf` |
+| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.skill) | `4,080,298 B` (`3.89 MB`) · `2f04063d...01f9` |
+| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.zip) | `4,080,298 B` (`3.89 MB`) · `2f04063d...01f9` |
+| **`product-ecad-mcad-studio-v2.1.0-renders.zip`** | Full `1600×1200` Cycles `v2.1.0` granular & 6-tier reflectance render pack (`7` PNGs) | [Download Renders `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio-v2.1.0-renders.zip) | `16,715,258 B` (`15.94 MB`) · `4ede9d16...ca49` |
 
 Full SHA-256 checksum (identical for `.skill` and `.zip`):
 ```text
-a8421b555b8bd4444b14aedd29581466e241c477ccf0b0e28ae0255be10f7f27
+2f04063d3bac1e27cb1591d8a6c21c2adad842e17fe3c20c74a898b491c601f9
 ```
 
 ### 2. One-Line Quick Install
@@ -199,7 +218,7 @@ a8421b555b8bd4444b14aedd29581466e241c477ccf0b0e28ae0255be10f7f27
 
 - **Windows (PowerShell — Global User Scope)**:
   ```powershell
-  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
   Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
   ```
 - **Windows (PowerShell — Current Workspace Scope)**:
@@ -209,7 +228,7 @@ a8421b555b8bd4444b14aedd29581466e241c477ccf0b0e28ae0255be10f7f27
 - **macOS / Linux (Bash — Global User Scope)**:
   ```bash
   curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
-    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.zip"
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.zip"
   mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
   ```
 
@@ -362,10 +381,10 @@ Every script under `product-ecad-mcad-studio/scripts/` supports `--help` and run
 
 | Verification Suite | Status | Coverage |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **110 / 110 PASS** | Open-Spec frontmatter (`v2.0.0`), 93 lines / 17.5 KB, 18 references, 19 JSON schemas/recipes/KB/PBR-table/CMF-palettes/aesthetics-rules/domain-cards, 38 curated reference gallery images (`<512 KB`), 12 Cortico `<=350`-token Experience Cards (`291–348` tokens), 10 `<350`-line `model_sources` modules, all 32 scripts `py_compile` & `--help` exit `0` |
-| `python -B dev_tests/test_scripts.py` | **25 / 25 PASS** | `v2.0.0` Design aesthetics rules, G2/G3 squircle Apple-class compute hub (`0 errors / 0 warnings`) & 5-vessel everyday craft suite, 3D raised brass/ENIG PCB traces, RAL/OKLCH CMF palette & Taiyo PCB colorimetry checks, 4-map PBR PCB & RGBA alpha-stencil checks, hard enclosure wall/rib/standoff/port-cutout containment gates, 38-part 140W GaN Smart Hub (`0 errors / 0 warnings`), CC0 `pbr_physical_table.json` F82 checks, live Poly Haven CC0 studio HDRI `.exr`, 4-domain integration audit, consumer KB comparison, live KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`, 35-part induction cooker `0 errors` |
+| `python -B dev_tests/validate_skill.py` | **110 / 110 PASS** | Open-Spec frontmatter (`v2.1.0`), 93 lines / 18.0 KB, 18 references, 19 JSON schemas/recipes/KB/6-tier-PBR-table/CMF-palettes/aesthetics-rules/domain-cards, 38 curated reference gallery images (`<512 KB`), 13 Cortico `<=350`-token Experience Cards (`291–348` tokens), 10 `<350`-line `model_sources` modules, all 32 scripts `py_compile` & `--help` exit `0` |
+| `python -B dev_tests/test_scripts.py` | **26 / 26 PASS** | `v2.1.0` Granular matte IC/PCB & 6-tier reflectance stratification (`roughness_span=0.82`, `specular_span=0.44`), `v2.0.0` Design aesthetics rules, G2/G3 squircle Apple-class compute hub (`0 errors / 0 warnings`) & 5-vessel everyday craft suite, 3D raised brass/ENIG PCB traces, RAL/OKLCH CMF palette & Taiyo PCB colorimetry checks, 4-map PBR PCB & RGBA alpha-stencil checks, hard enclosure containment gates, 38-part 140W GaN Smart Hub (`0 errors / 0 warnings`), CC0 `pbr_physical_table.json` F82 checks, live Poly Haven CC0 studio HDRI `.exr`, 4-domain integration audit, consumer KB comparison, live KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`, 35-part induction cooker `0 errors` |
 | GitHub Actions CI (`ubuntu-latest`) | **Passing** | Automatically verifies every push & pull request |
-| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v2.0.0` Apple-class unibody + M4 internals + 3D brass PCB macro + 5 everyday craft vessels (5 views, `0.014%–1.816%` clip, contrast up to `193.8`) + `v1.7.0` 140W GaN Hub & atlases (6 views) + `v1.1.0` induction cooker (487 objects, 4 views) |
+| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v2.1.0` Granular matte IC/PCB & 6-tier reflectance suite (4 VIGA critic rounds, 7 views, `hub_pcb_closeup` contrast `216.6`, `apple_hub_exterior` `0.608%` clip) + `v2.0.0` vessels suite (5 views) + `v1.1.0` induction cooker (487 objects, 4 views) |
 
 ---
 
