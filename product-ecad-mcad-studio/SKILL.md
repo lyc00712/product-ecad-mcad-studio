@@ -1,16 +1,16 @@
 ---
 name: product-ecad-mcad-studio
-description: "End-to-end industrial product design, multi-source 3D electronic component sourcing, deterministic ECAD netlist validation, physical stackup verification, and high-detail parametric 3D MCAD/DCC modeling with metallic leads, PCB silkscreen textures, CC0 PBR materials, cutaway and exploded views. Use whenever users request product design, internal electronic structure, electronic components sourcing or BOM triage, PCB-to-3D enclosure assembly, cutaway or exploded view renders, Blender/blander/Rhino/Maya/3ds Max/SOLIDWORKS/Fusion 360/CATIA modeling, or Chinese equivalents such as 产品外观与内部构造, 元器件选型与建模, 内部电子结构, 电磁炉建模, 爆炸图, 半剖图, PCB渲染, or 机电一体化装配."
+description: "End-to-end industrial product design (electronics & non-electronic everyday vessels like cups, pots, bowls, ladles, basins), Apple-grade G2/G3 unibody & Japanese-master aesthetics, multi-source 3D component sourcing, ECAD netlist validation, physical stackup verification, and high-detail parametric 3D MCAD/DCC modeling with macro brass/copper PCB contacts, CC0 PBR materials, cutaway and exploded views. Use whenever users request product design, industrial aesthetics, Apple-style hardware, internal electronic structure, PCB macro rendering, everyday vessels (水杯/锅/碗/瓢/盆), or Blender/Rhino/SOLIDWORKS/Fusion 360 modeling."
 license: MIT
 compatibility: "Python 3.9+ stdlib for all core scripts. Optional: Pillow (surface & PCB PNG textures), Blender 4.x/5.x (CLI or Blender MCP), KiCad 9+ (kicad-cli / kicad-python), easyeda2kicad (AGPL external CLI), circuit-agent-client, ecadlib, codetocad, PartReel MCP."
 metadata:
   author: product-ecad-mcad-studio
-  version: "1.7.0"
+  version: "2.0.0"
 ---
 
-# Product ECAD-MCAD Studio (v1.7.0)
+# Product ECAD-MCAD Studio (v2.0.0)
 
-Design and verify industrial hardware products across appearance (ID), multi-source electronics (ECAD), and high-detail 3D structure (MCAD/DCC) with zero forced host-MCP lock-in.
+Design and verify industrial hardware products—both **high-density electronic assemblies (ID + ECAD + MCAD)** and **non-electronic everyday vessels & consumer objects (ID + CMF + organic craft)**—with Apple-grade G2/G3 unibody aesthetics, Japanese master design cognition, macro-accurate PCB copper/brass contacts, and zero forced host-MCP lock-in.
 
 ## Core Operating Rules (Highest-Priority Red Lines)
 
@@ -35,6 +35,8 @@ Load ONLY the reference file needed for the active branch:
 | Track-A reference photo inspection gate, Pillow component/PCB silkscreen generation, ambientCG v3 / Poly Haven CC0 PBR & HDRIs, BSDF sockets | `references/textures-and-reference-images.md` |
 | Anti-plastic physically based electronics shaders (CC0 `physically-based-api` linear albedo + OpenPBR F82 tint + micro-roughness/bump/AO/Bevel) & studio HDRI + AgX lighting | `references/pbr-materials-and-shaders.md` + `references/lighting-and-agx-lookdev.md` + `assets/pbr_physical_table.json` + `assets/experience_cards/photoreal-pbr-and-agx-lighting.md` |
 | Heavy industrial CMF color science (60-30-10 RAL/OKLCH palettes, deep Taiyo olive-emerald PCB & muted real-world polymers, machined parting lines & catchlights) & storytelling chiaroscuro lighting (warm raking key + black negative-fill flag + cool rim + telephoto DoF) | `references/cmf-color-and-cinematic-lookdev.md` + `assets/cmf_ral_palettes.json` + `assets/experience_cards/cmf-weight-and-storytelling-light.md` |
+| Industrial design aesthetics, Japanese masters' cognition (Sori Yanagi, Kenya Hara, Naoto Fukasawa, nendo), Apple G2/G3 squircle unibody & Mac mini M4 radial internal architecture, macro PCB brass/copper contacts & solder fillets | `references/industrial-design-aesthetics-and-apple-id.md` + `assets/design_aesthetics_rules.json` + `assets/experience_cards/design-aesthetics-apple-and-vessels.md` |
+| Non-electronic everyday objects & vessel craft (cups/tumblers 水杯, pots 锅, bowls 碗, ladles 瓢, basins 盆): spline-lathe curves, *kodai* foot rings, Wabi-Sabi stoneware glaze, tri-ply copper/steel, oiled walnut & window-light staging | `references/everyday-objects-and-vessel-craft.md` + `assets/design_aesthetics_rules.json` |
 | Strict enclosure inner-wall containment, zero wall-clipping, CNC port-cutout alignment, 3D volumetric internal packaging & self-architecting product design blueprint | `references/enclosure-containment-and-3d-layout.md` + `assets/experience_cards/enclosure-containment-and-self-design.md` |
 | Choosing/bridging Blender, Rhino, Maya, 3ds Max, SOLIDWORKS, Fusion 360, CATIA; dual-track STEP vs GLB; KiCad coordinate transforms | `references/software-adapters.md` |
 | PartReel, CircuitAgent, ecadlib, OpenParts disambiguation (`OpenPartsLibrary` vs OpenSCAD vs Seeed OPL), CodeToCAD, KiCad 9+ | `references/ecad-platforms.md` |
@@ -49,7 +51,7 @@ Load ONLY the reference file needed for the active branch:
 - **Multi-Source 3D & Sourcing**: `scripts/sourcing_hub.py`, `scripts/model_sources/asset_resolver.py`, `scripts/model_sources/verify.py`, `scripts/model_sources/{local_kicad,kicad_gitlab,lcsc_easyeda,partreel,ultralibrarian,traceparts,sketchfab}.py`, `scripts/search_parts.py` (compat)
 - **Visual Reference, CC0 PBR & Studio HDRIs**: `scripts/fetch_reference_images.py` (Track A -> `refs/`), `scripts/fetch_pbr_material.py` (ambientCG v3 & Poly Haven CC0 PBR maps -> `.ecad_assets/materials/` & `--type hdri` studio HDRIs -> `.ecad_assets/hdris/`)
 - **Data, Comparison, Integration, Netlist & Physical Verification**: `scripts/integration_audit.py` (4-domain tri-state integration gate & 3D packing density metrics), `scripts/compare_specs.py` (grounded consumer-electronics KB lookup & comparison), `scripts/normalize_part.py`, `scripts/kb_store.py`, `scripts/circuit_bridge.py`, `scripts/stackup_check.py`, `scripts/kicad_export.py`
-- **3D Fine Craft & Rendering (`scripts/3d_scripts/`)**: `fine_package_builder.py`, `fine_extended_builder.py`, `model_importer.py`, `texture_gen.py`, `pcb_texture_gen.py`, `build_induction_cooker.py`, `build_smart_power_hub.py`, `build_component_atlas_demo.py`, `export_scene.py`
+- **3D Fine Craft & Rendering (`scripts/3d_scripts/`)**: `fine_package_builder.py`, `fine_extended_builder.py`, `model_importer.py`, `texture_gen.py`, `pcb_texture_gen.py`, `build_induction_cooker.py`, `build_smart_power_hub.py`, `build_apple_style_compute_hub.py`, `build_everyday_vessels.py`, `build_component_atlas_demo.py`, `export_scene.py`
 
 ---
 

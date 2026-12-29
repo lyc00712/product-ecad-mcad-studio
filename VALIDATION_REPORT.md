@@ -1,8 +1,17 @@
-# Validation & Verification Report: `product-ecad-mcad-studio` (v1.7.0)
+# Validation & Verification Report: `product-ecad-mcad-studio` (v2.0.0)
 
-- **Skill Package Path**: `product-ecad-mcad-studio/` (`114` pure open-standard files; packaged `.skill`/`.zip`: `4,041,866 B`, SHA-256 `e05f3b17686752336e51978305562c10c0d6dee49a5f98c2e0720b2188150d64`)
+- **Skill Package Path**: `product-ecad-mcad-studio/` (`120` pure open-standard files; packaged `.skill`/`.zip`: `4,073,336 B`, SHA-256 `a8421b555b8bd4444b14aedd29581466e241c477ccf0b0e28ae0255be10f7f27`)
 - **Specification Target**: [Agent Skills Open Specification](https://agentskills.io/specification)
-- **Verification Environment**: Windows 11, Python 3.12.10 (Pillow 13.0.0), Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `oshwhub-visual-anatomy-v1.2`, `gadgetguide-electronics-kb-v1.3`, `electronics-integration-principles-v1.4`, `photoreal-pbr-agx-lighting-v1.5`, `industrial-fidelity-and-containment-v1.6`, `cmf-weight-and-storytelling-lookdev-v1.7` = all `pass`)
+- **Verification Environment**: Windows 11, Python 3.12.10 (Pillow 13.0.0), Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `v1.2`, `v1.3`, `v1.4`, `v1.5`, `v1.6`, `v1.7`, `aesthetic-apple-and-everyday-craft-v2.0` = all `pass`)
+
+## -6. `v2.0.0` Industrial Aesthetics (Japanese Masters & Apple ID/M4), Macro PCB Brass Contacts & Everyday Vessels Summary
+
+- **Design Philosophy & Curvature Rules**: Added `assets/design_aesthetics_rules.json`, `references/industrial-design-aesthetics-and-apple-id.md`, `references/everyday-objects-and-vessel-craft.md`, and 12th Cortico Experience Card `design-aesthetics-apple-and-vessels.md` (`348 / 350` tokens), encoding G2/G3 superellipse squircles (`create_g2_squircle_points`), Sori Yanagi / Kenya Hara / Naoto Fukasawa / Oki Sato (nendo) / Dieter Rams principles, Apple unibody exterior & Mac mini M4 internal architecture, and non-electronic everyday vessel craft.
+- **Macro PCB Surface Brass/Copper Traces & 3D Metal Contacts**: Upgraded `pcb_texture_gen.py` (`exposed_metal=True` brass/copper rails with teardrop junctions & gold test pads) and `fine_package_builder.py` (G2 squircle PCB outlines + physical `0.055 mm` 3D raised beveled brass traces & 3D ENIG contact pads); added strict `bbox_mm` scaling to `blower_fan` and `heatpipe_heatsink` in `fine_extended_builder.py`.
+- **Dual Flagship Verification Showcases (`docs/images/v2_0/`, `1600×1200` Cycles, 2 VIGA Critic Rounds)**:
+  - `build_apple_style_compute_hub.py` (`127×127×48 mm`, `27` components, `stackup_check.py`: `0 errors / 0 warnings`, `0` bare boxes): `apple_hub_exterior.png` (contrast `187.1`, clip `0.728%`), `apple_hub_internal_open.png` (contrast `148.2`, clip `0.497%`), `apple_hub_pcb_brass_macro.png` (contrast `150.9`, clip `0.014%`).
+  - `build_everyday_vessels.py` (`水杯 · 锅 · 碗 · 瓢 · 盆`, smooth Catmull-Rom variable-thickness spline lathes, Wabi-Sabi speckled stoneware glaze, raw terracotta *kodai* foot, spun 304 steel/copper, turned brass, oiled walnut): `vessels_family_hero.png` (contrast `193.8`), `vessels_craft_closeup.png` (contrast `169.8`).
+- **Automated Suites (`v2.0.0`)**: `dev_tests/validate_skill.py` **110 / 110 PASS**; `dev_tests/test_scripts.py` **25 / 25 PASS**; `skill-creator` validator **`✅ Skill is valid!`**.
 
 ## -5. `v1.7.0` Heavy Industrial CMF Weight, Authentic Electronics Color Science & Chiaroscuro Storytelling Lookdev Summary
 

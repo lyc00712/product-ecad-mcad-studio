@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20%E6%A0%87%E5%87%86%E5%BA%93-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20%E5%B7%B2%E5%AE%9E%E6%B5%8B-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v1.7.0](https://img.shields.io/badge/Release-v1.7.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v2.0.0](https://img.shields.io/badge/Release-v2.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v1.7.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
+[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v2.0.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,29 @@
 
 ---
 
-## 🎬 `v1.7.0` 重磅升级：厚重工业 CMF 质感 × 真实元器件色彩科学 × 电影级明暗故事感布光
+## ✨ `v2.0.0` 重磅进化：工业设计审美认知 × 苹果一体成型与 M4 内部架构 × PCB 3D 凸起黄铜走线 × 日用器物美学（水杯/锅/碗/瓢/盆）
+
+将 `product-ecad-mcad-studio` 从“结构正确”全面跃迁至**精致、唯美、和谐的工业设计审美体系**，打通电子产品与非电子日用器物全品类：
+- **设计大师哲学与造型认知体系**（[`assets/design_aesthetics_rules.json`](product-ecad-mcad-studio/assets/design_aesthetics_rules.json)、[`references/industrial-design-aesthetics-and-apple-id.md`](product-ecad-mcad-studio/references/industrial-design-aesthetics-and-apple-id.md)、[`references/everyday-objects-and-vessel-craft.md`](product-ecad-mcad-studio/references/everyday-objects-and-vessel-craft.md) + **第 12 张 Cortico `≤350 token` 经验卡** [`design-aesthetics-apple-and-vessels.md`](product-ecad-mcad-studio/assets/experience_cards/design-aesthetics-apple-and-vessels.md)，`348/350` tokens）：
+  - **彻底告别“直来直去硬盒子”**：沉淀 **G2/G3 超椭圆曲率连续**（`|x/a|^n + |y/b|^n = 1`，`n = 4.2–5.0`）、三级倒角层级（主轮廓 `R1` → 次级边框 `R2` → 触感微倒角 `R3`）、连续光影流线、黄金比例 / $\sqrt{2}$ 留白秩序，并系统吸收**柳宗理（Sori Yanagi）**、**原研哉（Kenya Hara）**、**深泽直人（Naoto Fukasawa）**、**佐藤大（Oki Sato / nendo）**与 Dieter Rams 的造型美学法则。
+  - **苹果工业设计语言与 Mac mini M4 级内部架构**（[`scripts/3d_scripts/build_apple_style_compute_hub.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_apple_style_compute_hub.py)）：`127 × 127 × 48 mm` 整块铝锭无缝 G2/G3 超椭圆微珠喷砂银色 Unibody（正面零外露螺丝、底部 360° 内收哑黑悬浮散热阴影底座、齐平跑道形 USB-C 开孔、3.5 mm 音频孔、针孔白光 LED）；内部还原对称哑黑圆角主板、多裸片自研 SoC + 双 LPDDR5 内存颗粒、居中 36 叶离心鼓风机、纯铜扣 Fin 散热片、带 10 根金手指的可拆卸模块化 NVMe SSD、黑色折叠 FPC 排线与不锈钢 B2B 压片（`stackup_check.py`：**`0 错误 / 0 警告`**，`0` 裸方块）。
+  - **PCB 表面 3D 凸起黄铜/铜走线与沉金触点微距强化**（`pcb_texture_gen.py` + `fine_package_builder.py`）：在哑黑阻焊 PCB 表面新增真实 `0.055 mm` 3D 立体倒角凸起金属黄铜/沉金走线（`Metallic = 1.0`、泪滴端头、阻焊开窗隔离沟）与 3D 立体凸起沉金测试/接触焊盘。
+  - **非电子日用器物美学家族（水杯 · 锅 · 碗 · 瓢 · 盆）**（[`scripts/3d_scripts/build_everyday_vessels.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_everyday_vessels.py)）：采用变壁厚 Catmull-Rom 样条旋压工艺构建 5 件器物——**水杯**（青瓷灰绿哑光釉 + 旋压钛金属杯口）、**锅**（三层拉丝 304 不锈钢 + 红铜锅腹 + 穹顶盖 + 车削黄铜顶珠）、**碗**（侘寂铁点米白炻器釉 + 素烧陶土高足 *kodai*）、**瓢**（柳宗理风格拉丝钢铜勺斗 + 润油美国黑胡桃木柄）、**盆**（竖棱炭黑玄武岩粗陶盆 + 素烧底足），实测 100% 完整入画、零碰撞。
+- **Blender 5.3.1 两轮 VIGA Critic 验收（`docs/images/v2_0/`，`1600×1200` Cycles）**：5 张核心展示图全部高分通过（苹果风格整机外观对比度 `187.1` / 裁切 `0.728%`；PCB 3D 黄铜走线微距对比度 `150.9` / 裁切 `0.014%`；五器物全家福对比度 `193.8` / 裁切 `1.703%`）。
+
+| `v2.0.0` 苹果风整块铝锭无缝 Unibody（G2/G3 超椭圆与 360° 悬浮底座） | `v2.0.0` M4 级对称内部架构（哑黑圆角主板、居中涡轮风机与纯铜散热鳍片） |
+| :---: | :---: |
+| ![苹果风一体成型外观 v2.0.0](docs/images/v2_0/apple_hub_exterior.png) | ![苹果风内部架构 v2.0.0](docs/images/v2_0/apple_hub_internal_open.png) |
+| **`v2.0.0` PCB 表面 3D 凸起黄铜走线、泪滴沉金触点与多核 SoC 微距（`0.014%` 裁切）** | **`v2.0.0` 非电子日用器物美学全家福（水杯 · 锅 · 碗 · 瓢 · 盆 · 零穿模）** |
+| ![PCB 3D 黄铜走线微距 v2.0.0](docs/images/v2_0/apple_hub_pcb_brass_macro.png) | ![日用器物全家福 v2.0.0](docs/images/v2_0/vessels_family_hero.png) |
+
+| `v2.0.0` 器物釉面与工艺微距（侘寂铁点炻器釉、素烧陶足与旋压钢铜拉丝质感） |
+| :---: |
+| ![日用器物工艺微距 v2.0.0](docs/images/v2_0/vessels_craft_closeup.png) |
+
+---
+
+## 🎬 同步包含 `v1.7.0`：厚重工业 CMF 质感 × 真实元器件色彩科学 × 电影级明暗故事感布光
 
 深度融合 **RAL / OKLCH 60-30-10 工业配色法则**、**Taiyo LPI 阻焊透光机理**、**精密机加工光线捕手（Catchlight）**与 **VIGA / BlenderGym 视觉闭环自训练协议**，将渲染表现从“平光 3D 效果图”跃迁至**厚重、沉稳、有故事感的徕卡/苹果级实拍工业摄影**：
 - **工业 CMF 配色与真实元器件色表**（[`assets/cmf_ral_palettes.json`](product-ecad-mcad-studio/assets/cmf_ral_palettes.json)）+ [`references/cmf-color-and-cinematic-lookdev.md`](product-ecad-mcad-studio/references/cmf-color-and-cinematic-lookdev.md) + **第 11 张 Cortico `≤350 token` 经验卡**（[`cmf-weight-and-storytelling-light.md`](product-ecad-mcad-studio/assets/experience_cards/cmf-weight-and-storytelling-light.md)，`335/350` tokens）：
@@ -156,18 +178,19 @@
 
 ## 📦 安装包下载与快速安装
 
-### 1. 官方预打包发行版（`v1.7.0`）
+### 1. 官方预打包发行版（`v2.0.0`）
 
-以下两个安装包均通过 `skill-creator` 官方打包工具前置校验（`✅ Skill is valid!`），内容完全一致，均包含纯净的 **114 个开放标准文件**（含 16 份参考文档、RAL/OKLCH 工业 CMF 配色表、CC0 物理材质基准表、3 份整机品类卡、消费电子硬件知识库、38 张精选立创开源/微距参考图与设计图、11 张 Cortico `≤350 token` 经验卡及 30 个脚本；无 `__pycache__`、无任何客户端私有配置）：
+以下两个安装包均通过 `skill-creator` 官方打包工具前置校验（`✅ Skill is valid!`），内容完全一致，均包含纯净的 **120 个开放标准文件**（含 18 份参考文档、工业设计美学与大师造型法则 JSON、RAL/OKLCH 工业 CMF 配色表、CC0 物理材质基准表、3 份整机品类卡、消费电子硬件知识库、38 张精选立创开源/微距参考图与设计图、12 张 Cortico `≤350 token` 经验卡及 32 个脚本；无 `__pycache__`、无任何客户端私有配置）：
 
 | 安装包文件名 | 适用场景 | 直接下载链接 | 体积与校验 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | 标准 `.skill` 单文件分发包，可直接导入支持 `.skill` 的 Agent 客户端 | [点击下载 `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.skill) | `4,041,866 B` (`3.85 MB`) · `e05f3b17...0d64` |
-| **`product-ecad-mcad-studio.zip`** | 通用 `.zip` 解压包，Windows / macOS / Linux 一键解压即用 | [点击下载 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.zip) | `4,041,866 B` (`3.85 MB`) · `e05f3b17...0d64` |
+| **`product-ecad-mcad-studio.skill`** | 标准 `.skill` 单文件分发包，可直接导入支持 `.skill` 的 Agent 客户端 | [点击下载 `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.skill) | `4,073,336 B` (`3.88 MB`) · `a8421b55...7f27` |
+| **`product-ecad-mcad-studio.zip`** | 通用 `.zip` 解压包，Windows / macOS / Linux 一键解压即用 | [点击下载 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.zip) | `4,073,336 B` (`3.88 MB`) · `a8421b55...7f27` |
+| **`product-ecad-mcad-studio-v2.0.0-renders.zip`** | `v2.0.0` 全套 `1600×1200` Cycles 演示图打包（5 张 PNG） | [点击下载渲染图包 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio-v2.0.0-renders.zip) | `11,177,914 B` (`10.66 MB`) · `c6132419...aeaf` |
 
 完整 SHA-256 校验值（`.skill` 与 `.zip` 完全一致）：
 ```text
-e05f3b17686752336e51978305562c10c0d6dee49a5f98c2e0720b2188150d64
+a8421b555b8bd4444b14aedd29581466e241c477ccf0b0e28ae0255be10f7f27
 ```
 
 ### 2. 一键快速安装命令
@@ -176,7 +199,7 @@ e05f3b17686752336e51978305562c10c0d6dee49a5f98c2e0720b2188150d64
 
 - **Windows（PowerShell · 全局生效，推荐）**：
   ```powershell
-  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
   Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
   ```
 - **Windows（PowerShell · 仅当前工作区生效）**：
@@ -186,7 +209,7 @@ e05f3b17686752336e51978305562c10c0d6dee49a5f98c2e0720b2188150d64
 - **macOS / Linux（Bash · 全局生效）**：
   ```bash
   curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
-    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.zip"
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.zip"
   mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
   ```
 
@@ -339,10 +362,10 @@ P6 可追溯成果交付        原生工程 + STEP + GLB；多视角外观 / �
 
 | 验证套件 | 实测结果 | 覆盖重点 |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **105 / 105 通过** | 开放标准 frontmatter（`v1.7.0`）、91 行 / 16.4 KB、16 份参考文档、18 份 JSON（新增 RAL/OKLCH CMF 色表）、38 张内置精选图库、11 张 Cortico `≤350 token` 经验卡（`291–344` tokens）、10 个 `<350` 行 `model_sources` 模块、30 个脚本 `py_compile` 与 `--help` 退出码 `0` |
-| `python -B dev_tests/test_scripts.py` | **24 / 24 通过** | RAL/OKLCH CMF 配色表与 Taiyo PCB 色彩科学校验、4 贴图 PBR PCB 与 RGBA 透明丝印、机箱防穿模/导轨/悬高/端口开孔门禁、38 器件 140W GaN Hub 整机 `0 错误/0 警告`、CC0 PBR 物理表 F82、Poly Haven HDRI、四域集成审计、消费电子知识库对比、KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`、35 器件电磁炉叠层 `0 错误` |
+| `python -B dev_tests/validate_skill.py` | **110 / 110 通过** | 开放标准 frontmatter（`v2.0.0`）、93 行 / 17.5 KB、18 份参考文档、19 份 JSON（新增工业美学与大师造型规则库）、38 张内置精选图库、12 张 Cortico `≤350 token` 经验卡（`291–348` tokens）、10 个 `<350` 行 `model_sources` 模块、32 个脚本 `py_compile` 与 `--help` 退出码 `0` |
+| `python -B dev_tests/test_scripts.py` | **25 / 25 通过** | `v2.0.0` 工业美学规则库、G2/G3 超椭圆苹果风计算主机（`0 错误/0 警告`）与五器物全家福、3D 凸起黄铜/沉金 PCB 走线、RAL/OKLCH CMF 配色表与 Taiyo PCB 色彩科学校验、4 贴图 PBR PCB 与 RGBA 透明丝印、机箱防穿模/导轨/悬高/端口开孔门禁、38 器件 140W GaN Hub 整机 `0 错误/0 警告`、CC0 PBR 物理表 F82、Poly Haven HDRI、四域集成审计、消费电子知识库对比、KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`、35 器件电磁炉叠层 `0 错误` |
 | GitHub Actions CI (`ubuntu-latest`) | **绿色通过** | 每次推送与 PR 自动执行全套校验 |
-| Blender 5.3.1 视觉 QA 实测 | **100% PASS（厚重质感 · 零穿模）** | `v1.7.0` 深炭黑明暗故事感 140W GaN Hub 与图集 6 视图（`0.009%–0.179%` 裁切、对比度最高 `175.6`）+ `v1.1.0` 电磁炉整机（487 对象，4 视图） |
+| Blender 5.3.1 视觉 QA 实测 | **100% PASS（大师审美 · 零穿模）** | `v2.0.0` 苹果风 Unibody + M4 内部架构 + 3D 黄铜 PCB 微距 + 五器物工艺全家福 5 视图（`0.014%–1.816%` 裁切、对比度最高 `193.8`）+ `v1.7.0` 140W GaN Hub 与图集 6 视图 + `v1.1.0` 电磁炉整机（487 对象，4 视图） |
 
 ---
 

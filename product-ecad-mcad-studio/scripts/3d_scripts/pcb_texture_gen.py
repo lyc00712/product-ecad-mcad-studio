@@ -106,19 +106,49 @@ def generate_pcb_textures(
         x1, y1 = _to_px(cx + sx / 2.0, cy - sy / 2.0)
         return (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
 
-    def _draw_copper_trace(pts_mm: List[Tuple[float, float]], width_mm: float = 0.45):
+    def _draw_copper_trace(
+        pts_mm: List[Tuple[float, float]],
+        width_mm: float = 0.45,
+        exposed_metal: bool = False,
+        brass_tint: bool = True,
+    ):
         if len(pts_mm) < 2:
             return
         pts = [_to_px(x, y) for x, y in pts_mm]
         pw = max(2, int(round(width_mm * px_per_mm)))
         # Subtle dark isolation moat around trace so it pops cleanly over ground pours
-        moat_w = pw + max(2, int(round(0.32 * px_per_mm)))
+        moat_w = pw + max(2, int(round(0.34 * px_per_mm)))
         dc.line(pts, fill=mask_bare, width=moat_w, joint="curve")
-        db.line(pts, fill=88, width=moat_w, joint="curve")
-        # Raised copper trace underneath translucent solder mask
-        dc.line(pts, fill=trace_rgb, width=pw, joint="curve")
-        dr.line(pts, fill=74, width=pw, joint="curve")
-        db.line(pts, fill=174, width=pw, joint="curve")
+        db.line(pts, fill=84, width=moat_w, joint="curve")
+        if exposed_metal:
+            # Solder-mask-opened raw brass / ENIG copper surface trace (Metallic=1.0, low roughness, high relief!)
+            mcol = (218, 174, 78, 255) if brass_tint else (204, 126, 66, 255)
+            dc.line(pts, fill=mcol, width=pw, joint="curve")
+            dm.line(pts, fill=255, width=pw, joint="curve")
+            dr.line(pts, fill=44, width=pw, joint="curve")
+            db.line(pts, fill=216, width=pw, joint="curve")
+            # Teardrop circular end-caps for realistic PCB copper-to-pad junction
+            tr_r = max(2, int(round(pw * 0.68)))
+            for ex, ey in (pts[0], pts[-1]):
+                dc.ellipse((ex - tr_r, ey - tr_r, ex + tr_r, ey + tr_r), fill=mcol)
+                dm.ellipse((ex - tr_r, ey - tr_r, ex + tr_r, ey + tr_r), fill=255)
+                dr.ellipse((ex - tr_r, ey - tr_r, ex + tr_r, ey + tr_r), fill=44)
+                db.ellipse((ex - tr_r, ey - tr_r, ex + tr_r, ey + tr_r), fill=218)
+        else:
+            # Raised copper trace underneath translucent solder mask
+            dc.line(pts, fill=trace_rgb, width=pw, joint="curve")
+            dr.line(pts, fill=72, width=pw, joint="curve")
+            db.line(pts, fill=182, width=pw, joint="curve")
+
+    def _draw_test_pad(x_mm: float, y_mm: float, d_mm: float = 1.35):
+        vx, vy = _to_px(x_mm, y_mm)
+        ro = max(3, int(round(d_mm * 0.5 * px_per_mm)))
+        rc = ro + max(2, int(round(0.22 * px_per_mm)))
+        dc.ellipse((vx - rc, vy - rc, vx + rc, vy + rc), fill=mask_bare)
+        dc.ellipse((vx - ro, vy - ro, vx + ro, vy + ro), fill=(224, 180, 74, 255))
+        dm.ellipse((vx - ro, vy - ro, vx + ro, vy + ro), fill=255)
+        dr.ellipse((vx - ro, vy - ro, vx + ro, vy + ro), fill=36)
+        db.ellipse((vx - ro, vy - ro, vx + ro, vy + ro), fill=214)
 
     def _draw_via(x_mm: float, y_mm: float, od_mm: float = 0.72, drill_mm: float = 0.34, tented: bool = False):
         vx, vy = _to_px(x_mm, y_mm)
@@ -243,9 +273,17 @@ def generate_pcb_textures(
     # 3. Routed copper bus & 45-degree signal traces for ANY board!
     board_comps = [c for c in components if (c.get("pcb_name") or c.get("pcb")) == pname]
 
-    # Explicit board traces if defined on pcb_info
+    # Explicit board traces if defined on pcb_info (supports exposed brass/copper traces!)
     for tr in (pcb_info.get("traces") or []):
-        _draw_copper_trace([(float(p[0]), float(p[1])) for p in tr["points"]], width_mm=float(tr.get("width_mm", 0.55)))
+        _draw_copper_trace(
+            [(float(p[0]), float(p[1])) for p in tr["points"]],
+            width_mm=float(tr.get("width_mm", 0.55)),
+            exposed_metal=bool(tr.get("exposed_metal", False)),
+            brass_tint=bool(tr.get("brass_tint", True)),
+        )
+    # Explicit exposed gold/brass test pads if defined on pcb_info
+    for tp in (pcb_info.get("test_pads") or []):
+        _draw_test_pad(float(tp[0]), float(tp[1]), d_mm=float(tp[2]) if len(tp) > 2 else 1.35)
 
     if color_key == "green" and pname == "Main_Power_PCB":
         power_chains = [
@@ -286,27 +324,34 @@ def generate_pcb_textures(
                 off = (lane - (n_lanes - 1) / 2.0) * sp
                 xm = (x0 + x1) * 0.5 + off
                 dy = y1 - y0
+                # Expose select high-current power traces as gleaming bare brass/ENIG copper rails!
+                expose_rail = is_pwr and (lane == 0) and (abs(x1 - x0) > 10.0)
                 if abs(dy) < 1.5:
-                    _draw_copper_trace([(x0, y0 + off), (x1, y1 + off)], width_mm=tw)
+                    _draw_copper_trace([(x0, y0 + off), (x1, y1 + off)], width_mm=tw, exposed_metal=expose_rail, brass_tint=True)
                 else:
                     jog = min(abs(x1 - x0) * 0.25, abs(dy) * 0.5)
                     sgn_x = 1.0 if x1 >= x0 else -1.0
                     _draw_copper_trace(
                         [(x0, y0 + off), (xm - sgn_x * jog, y0 + off), (xm + sgn_x * jog, y1 + off), (x1, y1 + off)],
                         width_mm=tw,
+                        exposed_metal=expose_rail,
+                        brass_tint=True,
                     )
                 if lane == 0 and abs(x1 - x0) > 8.0:
                     _draw_via(xm, y0 + off + (1.6 if y0 < pcy else -1.6), od_mm=0.68, drill_mm=0.32)
 
-        # Extra vertical trunk buses tying rows together so the PCB looks authentically engineered
-        for c in board_comps:
+        # Extra vertical trunk buses & exposed brass calibration test pads so macro views show real metallic PCB contacts!
+        for idx_c, c in enumerate(board_comps):
             cx, cy = float(c["pos_mm"][0]), float(c["pos_mm"][1])
             kind = str(c.get("recipe_kind") or "")
             if kind in ("qfp", "soic", "qfn", "usb_c_16p", "fpc_zif"):
                 for k in range(-2, 3):
                     ox = cx + k * 1.1
-                    _draw_copper_trace([(ox, cy), (ox, cy - 6.5), (ox + k * 0.9, cy - 9.5)], width_mm=0.32)
+                    _draw_copper_trace([(ox, cy), (ox, cy - 6.5), (ox + k * 0.9, cy - 9.5)], width_mm=0.32, exposed_metal=(k == 0 and color_key == "black"), brass_tint=True)
                     _draw_via(ox + k * 0.9, cy - 10.2, od_mm=0.64, drill_mm=0.30)
+                _draw_test_pad(cx + 4.8, cy - 5.2, d_mm=1.25)
+            elif idx_c % 5 == 0:
+                _draw_test_pad(cx, cy + (4.2 if cy < pcy else -4.2), d_mm=1.15)
 
     # Optional milled HV/LV isolation slot with yellow hazard silkscreen
     if hv_slot_y is not None:

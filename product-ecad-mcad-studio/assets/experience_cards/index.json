@@ -243,6 +243,26 @@
       "rawChars": 1115,
       "rawTokens": 335,
       "withinBudget": true
+    },
+    {
+      "id": "design-aesthetics-apple-and-vessels",
+      "file": "design-aesthetics-apple-and-vessels.md",
+      "title": "G2/G3 Aesthetics, Apple ID/M4 Internals & Everyday Vessels",
+      "applicableDomains": [
+        "industrial_aesthetics",
+        "apple_unibody_id",
+        "japanese_design_masters",
+        "macro_pcb_contacts",
+        "everyday_vessels"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/04_structural_enclosures/oshw_alu_hub_isometric_finish.jpg",
+        "assets/reference_gallery/01_components/ic_tqfp100_mcu_solder_macro.jpg",
+        "assets/reference_gallery/05_thermal_fans_meshes/fan_centrifugal_blower_48blade.jpg"
+      ],
+      "rawChars": 1159,
+      "rawTokens": 348,
+      "withinBudget": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Comprehensive v1.7.0 functional, CMF/color, containment, 4-map PCB, alpha-stencil, PBR/HDRI, integration & live-API test suite."""
+"""Comprehensive v2.0.0 functional, aesthetic, Apple-ID, vessel-craft, CMF/color, containment, 4-map PCB, alpha-stencil, PBR/HDRI, integration & live-API test suite."""
 
 from __future__ import annotations
 
@@ -471,6 +471,30 @@ def test_textures_and_bridges(tmp: Path) -> List[Dict[str, Any]]:
         and lights["cinematic_dark_industrial"].get("rim_cct_k") == 7200
     )
     cases.append({"test": "v17_cmf_ral_palettes_and_storytelling_lighting_presets", "passed": ok_cmf})
+
+    # 12. v2.0.0 Design aesthetics rules (G2/G3, Japanese masters, Apple ID/M4, vessels) + Apple Hub 0-error stackup + Vessels manifest
+    aes_path = SKILL_DIR / "assets" / "design_aesthetics_rules.json"
+    aes_doc = json.loads(aes_path.read_text(encoding="utf-8")) if aes_path.is_file() else {}
+    masters = aes_doc.get("japanese_masters_canon") or {}
+    vessels_cfg = aes_doc.get("everyday_vessel_families") or {}
+    apple_lay = tmp / "apple_hub_v20.json"
+    p_ae = run_script("3d_scripts/build_apple_style_compute_hub.py", ["--export-layout-json", str(apple_lay)])
+    p_as = run_script("stackup_check.py", [str(apple_lay)])
+    r_as = json.loads(p_as.stdout) if p_as.stdout.strip() else {}
+    v_man = tmp / "vessels_v20.json"
+    p_vm = run_script("3d_scripts/build_everyday_vessels.py", ["--export-manifest", str(v_man)])
+    r_vm = json.loads(v_man.read_text(encoding="utf-8")) if v_man.is_file() else {}
+    ok_v20 = (
+        {"sori_yanagi", "kenya_hara", "naoto_fukasawa", "oki_sato_nendo"}.issubset(masters.keys())
+        and len(vessels_cfg) >= 5
+        and p_ae.returncode == 0
+        and p_as.returncode == 0
+        and r_as.get("summary", {}).get("error_count") == 0
+        and r_as.get("summary", {}).get("warning_count") == 0
+        and p_vm.returncode == 0
+        and len(r_vm.get("vessels") or []) == 5
+    )
+    cases.append({"test": "v20_aesthetics_apple_hub_zero_errors_and_everyday_vessels", "passed": ok_v20, "apple_summary": r_as.get("summary")})
 
     return cases
 

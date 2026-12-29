@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20Verified-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v1.7.0](https://img.shields.io/badge/Release-v1.7.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v2.0.0](https://img.shields.io/badge/Release-v2.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v1.7.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
+**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v2.0.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,29 @@ AI coding agents are increasingly used for hardware product concepts, BOM select
 
 ---
 
-## 🎬 New in `v1.7.0` — Heavy Industrial CMF Weight, Authentic Electronics Color Science & Chiaroscuro Storytelling Lighting
+## ✨ New in `v2.0.0` — Design Aesthetics Cognition, Apple Unibody & M4 Internals, 3D Exposed Brass PCB Traces & Everyday Craft Vessels
+
+Elevates `product-ecad-mcad-studio` from pure mechanical correctness into **refined, poetic industrial design aesthetics** across both consumer electronics and non-electronic everyday craft objects:
+- **Design Masters & Industrial Form Cognition** ([`assets/design_aesthetics_rules.json`](product-ecad-mcad-studio/assets/design_aesthetics_rules.json), [`references/industrial-design-aesthetics-and-apple-id.md`](product-ecad-mcad-studio/references/industrial-design-aesthetics-and-apple-id.md), [`references/everyday-objects-and-vessel-craft.md`](product-ecad-mcad-studio/references/everyday-objects-and-vessel-craft.md) & **12th Cortico Experience Card** [`design-aesthetics-apple-and-vessels.md`](product-ecad-mcad-studio/assets/experience_cards/design-aesthetics-apple-and-vessels.md), `348/350` tokens):
+  - **Eliminating "Stiff Boxy Straight-Line" Forms**: Integrates **G2/G3 squircle curvature continuity** (`|x/a|^n + |y/b|^n = 1`, `n = 4.2–5.0`), 3-tier chamfer hierarchy (`R1` primary silhouette -> `R2` secondary bezel -> `R3` tactile micro-bevel), continuous highlight flow, Golden Ratio / $\sqrt{2}$ proportions, and the design philosophies of **Sori Yanagi (柳宗理)**, **Kenya Hara (原研哉)**, **Naoto Fukasawa (深泽直人)**, **Oki Sato / nendo (佐藤大)**, and Dieter Rams.
+  - **Apple Design Language & Mac mini M4-Class Internal Architecture** ([`scripts/3d_scripts/build_apple_style_compute_hub.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_apple_style_compute_hub.py)): Seamless single-billet `127 × 127 × 48 mm` bead-blasted silver aluminum G2/G3 squircle unibody (zero exposed front screws, 360° recessed matte-black floating thermal shadow plinth, flush pill USB-C cutouts, 3.5 mm audio jack, pinpoint white LED) housing a symmetric matte-black rounded PCB, multi-die Silicon SoC + LPDDR5 dies, central 36-blade centrifugal blower, bare-copper fin-stack heatsink, removable screwed NVMe SSD with 10 gold edge fingers, and black folded FPC + stainless B2B bracket (`stackup_check.py`: **`0 errors / 0 warnings`**, `0` bare boxes).
+  - **Macro PCB Exposed 3D Brass/Copper Surface Traces & ENIG Contacts** (`pcb_texture_gen.py` + `fine_package_builder.py`): Adds physical `0.055 mm` 3D raised beveled metallic brass/ENIG surface traces (`Metallic = 1.0`, teardrop end-caps, solder-mask clearance moats) and physical 3D raised ENIG contact/test pads on matte-black PCBs.
+  - **Non-Electronic Everyday Vessels Craft Suite** ([`scripts/3d_scripts/build_everyday_vessels.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_everyday_vessels.py)): 5 variable-thickness Catmull-Rom spline-lathed everyday objects — **Cup (水杯)** celadon-sage matte ceramic + spun titanium lip, **Pot (锅)** tri-ply brushed 304 steel + copper belly + domed lid + turned brass finial, **Bowl (碗)** Wabi-Sabi iron-speckled cream stoneware glaze + unglazed terracotta *kodai* foot, **Ladle (瓢)** Yanagi brushed steel/copper scoop + oiled American walnut handle, and **Basin (盆)** ribbed charcoal-basalt stoneware basin — verified 100% uncropped with zero collision.
+- **Blender 5.3.1 Two-Round VIGA Critic QA (`docs/images/v2_0/`, `1600×1200` Cycles)**: All 5 renders verified (`apple_hub_exterior` contrast `187.1` / `0.728%` clip; `apple_hub_pcb_brass_macro` contrast `150.9` / `0.014%` clip; `vessels_family_hero` contrast `193.8` / `1.703%` clip).
+
+| `v2.0.0` Apple-Class Unibody Monolith (G2/G3 Squircle & 360° Floating Plinth) | `v2.0.0` M4-Class Internal Architecture (Symmetric Matte-Black PCB, Blower & Copper Fins) |
+| :---: | :---: |
+| ![Apple-Class Unibody Exterior v2.0.0](docs/images/v2_0/apple_hub_exterior.png) | ![Apple-Class Internal Architecture v2.0.0](docs/images/v2_0/apple_hub_internal_open.png) |
+| **`v2.0.0` Macro PCB 3D Raised Brass Traces, Teardrop Pads & Multi-Die SoC (`0.014%` clip)** | **`v2.0.0` Everyday Craft Vessels Family (`水杯 · 锅 · 碗 · 瓢 · 盆`, Zero Collision)** |
+| ![PCB 3D Brass Traces Macro v2.0.0](docs/images/v2_0/apple_hub_pcb_brass_macro.png) | ![Everyday Vessels Family Hero v2.0.0](docs/images/v2_0/vessels_family_hero.png) |
+
+| `v2.0.0` Vessels Craft Material Close-Up (Wabi-Sabi Iron-Speckled Glaze, Raw Clay Foot & Spun Steel/Copper) |
+| :---: |
+| ![Everyday Vessels Craft Close-Up v2.0.0](docs/images/v2_0/vessels_craft_closeup.png) |
+
+---
+
+## 🎬 Also Included Since `v1.7.0` — Heavy Industrial CMF Weight, Authentic Electronics Color Science & Chiaroscuro Storytelling Lighting
 
 Trained with **RAL / OKLCH 60-30-10 CMF standards**, **Taiyo LPI solder-mask optical translucency**, **precision machining catchlights**, and **VIGA / BlenderGym closed-loop visual self-critique** to elevate hardware renders from flat CG catalogs into heavy, moody, Leica/Apple-grade industrial photography:
 - **Industrial CMF & Authentic Electronics Color Database** ([`assets/cmf_ral_palettes.json`](product-ecad-mcad-studio/assets/cmf_ral_palettes.json)) + [`references/cmf-color-and-cinematic-lookdev.md`](product-ecad-mcad-studio/references/cmf-color-and-cinematic-lookdev.md) + **11th Cortico Experience Card** ([`cmf-weight-and-storytelling-light.md`](product-ecad-mcad-studio/assets/experience_cards/cmf-weight-and-storytelling-light.md), `335/350` tokens):
@@ -156,18 +178,19 @@ Built end-to-end by [`build_induction_cooker.py`](product-ecad-mcad-studio/scrip
 
 ## 📦 Download Packages & Quick Install
 
-### 1. Pre-Packaged Distribution Releases (`v1.7.0`)
+### 1. Pre-Packaged Distribution Releases (`v2.0.0`)
 
-Both packages contain the exact same **114 pure open-standard files** inside `product-ecad-mcad-studio/` (including 16 progressive references, RAL/OKLCH CMF palette table, CC0 physical PBR table, 3 domain cards, verified consumer electronics KB, 38 curated visually-audited reference images & OSHWHub design drawings, 11 Cortico `<=350`-token Experience Cards, and 30 stdlib/Blender scripts; zero `__pycache__`, zero client-private manifests, verified `✅ Skill is valid!` by `skill-creator`):
+Both packages contain the exact same **120 pure open-standard files** inside `product-ecad-mcad-studio/` (including 18 progressive references, industrial design aesthetics rules, RAL/OKLCH CMF palette table, CC0 physical PBR table, 3 domain cards, verified consumer electronics KB, 38 curated visually-audited reference images & OSHWHub design drawings, 12 Cortico `<=350`-token Experience Cards, and 32 stdlib/Blender scripts; zero `__pycache__`, zero client-private manifests, verified `✅ Skill is valid!` by `skill-creator`):
 
 | Package | Format & Best Use | Direct Download | Size & SHA-256 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.skill) | `4,041,866 B` (`3.85 MB`) · `e05f3b17...0d64` |
-| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.zip) | `4,041,866 B` (`3.85 MB`) · `e05f3b17...0d64` |
+| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.skill) | `4,073,336 B` (`3.88 MB`) · `a8421b55...7f27` |
+| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.zip) | `4,073,336 B` (`3.88 MB`) · `a8421b55...7f27` |
+| **`product-ecad-mcad-studio-v2.0.0-renders.zip`** | Full `1600×1200` Cycles `v2.0.0` showcase render pack (`5` PNGs) | [Download Renders `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio-v2.0.0-renders.zip) | `11,177,914 B` (`10.66 MB`) · `c6132419...aeaf` |
 
-Full SHA-256 checksum (identical for both packages):
+Full SHA-256 checksum (identical for `.skill` and `.zip`):
 ```text
-e05f3b17686752336e51978305562c10c0d6dee49a5f98c2e0720b2188150d64
+a8421b555b8bd4444b14aedd29581466e241c477ccf0b0e28ae0255be10f7f27
 ```
 
 ### 2. One-Line Quick Install
@@ -176,7 +199,7 @@ e05f3b17686752336e51978305562c10c0d6dee49a5f98c2e0720b2188150d64
 
 - **Windows (PowerShell — Global User Scope)**:
   ```powershell
-  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
   Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
   ```
 - **Windows (PowerShell — Current Workspace Scope)**:
@@ -186,7 +209,7 @@ e05f3b17686752336e51978305562c10c0d6dee49a5f98c2e0720b2188150d64
 - **macOS / Linux (Bash — Global User Scope)**:
   ```bash
   curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
-    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v1.7.0/product-ecad-mcad-studio.zip"
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.0.0/product-ecad-mcad-studio.zip"
   mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
   ```
 
@@ -339,10 +362,10 @@ Every script under `product-ecad-mcad-studio/scripts/` supports `--help` and run
 
 | Verification Suite | Status | Coverage |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **105 / 105 PASS** | Open-Spec frontmatter (`v1.7.0`), 91 lines / 16.4 KB, 16 references, 18 JSON schemas/recipes/KB/PBR-table/CMF-palettes/domain-cards, 38 curated reference gallery images (`<512 KB`), 11 Cortico `<=350`-token Experience Cards (`291–344` tokens), 10 `<350`-line `model_sources` modules, all 30 scripts `py_compile` & `--help` exit `0` |
-| `python -B dev_tests/test_scripts.py` | **24 / 24 PASS** | RAL/OKLCH CMF palette & Taiyo PCB colorimetry checks, 4-map PBR PCB & RGBA alpha-stencil checks, hard enclosure wall/rib/standoff/port-cutout containment gates, 38-part 140W GaN Smart Hub (`0 errors / 0 warnings`), CC0 `pbr_physical_table.json` F82 checks, live Poly Haven CC0 studio HDRI `.exr`, 4-domain integration audit, consumer KB comparison, live KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`, 35-part induction cooker `0 errors` |
+| `python -B dev_tests/validate_skill.py` | **110 / 110 PASS** | Open-Spec frontmatter (`v2.0.0`), 93 lines / 17.5 KB, 18 references, 19 JSON schemas/recipes/KB/PBR-table/CMF-palettes/aesthetics-rules/domain-cards, 38 curated reference gallery images (`<512 KB`), 12 Cortico `<=350`-token Experience Cards (`291–348` tokens), 10 `<350`-line `model_sources` modules, all 32 scripts `py_compile` & `--help` exit `0` |
+| `python -B dev_tests/test_scripts.py` | **25 / 25 PASS** | `v2.0.0` Design aesthetics rules, G2/G3 squircle Apple-class compute hub (`0 errors / 0 warnings`) & 5-vessel everyday craft suite, 3D raised brass/ENIG PCB traces, RAL/OKLCH CMF palette & Taiyo PCB colorimetry checks, 4-map PBR PCB & RGBA alpha-stencil checks, hard enclosure wall/rib/standoff/port-cutout containment gates, 38-part 140W GaN Smart Hub (`0 errors / 0 warnings`), CC0 `pbr_physical_table.json` F82 checks, live Poly Haven CC0 studio HDRI `.exr`, 4-domain integration audit, consumer KB comparison, live KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`, 35-part induction cooker `0 errors` |
 | GitHub Actions CI (`ubuntu-latest`) | **Passing** | Automatically verifies every push & pull request |
-| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v1.7.0` Space-Black chiaroscuro 140W GaN Hub & atlases (6 views, `0.009%–0.179%` clip, contrast up to `175.6`) + `v1.1.0` induction cooker (487 objects, 4 views) |
+| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v2.0.0` Apple-class unibody + M4 internals + 3D brass PCB macro + 5 everyday craft vessels (5 views, `0.014%–1.816%` clip, contrast up to `193.8`) + `v1.7.0` 140W GaN Hub & atlases (6 views) + `v1.1.0` induction cooker (487 objects, 4 views) |
 
 ---
 

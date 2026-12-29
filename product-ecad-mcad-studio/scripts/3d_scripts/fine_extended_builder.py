@@ -657,12 +657,17 @@ def build_extended_component(
             _child_mesh(f"{name}_AirfoilBlade_{i + 1:02d}", bm_b, parent, col, pal["nylon_b"], smooth=True)
         track(pal["nylon_b"]); track(pal["alu"])
 
-    # 15. Centrifugal Laptop Blower Fan (spiral volute shroud + 36 thin forward-curved blades + copper exhaust fin stack!)
+    # 15. Centrifugal Blower Fan — strictly scales inside comp["bbox_mm"] (zero compact-enclosure clipping!)
     elif kind == "blower_fan":
         rec = st_rec.get(pkg) or st_rec.get("Blower_Fan_60")
-        ro, ht, hr, nb, bh = rec["outer_r"], rec["height"], rec["hub_r"], rec["blades"], rec["blade_h"]
+        ro = min(float(rec["outer_r"]), min(float(bbox[0]), float(bbox[1])) * 0.45)
+        sc = ro / float(rec["outer_r"])
+        ht = min(float(rec["height"]), float(bbox[2])) if bbox[2] > 0 else float(rec["height"])
+        hr = float(rec["hub_r"]) * sc
+        nb = int(rec["blades"])
+        bh = min(float(rec["blade_h"]), max(3.0, ht - 2.6))
         _ccyl(f"{name}_BottomBase", 0.0, 0.0, 0.0, ro, 1.0, parent, col, pal["nylon_b"], segs=44)
-        _cring(f"{name}_VoluteWall", 0.0, 0.0, 1.0, ro, ro - 2.2, ht - 1.8, parent, col, mat_mesh_dark, segs=44)
+        _cring(f"{name}_VoluteWall", 0.0, 0.0, 1.0, ro, ro - max(1.4, 2.2 * sc), ht - 1.8, parent, col, mat_mesh_dark, segs=44)
         _cring(f"{name}_TopIntakeShroud", 0.0, 0.0, ht - 0.8, ro, ro * 0.68, 0.8, parent, col, mat_mesh_dark, segs=44)
         _ccyl(f"{name}_ImpellerHub", 0.0, 0.0, 1.4, hr, bh, parent, col, pal["nylon_b"], segs=36)
         _ccyl(f"{name}_HubLabel", 0.0, 0.0, 1.4 + bh, hr * 0.66, 0.25, parent, col, pal["alu"], segs=30)
@@ -671,10 +676,10 @@ def build_extended_component(
         bm_imp = bmesh.new()
         for i in range(nb):
             ang = 2.0 * math.pi * i / nb
-            r0, r1, r2 = hr - 0.3, hr + (ro - 3.8 - hr) * 0.55, ro - 3.8
-            c0, c1, c2 = 0.0, 1.2, 3.2
+            r0, r1, r2 = hr - 0.2 * sc, hr + (ro - 3.2 * sc - hr) * 0.55, ro - 3.2 * sc
+            c0, c1, c2 = 0.0, 1.2 * sc, 3.0 * sc
             pts = [(r0, c0), (r1, c1), (r2, c2)]
-            thick = 0.45
+            thick = max(0.30, 0.45 * sc)
             rings = []
             for rx, cy_b in pts:
                 rings.append([
@@ -693,10 +698,12 @@ def build_extended_component(
             bmesh.ops.rotate(bm_imp, verts=blade_verts, cent=(0, 0, 0), matrix=Matrix.Rotation(ang, 3, "Z"))
         bmesh.ops.recalc_face_normals(bm_imp, faces=bm_imp.faces)
         _child_mesh(f"{name}_CentrifugalBlades_{nb}", bm_imp, parent, col, pal["nylon_b"], smooth=True)
-        # Exhaust nozzle + dense bare copper fin stack
-        for fi in range(14):
-            fx = -11.0 + fi * 1.7
-            _cbox(f"{name}_CopperExhaustFin_{fi + 1:02d}", fx, ro + 2.6, 1.2, 0.45, 7.2, ht - 2.2, parent, col, pal["copper"])
+        # Exhaust nozzle + dense bare copper fin stack scaled inside bbox
+        n_efins = max(8, int(14 * sc))
+        fin_span = ro * 0.72
+        for fi in range(n_efins):
+            fx = -fin_span / 2.0 + fin_span * (fi / max(1, n_efins - 1))
+            _cbox(f"{name}_CopperExhaustFin_{fi + 1:02d}", fx, ro + 2.0 * sc, 1.2, 0.40, 5.2 * sc, max(2.0, ht - 2.2), parent, col, pal["copper"])
         track(pal["nylon_b"]); track(mat_mesh_dark); track(pal["alu"]); track(pal["copper"])
 
     # 16. True Through-Cut Mesh / Grille Generator (4 modes: honeycomb | wire_guard | louver | perforated)
@@ -779,19 +786,32 @@ def build_extended_component(
             _child_mesh(f"{name}_PerforatedSpeakerMesh", bm_p, parent, col, mat_mesh_dark)
             track(mat_mesh_dark)
 
-    # 17. Copper Heat Pipe + Dense Stamped Aluminum Fin Stack Cooler (both heatpipes embedded in anodized cold plate + rounded ends!)
+    # 17. Copper Heat Pipe + Dense Stamped Fin Stack Cooler — strictly honors comp["bbox_mm"]!
     elif kind == "heatpipe_heatsink":
         rec = st_rec.get(pkg) or st_rec.get("Heatpipe_FinStack_70")
-        _cbox(f"{name}_AluBaseBlock", -18.0, 0.0, 0.0, rec["base_x"], rec["base_y"], rec["base_z"] + 2.2, parent, col, mat_anod_blue, bevel=0.55)
-        for py in (-6.5, 6.5):
-            # Copper heatpipe cleanly clamped inside cold plate at X=-30..+32 mm with closed hemispherical end caps
-            _ccyl(f"{name}_CopperHeatpipe_{py:.1f}", 4.0, py, 2.0, rec["pipe_r"], 60.0, parent, col, pal["copper"], segs=24, axis="X")
-            _ccyl(f"{name}_PipeCapL_{py:.1f}", -26.2, py, 2.3, rec["pipe_r"] * 0.88, 1.2, parent, col, pal["copper"], segs=20, axis="X")
-            _ccyl(f"{name}_PipeCapR_{py:.1f}", 34.2, py, 2.3, rec["pipe_r"] * 0.88, 1.2, parent, col, pal["copper"], segs=20, axis="X")
-        for i in range(rec["fin_count"]):
-            fx = -1.0 + i * 1.85
-            _cbox(f"{name}_StampedFin_{i + 1:02d}", fx, 0.0, 1.0, rec["fin_t"], rec["fin_y"], 22.0, parent, col, pal["alu"], bevel=0.06)
-        track(mat_anod_blue); track(pal["copper"]); track(pal["alu"])
+        sx = float(bbox[0]) if bbox[0] > 0 else 70.0
+        sy = float(bbox[1]) if bbox[1] > 0 else float(rec["fin_y"])
+        sz = float(bbox[2]) if bbox[2] > 0 else 23.0
+        sc_x = min(1.0, sx / 70.0)
+        sc_y = min(1.0, sy / float(rec["fin_y"]))
+        bx = float(rec["base_x"]) * sc_x
+        by = float(rec["base_y"]) * sc_y
+        bz = min(float(rec["base_z"]) + 2.0, sz * 0.45)
+        pr = max(1.4, float(rec["pipe_r"]) * min(sc_x, sc_y))
+        pipe_len = sx * 0.86
+        _cbox(f"{name}_AluBaseBlock", -sx * 0.25, 0.0, 0.0, bx, by, bz, parent, col, pal["copper"] if sx < 50.0 else mat_anod_blue, bevel=0.40 * sc_x)
+        for py in (-by * 0.28, by * 0.28):
+            _ccyl(f"{name}_CopperHeatpipe_{py:.1f}", 0.0, py, max(1.0, bz * 0.35), pr, pipe_len, parent, col, pal["copper"], segs=24, axis="X")
+            _ccyl(f"{name}_PipeCapL_{py:.1f}", -pipe_len / 2.0, py, max(1.1, bz * 0.35 + 0.15), pr * 0.88, 1.0, parent, col, pal["copper"], segs=20, axis="X")
+            _ccyl(f"{name}_PipeCapR_{py:.1f}", pipe_len / 2.0, py, max(1.1, bz * 0.35 + 0.15), pr * 0.88, 1.0, parent, col, pal["copper"], segs=20, axis="X")
+        nf = max(10, int(round(int(rec["fin_count"]) * sc_x)))
+        fin_start = -sx * 0.04
+        fin_end = sx * 0.46
+        fin_mat = pal["copper"] if sx < 50.0 else pal["alu"]
+        for i in range(nf):
+            fx = fin_start + (fin_end - fin_start) * (i / max(1, nf - 1))
+            _cbox(f"{name}_StampedFin_{i + 1:02d}", fx, 0.0, 0.8, max(0.35, float(rec["fin_t"]) * sc_x), sy * 0.94, max(4.0, sz - 0.9), parent, col, fin_mat, bevel=0.05)
+        track(fin_mat); track(pal["copper"]); track(pal["alu"])
 
     # 18. Multi-Lens Camera Module (VCM metal housing + PVD bezel ring + stepped matte lens baffles + AR glass + amber FPC)
     elif kind == "camera_module":

@@ -1,4 +1,4 @@
-# Installation Guide: `product-ecad-mcad-studio` (v1.7.0)
+# Installation Guide: `product-ecad-mcad-studio` (v2.0.0)
 
 `product-ecad-mcad-studio` is a cross-agent standard skill conforming to the [Agent Skills Open Specification](https://agentskills.io/specification). It carries zero client-private manifests and runs all core ECAD/MCAD workflows with Python 3.9+ standard library scripts even when no MCP server is configured.
 

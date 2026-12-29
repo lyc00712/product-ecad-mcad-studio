@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "title": "Industrial Design Aesthetics, Apple ID/Internal Grammar & Everyday Vessel Craft Rules (v2.0.0)",
+  "license": "MIT",
+  "curvature_and_form_laws": {
+    "anti_boxy_rule": "Never leave visible exterior silhouettes as G0 sharp boxes or plain G1 constant-radius fillets. Use G2/G3 curvature-continuous superellipse squircles (|x/a|^n + |y/b|^n = 1, n=4.2..5.0) or cubic Bezier/Catmull-Rom spline profiles so specular highlights flow without optical breaks.",
+    "chamfer_hierarchy": {
+      "primary_contour": "G2/G3 squircle or spline sweep defining volume mass (R_eff 8-22 mm)",
+      "secondary_transition": "Subtle crown dome or edge softening (R 1.2-3.5 mm) so top surfaces catch gradient light instead of flat mirrors",
+      "tertiary_catchlight": "Precision C0.25-0.45 mm micro-bevel along port openings, lid rims, and parting lines for razor-sharp highlight reading"
+    },
+    "proportions": {
+      "golden_ratio": 1.618,
+      "root2_japanese_ratio": 1.414,
+      "apple_compact_monolith_ratio": "127x127x48..50 mm (width:height ~ 2.54:1) with recessed 360-deg floating shadow base (~78% footprint diameter, 4.5 mm recess height)",
+      "vessel_poise_ratio": "Foot-ring (kodai) diameter = 0.52-0.66 of rim diameter so bowls, cups, and basins float lightly above the tabletop with deep grounded shadow"
+    },
+    "visual_quietness": "Hide exterior fasteners underneath recessed bases or inside parting seams; eliminate decorative stripes and fake vents; let proportion, negative space (Ku), and material contrast carry the design."
+  },
+  "japanese_masters_canon": {
+    "sori_yanagi": {
+      "books_and_ethos": "Mingei & Industrial Craft (用之美) — hand-sculpted organic curves, never stiff CAD straight lines",
+      "geometry_cues": [
+        "Asymmetrical pinched pouring spouts on pots & ladles that prevent dripping",
+        "Sanitary rolled/flared rims (mouth feels soft to lips, strengthens thin sheet metal)",
+        "Tapered belly curves with lowered visual center of gravity for heat efficiency and stability"
+      ]
+    },
+    "kenya_hara": {
+      "books_and_ethos": "Designing Design (设计中的设计) & White (白) — Emptiness (Ku) as an active vessel + Haptic five-sense tactility",
+      "geometry_cues": [
+        "Generous negative space and calm unornamented planes that invite touch",
+        "Authentic raw material tactility: unglazed stoneware clay rim, fine bead-blasted aluminum, soft matte ceramic glaze"
+      ]
+    },
+    "naoto_fukasawa": {
+      "books_and_ethos": "Without Thought (无意识设计) & Super Normal — inevitable forms dissolving into natural human gestures",
+      "geometry_cues": [
+        "Gentle concave waist or thumb-guided rim depressions that guide grip without labels",
+        "Quiet, self-evident silhouettes where every curve stops exactly at ergonomic comfort"
+      ]
+    },
+    "oki_sato_nendo": {
+      "books_and_ethos": "Small '!' Moments — restrained minimalism with one poetic structural twist",
+      "geometry_cues": [
+        "Subtle shadow-gap reveals, continuous single-curve handle transitions, harmonious nested vessel families"
+      ]
+    },
+    "dieter_rams_to_apple": {
+      "ethos": "Less, but better -> Unibody CNC continuity, honest materials, zero visual clutter"
+    }
+  },
+  "apple_id_and_internal_architecture": {
+    "exterior_signatures": [
+      "Single-billet CNC bead-blasted unibody aluminum (natural anodized silver RAL 9006 or Space Black) with G2/G3 squircle corners (n=4.6)",
+      "Zero visible front/side/top screws; fasteners hidden in recessed matte-black circular bottom base",
+      "Floating 360-degree shadow plinth (recessed circular foot creating continuous perimeter intake/exhaust airflow gap)",
+      "Precision stadium/pill CNC USB-C cutouts (9.2x3.2 mm with micro-chamfered inner lip) + Ø 0.65 mm pinpoint white LED micro-perforation"
+    ],
+    "internal_signatures_m4_reference": [
+      "Symmetric custom-profiled matte-black PCB with rounded corners matching unibody cavity",
+      "Centralized centrifugal radial blower fan coupled to curved radial copper-fin heatsink exhausting through bottom/rear plenum",
+      "Vertically tiered isolated GaN power supply board (upper tier) + logic/I-O board (middle tier) + modular screwed SSD card",
+      "Matte-black folded FPC jumper ribbons with stainless B2B hold-down brackets and Torx micro-screws (zero loose colored wire nests)",
+      "Laser-welded stainless EMI shields with stamped thermal-pad apertures and dense 0402/0201 passive arrays"
+    ]
+  },
+  "macro_pcb_copper_and_contact_realism": {
+    "surface_layers": [
+      "Exposed raw brass/copper traces & test pads (Metallic=1.0, Roughness=0.16-0.22, warm C1100 copper/brass albedo) with teardrop pad junctions",
+      "ENIG gold solder pads (Metallic=1.0, Roughness=0.11-0.15) with crisp solder-mask dam clearance and untented gold annular-ring vias with drilled dark centers",
+      "Physical 3D raised metallic pads (0.04-0.06 mm) + curved concave SAC305 solder meniscus fillets wetting component leads",
+      "Differential-pair 45-deg/curved serpentine bus routing + gold edge-finger/test-pad array + subtle flux-ring roughness variation"
+    ]
+  },
+  "everyday_vessel_families": {
+    "insulated_tumbler_cup": {
+      "chinese": "水杯",
+      "dimensions_mm": {"rim_d": 76, "waist_d": 70, "base_d": 64, "height": 158},
+      "craft": "G2 tapered ergonomic waist, spun raw titanium lip rim, ceramic-matte powder-coated body, recessed soft silicone foot"
+    },
+    "triply_dutch_pot": {
+      "chinese": "锅",
+      "dimensions_mm": {"rim_d": 196, "belly_d": 204, "base_d": 154, "height": 106},
+      "craft": "Sori Yanagi flared drip-free pouring rim, spun tri-ply copper-band & matte dark cast/anodized body, domed brushed lid with solid turned brass knob, ergonomic riveted side loop handles"
+    },
+    "stoneware_tea_bowl": {
+      "chinese": "碗",
+      "dimensions_mm": {"rim_d": 134, "foot_d": 66, "height": 74},
+      "craft": "Hand-thrown spline profile with delicate elevated kodai foot ring, Wabi-Sabi warm cream/celadon speckled stoneware glaze + exposed raw terracotta clay foot rim"
+    },
+    "sculpted_serving_ladle": {
+      "chinese": "瓢",
+      "dimensions_mm": {"bowl_d": 82, "length": 255, "height": 58},
+      "craft": "Asymmetrical Yanagi pouring-lip stainless/copper scoop smoothly transitioning into sculpted oiled American walnut handle with subtle thumb hollow"
+    },
+    "minimalist_ceramic_basin": {
+      "chinese": "盆",
+      "dimensions_mm": {"rim_d": 260, "foot_d": 156, "height": 88},
+      "craft": "Wide serene golden-ratio basin with gentle exterior horizontal lathe turning ribs, matte charcoal-basalt stoneware glaze, deep poised shadow undercut"
+    }
+  }
+}

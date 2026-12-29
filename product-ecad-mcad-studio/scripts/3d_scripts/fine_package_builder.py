@@ -474,6 +474,19 @@ def _cring(name: str, cx: float, cy: float, z0: float, ro: float, ri: float, h: 
     return _child_mesh(name, bm, parent, col, mat, smooth=False)
 
 
+def create_g2_squircle_points(hx: float, hy: float, n: float = 4.6, segs: int = 64) -> List[Tuple[float, float]]:
+    """Generate G2/G3 curvature-continuous superellipse (squircle) 2D loop in mm: |x/hx|^n + |y/hy|^n = 1."""
+    pts: List[Tuple[float, float]] = []
+    exp = 2.0 / max(2.0, float(n))
+    for i in range(segs):
+        t = 2.0 * math.pi * (i / segs)
+        ct, st = math.cos(t), math.sin(t)
+        x = math.copysign(hx * (abs(ct) ** exp), ct)
+        y = math.copysign(hy * (abs(st) ** exp), st)
+        pts.append((x, y))
+    return pts
+
+
 def build_realistic_pcb_board(
     name: str,
     pcb_w: float,
@@ -485,16 +498,22 @@ def build_realistic_pcb_board(
     pcb_tex: Dict[str, Any],
     solder_mask_color: str = "green",
     corner_chamfer_mm: float = 0.85,
+    squircle_n: Optional[float] = None,
+    brass_3d_traces: Optional[List[Dict[str, Any]]] = None,
+    gold_3d_pads: Optional[List[Tuple[float, float, float, float]]] = None,
 ):
-    """Build a multi-material industrial 3D PCB: 4-map PBR top/bottom + woven tan FR-4 fiberglass cut edges."""
+    """Build a multi-material industrial 3D PCB: 4-map PBR top/bottom, woven tan FR-4 cut edges, optional G2 squircle contour & 3D raised brass/ENIG traces/pads."""
     bpy, bmesh, _, _ = _require_bpy()
     bm = bmesh.new()
     hw, hd = pcb_w / 2.0, pcb_d / 2.0
-    ch = min(corner_chamfer_mm, hw * 0.15, hd * 0.15)
-    pts = [
-        (-hw + ch, -hd), (hw - ch, -hd), (hw, -hd + ch), (hw, hd - ch),
-        (hw - ch, hd), (-hw + ch, hd), (-hw, hd - ch), (-hw, -hd + ch),
-    ]
+    if squircle_n is not None and squircle_n >= 2.2:
+        pts = create_g2_squircle_points(hw, hd, n=squircle_n, segs=64)
+    else:
+        ch = min(corner_chamfer_mm, hw * 0.15, hd * 0.15)
+        pts = [
+            (-hw + ch, -hd), (hw - ch, -hd), (hw, -hd + ch), (hw, hd - ch),
+            (hw - ch, hd), (-hw + ch, hd), (-hw, hd - ch), (-hw, -hd + ch),
+        ]
     z_bot = center_mm[2] - pcb_t / 2.0
     z_top = center_mm[2] + pcb_t / 2.0
     vb = [bm.verts.new(((center_mm[0] + px) * MM, (center_mm[1] + py) * MM, z_bot * MM)) for px, py in pts]
@@ -561,8 +580,8 @@ def build_realistic_pcb_board(
         t_b.image = bpy.data.images.load(bp_path, check_existing=True)
         t_b.image.colorspace_settings.name = "Non-Color"
         pcb_bump = nodes.new("ShaderNodeBump")
-        pcb_bump.inputs["Strength"].default_value = 0.16
-        pcb_bump.inputs["Distance"].default_value = 0.00028
+        pcb_bump.inputs["Strength"].default_value = 0.22
+        pcb_bump.inputs["Distance"].default_value = 0.00032
         links.new(t_b.outputs["Color"], pcb_bump.inputs["Height"])
         # Chain onto existing Bevel/Bump normal if present
         cur_n = bsdf.inputs["Normal"].links[0].from_socket if bsdf.inputs["Normal"].is_linked else None
@@ -574,6 +593,38 @@ def build_realistic_pcb_board(
     fr4_edge = mats.get("FR4_Fiberglass_Edge", (0.340, 0.285, 0.145, 1.0), metallic=0.0, roughness=0.70, ior=1.52, specular_ior_level=0.30, surface_profile="ceramic_matte")
     obj.data.materials.append(pcb_mat)
     obj.data.materials.append(fr4_edge)
+
+    # Optional physical 3D raised metallic brass/copper surface traces & ENIG contact pads (for true macro raking catchlights!)
+    if brass_3d_traces or gold_3d_pads:
+        p_met = _make_parent(f"{name}_3D_MetalContacts", (0.0, 0.0, z_top), col)
+        brass_mat = mats.get("PCB_Surface_BrassTrace", (0.860, 0.675, 0.295, 1.0), metallic=1.0, roughness=0.16, f82_tint=(0.98, 0.94, 0.84, 1.0), anisotropic=0.28, surface_profile="gold_plated")
+        enig_mat = mats.get("PCB_Surface_ENIGPad", (0.940, 0.755, 0.305, 1.0), metallic=1.0, roughness=0.12, f82_tint=(0.99, 0.98, 0.94, 1.0), anisotropic=0.18, surface_profile="gold_plated")
+        for idx_t, tr in enumerate(brass_3d_traces or []):
+            tpts = tr.get("points") or []
+            tw = float(tr.get("width_mm", 0.75))
+            th = float(tr.get("height_mm", 0.055))
+            tmat = brass_mat if tr.get("brass", True) else enig_mat
+            for seg_i in range(len(tpts) - 1):
+                x0, y0 = float(tpts[seg_i][0]), float(tpts[seg_i][1])
+                x1, y1 = float(tpts[seg_i + 1][0]), float(tpts[seg_i + 1][1])
+                seg_len = math.hypot(x1 - x0, y1 - y0)
+                if seg_len < 0.05:
+                    continue
+                ang = math.atan2(y1 - y0, x1 - x0)
+                bm_tr = bmesh.new()
+                bmesh.ops.create_cube(bm_tr, size=1.0)
+                bmesh.ops.scale(bm_tr, vec=(seg_len * MM, tw * MM, th * MM), verts=bm_tr.verts)
+                bmesh.ops.bevel(bm_tr, geom=bm_tr.edges[:], offset=min(th * 0.25, tw * 0.15) * MM, segments=1, affect="EDGES", clamp_overlap=True)
+                from mathutils import Matrix as _Mat  # type: ignore
+                bmesh.ops.rotate(bm_tr, verts=bm_tr.verts, cent=(0, 0, 0), matrix=_Mat.Rotation(ang, 3, "Z"))
+                bmesh.ops.translate(bm_tr, vec=(0.5 * (x0 + x1) * MM, 0.5 * (y0 + y1) * MM, (th * 0.5) * MM), verts=bm_tr.verts)
+                _child_mesh(f"{name}_BrassTrace_{idx_t}_{seg_i}", bm_tr, p_met, col, tmat)
+            if tpts:
+                for end_i, (ex, ey) in enumerate((tpts[0], tpts[-1])):
+                    _ccyl(f"{name}_BrassPadEnd_{idx_t}_{end_i}", float(ex), float(ey), 0.0, tw * 0.72, th * 1.08, p_met, col, tmat, segs=16)
+        for idx_p, (px, py, pw, ph) in enumerate(gold_3d_pads or []):
+            _cbox(f"{name}_ENIG_3DPad_{idx_p}", float(px), float(py), 0.0, float(pw), float(ph), 0.055, p_met, col, enig_mat, bevel=0.015)
+
     return obj
 
 
