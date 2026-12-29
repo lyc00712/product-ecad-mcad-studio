@@ -1,0 +1,223 @@
+{
+  "schema_version": "3.1.0",
+  "title": "3-Layer Patent CPC & Open-Licensed Mechanical Sourcing Recipes",
+  "license": "MIT",
+  "compliance_red_lines": {
+    "ifixit": {
+      "license": "CC-BY-NC-SA-3.0",
+      "automated_scraping_allowed": false,
+      "bundling_in_mit_skill_allowed": false,
+      "rule": "NEVER scrape iFixit pages or bundle iFixit photos into MIT/commercial Skill packages. Use patents (Layer 1) and CC0/PD/CC-BY/CC-BY-SA open sources (Layer 2) for bundled visual references; consult iFixit ONLY manually for non-commercial engineering orientation with explicit attribution."
+    },
+    "grabcad": {
+      "automated_scraping_allowed": false,
+      "rule": "NEVER scrape or bypass GrabCAD authentication. Present candidate URLs to the user for manual download into project-local inbox_models/."
+    },
+    "patent_drawings": {
+      "license": "Public Domain (Patent Publication Disclosures)",
+      "commercial_reference_allowed": true,
+      "rule": "Patent drawings and technical disclosures are public-domain technical references for structural study and modeling (note: active patent claims still govern commercial manufacturing IP)."
+    }
+  },
+  "layer_endpoints": {
+    "google_patents": "https://patents.google.com/?q={query}",
+    "espacenet": "https://worldwide.espacenet.com/patent/search?q={query}",
+    "lens_org": "https://www.lens.org/lens/search/patent/list?q={query}",
+    "wipo_patentscope": "https://patentscope.wipo.int/search/en/result.jsf?query={query}",
+    "wikimedia_commons": "https://commons.wikimedia.org/w/index.php?search={query}&ns6=1"
+  },
+  "recipes": [
+    {
+      "id": "reversible_ratchet_wrench",
+      "name_en": "Reversible Ratchet Wrench (72-Tooth Pawl & Gear)",
+      "name_zh": "可逆棘轮扳手（72齿棘爪齿轮机构）",
+      "cpc_codes": ["B25B13/46", "B25B13/463"],
+      "primary_cpc": "B25B13/46",
+      "keywords_en": ["reversible ratchet wrench", "pawl", "toothed wheel", "reversing lever", "detent spring", "exploded"],
+      "keywords_zh": ["棘轮扳手", "棘爪", "换向拨片", "钢珠弹簧", "剖视图"],
+      "key_internal_parts": ["forged_handle_head", "72t_drive_gear_anvil", "dual_tooth_pawl", "reversing_selector_lever", "detent_ball_and_spring", "snap_retaining_ring", "cover_plate_and_screws"],
+      "mechanics_verify": ["5-deg_arc_swing_at_72T", "pawl_tooth_engagement>=2", "cantilever_shear_wall_clearance"],
+      "open_cad_tags": ["ratchet wrench", "pawl mechanism", "socket wrench"]
+    },
+    {
+      "id": "geared_head_drawing_compass",
+      "name_en": "Geared-Head Drafting Compass (Synchronous Twin-Sector Gears)",
+      "name_zh": "齿轮头精密绘图圆规（双扇形同步齿轮机构）",
+      "cpc_codes": ["B43L9/04", "B43L9/00"],
+      "primary_cpc": "B43L9/04",
+      "keywords_en": ["drawing compass", "geared head", "sector gear", "bow compass", "center wheel", "split nut"],
+      "keywords_zh": ["绘图圆规", "齿轮头", "同步齿轮", "微调丝杆", "对开螺母"],
+      "key_internal_parts": ["knurled_top_handle", "yoke_friction_fork", "twin_meshed_sector_gears", "center_pivot_screws", "left_right_leadscrew_spindle", "knurled_center_thumbwheel", "split_hinged_legs", "collet_lead_chuck", "stepped_needle_point"],
+      "mechanics_verify": ["1:1_symmetric_leg_opening", "zero_backlash_gear_mesh", "lh_rh_thread_centering"],
+      "open_cad_tags": ["drawing compass", "bow compass", "drafting instrument"]
+    },
+    {
+      "id": "drafting_mechanical_pencil",
+      "name_en": "Drafting Mechanical Pencil (3-Jaw Split-Collet Clutch)",
+      "name_zh": "制图自动铅笔（三瓣黄铜夹头机构）",
+      "cpc_codes": ["B43K21/00", "B43K21/16", "B43K21/22"],
+      "primary_cpc": "B43K21/00",
+      "keywords_en": ["mechanical pencil", "split collet", "chuck ring", "lead retainer grommet", "drafting sleeve"],
+      "keywords_zh": ["自动铅笔", "三瓣夹头", "锁紧套环", "护芯管", "防缩橡胶圈"],
+      "key_internal_parts": ["drafting_sleeve", "stepped_nose_cone", "silicone_grommet", "3jaw_brass_collet", "chuck_ring", "return_spring", "knurled_grip", "hex_barrel", "lead_reservoir", "eraser_and_pin"],
+      "mechanics_verify": ["0.05mm_grommet_friction", "0.5mm_knock_advance_stroke", "din82_diamond_knurl"],
+      "open_cad_tags": ["mechanical pencil", "clutch mechanism"]
+    },
+    {
+      "id": "vacuum_insulated_flip_bottle",
+      "name_en": "Double-Wall Vacuum Insulated Flip-Top Bottle",
+      "name_zh": "双层真空保温弹跳盖水杯",
+      "cpc_codes": ["A47J41/02", "B65D47/08"],
+      "primary_cpc": "A47J41/02",
+      "keywords_en": ["vacuum flask", "double wall stainless", "flip top lid", "torsion spring latch", "silicone vent valve"],
+      "keywords_zh": ["真空保温杯", "弹跳盖", "扭簧铰链", "泄压硅胶阀", "吸气剂"],
+      "key_internal_parts": ["outer_304_shell", "inner_316_liner", "copper_radiation_wrap", "barium_getter", "neck_oring", "pp_lid_chassis", "push_latch_spring", "torsion_hinge", "spout_plug_and_vent", "safety_lock_bail"],
+      "mechanics_verify": ["2.4mm_vacuum_gap", "15-25pct_oring_squeeze", "equalizer_vent_clearance"],
+      "open_cad_tags": ["vacuum flask", "thermos bottle", "flip top lid"]
+    },
+    {
+      "id": "pin_tumbler_cylinder_lock",
+      "name_en": "Pin-Tumbler Cylinder Lock (Euro / Yale Profile)",
+      "name_zh": "弹子锁芯（欧标/耶鲁柱塞剪切线机构）",
+      "cpc_codes": ["E05B27/00", "E05B27/0007"],
+      "primary_cpc": "E05B27/00",
+      "keywords_en": ["pin tumbler lock", "cylinder plug", "key pins", "driver pins", "shear line", "cam tailpiece"],
+      "keywords_zh": ["弹子锁芯", "锁芯柱塞", "上下弹子", "剪切线", "拨舌凸轮"],
+      "key_internal_parts": ["euro_profile_housing", "brass_rotary_plug", "5_key_pins", "5_driver_and_spool_pins", "5_phosphor_bronze_springs", "bible_retaining_strip", "sintered_steel_cam", "circlip_retainer"],
+      "mechanics_verify": ["0.05mm_plug_radial_clearance", "exact_shear_line_alignment", "key_bitting_step_0.4mm"],
+      "open_cad_tags": ["pin tumbler lock", "cylinder lock cutaway"]
+    },
+    {
+      "id": "lotion_dispenser_pump",
+      "name_en": "Dual Check-Valve Positive-Displacement Lotion Pump",
+      "name_zh": "双单向阀按压式乳液泵头",
+      "cpc_codes": ["B05B11/10", "B05B11/00"],
+      "primary_cpc": "B05B11/10",
+      "keywords_en": ["dispenser pump", "ball check valve", "sliding piston seal", "twist lock collar", "dip tube"],
+      "keywords_zh": ["乳液泵头", "玻璃球单向阀", "滑动活塞密封", "旋转锁扣", "吸管"],
+      "key_internal_parts": ["actuator_nozzle", "threaded_twist_lock_collar", "piston_stem", "upper_sliding_seal", "return_spring", "pump_chamber", "lower_ball_check_valve", "dip_tube"],
+      "mechanics_verify": ["45deg_ball_seat_cone", "0.08mm_piston_lip_interference", "priming_chamber_volume"],
+      "open_cad_tags": ["lotion pump", "dispenser pump cutaway"]
+    },
+    {
+      "id": "conical_burr_coffee_grinder",
+      "name_en": "Manual Conical-Burr Coffee Grinder with Ball-Detent Dial",
+      "name_zh": "手摇锥刀磨豆机（双轴承+滚珠棘轮微调盘）",
+      "cpc_codes": ["A47J42/00", "A47J42/04", "A47J42/18"],
+      "primary_cpc": "A47J42/00",
+      "keywords_en": ["conical burr coffee grinder", "adjustment click dial", "dual ball bearing", "burr alignment"],
+      "keywords_zh": ["手摇磨豆机", "锥形磨芯", "滚珠棘轮刻度盘", "双轴承同心轴"],
+      "key_internal_parts": ["wood_knob", "crank_arm", "central_hex_shaft", "dual_688_bearings", "outer_ring_burr", "inner_conical_burr", "return_spring", "notched_click_dial", "detent_ball_spring", "knurled_body"],
+      "mechanics_verify": ["0.025mm_per_click_axial_step", "dual_bearing_concentricity<0.02mm"],
+      "open_cad_tags": ["coffee grinder", "conical burr"]
+    },
+    {
+      "id": "camera_lens_helicoid_iris",
+      "name_en": "Camera Lens Multi-Start Helicoid & Iris Diaphragm",
+      "name_zh": "相机镜头多头螺旋对焦与多叶片光圈机构",
+      "cpc_codes": ["G03B9/02", "G02B7/04"],
+      "primary_cpc": "G03B9/02",
+      "keywords_en": ["iris diaphragm", "aperture blades", "multi-start helicoid", "focusing barrel", "bayonet mount"],
+      "keywords_zh": ["光圈叶片", "虹膜光圈", "多头螺旋调焦筒", "卡口法兰"],
+      "key_internal_parts": ["optical_glass_groups", "multi_start_helicoid_barrel", "straight_guide_key", "fixed_pin_ring", "slotted_actuation_ring", "7_curved_iris_blades", "bayonet_flange"],
+      "mechanics_verify": ["6_start_helicoid_lead", "0.12mm_matte_blade_overlap", "non_rotating_front_guide"],
+      "open_cad_tags": ["iris diaphragm", "aperture blades", "camera lens cutaway"]
+    },
+    {
+      "id": "retractable_ballpoint_pen",
+      "name_en": "Bistable Dual-Cam Retractable Ballpoint Pen",
+      "name_zh": "双稳态凸轮按动圆珠笔机构",
+      "cpc_codes": ["B43K7/12", "B43K24/08"],
+      "primary_cpc": "B43K7/12",
+      "keywords_en": ["retractable ballpoint pen", "thrust device", "rotary cam", "guide ribs", "plunger"],
+      "keywords_zh": ["按动圆珠笔", "旋转凸轮", "导向滑槽", "笔芯复位弹簧"],
+      "key_internal_parts": ["knock_plunger", "thrust_tube", "rotary_cam_ratchet", "ribbed_barrel", "ink_refill", "tip_return_spring", "nose_cone"],
+      "mechanics_verify": ["45deg_cam_ramp_angle", "alternating_deep_shallow_stops"],
+      "open_cad_tags": ["retractable pen", "click pen mechanism"]
+    },
+    {
+      "id": "twist_up_lipstick_tube",
+      "name_en": "Nested Helical-Groove Twist Lipstick Tube",
+      "name_zh": "嵌套螺旋滑槽旋转口红管",
+      "cpc_codes": ["A45D40/06", "A45D40/04"],
+      "primary_cpc": "A45D40/06",
+      "keywords_en": ["lipstick casing", "helical cam groove", "slotted inner sleeve", "elevator cup"],
+      "keywords_zh": ["旋转口红管", "螺旋滑槽套", "直槽内芯", "升降料杯"],
+      "key_internal_parts": ["weighted_base", "helical_cam_sleeve", "straight_slotted_guide", "twin_lug_cup", "friction_damping_ring", "outer_cap"],
+      "mechanics_verify": ["0.12mm_lug_clearance", "18mm_helix_lead", "soft_torque_damping"],
+      "open_cad_tags": ["lipstick tube", "helical cam mechanism"]
+    },
+    {
+      "id": "nail_clipper_compound_lever",
+      "name_en": "Compound Class-3 Eccentric Lever Nail Clipper",
+      "name_zh": "复式三级偏心杠杆指甲钳",
+      "cpc_codes": ["A45D29/02"],
+      "primary_cpc": "A45D29/02",
+      "keywords_en": ["nail clipper", "compound lever", "eccentric cam", "slotted pivot pin", "spring jaws"],
+      "keywords_zh": ["指甲钳", "偏心凸轮杠杆", "开槽销轴", "弹性双刃钳口"],
+      "key_internal_parts": ["spring_steel_twin_jaws", "slotted_pivot_post", "cam_heel_lever_handle", "swivel_nail_file"],
+      "mechanics_verify": ["class3_mechanical_advantage>=5", "2.2mm_rest_jaw_gap", "curved_shear_bevel"],
+      "open_cad_tags": ["nail clipper", "compound lever"]
+    },
+    {
+      "id": "sliding_utility_knife",
+      "name_en": "Notched-Track Auto-Lock Sliding Utility Knife",
+      "name_zh": "锯齿滑轨自锁美工刀",
+      "cpc_codes": ["B26B1/08", "B26B5/00"],
+      "primary_cpc": "B26B1/08",
+      "keywords_en": ["sliding blade knife", "utility knife", "auto-lock slider", "notched track", "snap-off blade"],
+      "keywords_zh": ["美工刀", "自锁滑块", "锯齿限位槽", "折断式刀片"],
+      "key_internal_parts": ["stainless_blade_channel", "notched_track_scales", "snap_off_blade", "thumb_slider", "leaf_spring_locking_dog", "rear_blade_snapper_cap"],
+      "mechanics_verify": ["0.12mm_blade_guide_play", "wedge_self_locking_angle"],
+      "open_cad_tags": ["utility knife", "box cutter mechanism"]
+    },
+    {
+      "id": "pressure_cooker_bayonet",
+      "name_en": "Quarter-Turn Bayonet Pressure Cooker & Safety Valves",
+      "name_zh": "卡口旋锁压力锅与多级安全阀",
+      "cpc_codes": ["A47J27/08", "A47J27/09"],
+      "primary_cpc": "A47J27/08",
+      "keywords_en": ["pressure cooker", "bayonet locking lid", "float interlock valve", "pressure regulator weight", "silicone gasket"],
+      "keywords_zh": ["高压锅", "卡口旋锁锅盖", "止开浮子阀", "限压重锤阀", "防爆硅胶圈"],
+      "key_internal_parts": ["bayonet_lug_pot_rim", "silicone_main_gasket", "domed_lid", "weighted_regulator", "float_interlock_pin", "overpressure_plug", "interlocking_handles"],
+      "mechanics_verify": ["6.5mm_bayonet_lug_overlap", "float_pin_handle_interlock", "secondary_gasket_extrusion_slot"],
+      "open_cad_tags": ["pressure cooker", "bayonet lock valve"]
+    },
+    {
+      "id": "concealed_damped_hinge",
+      "name_en": "4-Bar Concealed Cabinet Hinge with Hydraulic Damper",
+      "name_zh": "四连杆液压缓冲隐藏式铰链（烟斗铰链）",
+      "cpc_codes": ["E05D3/06", "E05D5/00", "E05D7/04"],
+      "primary_cpc": "E05D3/06",
+      "keywords_en": ["concealed cabinet hinge", "four-bar linkage", "soft close hydraulic damper", "eccentric cam adjustment"],
+      "keywords_zh": ["隐藏式铰链", "四连杆机构", "液压缓冲阻尼器", "偏心三维微调"],
+      "key_internal_parts": ["35mm_hinge_cup", "inner_outer_4bar_links", "linear_hydraulic_damper", "torsion_closing_spring", "hinge_arm", "3d_eccentric_cam_screws", "clip_on_mounting_plate"],
+      "mechanics_verify": ["35mm_standard_cup_bore", "zero_door_edge_collision_arc", "8.5mm_damper_stroke"],
+      "open_cad_tags": ["concealed hinge", "four bar linkage", "soft close hinge"]
+    },
+    {
+      "id": "mechanical_watch_escapement",
+      "name_en": "Mechanical Escapement & Mainspring Gear Train",
+      "name_zh": "机械擒纵机构与发条齿轮系（机械表/定时器）",
+      "cpc_codes": ["G04B15/00", "G04B15/08", "G04B1/10"],
+      "primary_cpc": "G04B15/00",
+      "keywords_en": ["swiss lever escapement", "balance wheel", "hairspring", "mainspring barrel", "going train gears"],
+      "keywords_zh": ["瑞士杠杆擒纵", "摆轮游丝", "发条盒", "齿轮传动系", "红宝石轴承"],
+      "key_internal_parts": ["mainspring_barrel", "center_third_fourth_wheels", "escape_wheel", "pallet_fork_with_jewels", "balance_wheel_and_hairspring", "mainplate_and_bridges", "winding_stem_keyless_works"],
+      "mechanics_verify": ["pallet_stone_lock_and_impulse_angles", "involute_epicycloidal_tooth_mesh", "endshake_0.02mm"],
+      "open_cad_tags": ["watch escapement", "clockwork movement", "gear train"]
+    },
+    {
+      "id": "induction_cooker_thermal_em",
+      "name_en": "Induction Cooker Planar Litz Coil & Radial Ferrite Flux Path",
+      "name_zh": "电磁炉平面利兹线圈与径向铁氧体聚磁路径",
+      "cpc_codes": ["H05B6/12", "H05B6/02"],
+      "primary_cpc": "H05B6/12",
+      "keywords_en": ["induction cooker", "planar spiral coil", "ferrite flux concentrator", "IGBT heatsink", "centrifugal blower"],
+      "keywords_zh": ["电磁炉", "平面涡流线圈", "径向铁氧体磁条", "IGBT散热器", "涡轮风道"],
+      "key_internal_parts": ["ceramic_glass_top", "planar_litz_copper_coil", "radial_mnzn_ferrite_bars", "pbt_coil_tray", "center_ntc_thermistor", "igbt_heatsink_tunnel", "main_power_pcb", "centrifugal_blower"],
+      "mechanics_verify": ["coil_to_pcb_z_clearance>=16mm", "hv_to_lv_creepage>=6mm", "non_metallic_bottom_chassis"],
+      "open_cad_tags": ["induction cooker", "induction coil"]
+    }
+  ]
+}

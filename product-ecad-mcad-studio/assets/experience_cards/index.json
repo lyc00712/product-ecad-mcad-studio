@@ -283,6 +283,106 @@
       "rawChars": 1155,
       "rawTokens": 347,
       "withinBudget": true
+    },
+    {
+      "id": "mechanical-kinematics-and-mechanisms",
+      "file": "mechanical-kinematics-and-mechanisms.md",
+      "title": "Non-Electronic Mechanical Kinematics & Internal Structures",
+      "applicableDomains": [
+        "mechanical_pencil",
+        "vacuum_bottle",
+        "kinematic_mechanisms",
+        "springs_threads_knurling",
+        "non_electronic_teardown"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/04_structural_enclosures/oshw_alu_hub_semi_exploded.jpg",
+        "assets/reference_gallery/04_structural_enclosures/oshw_desktop_psu_knurled_louvers.jpg"
+      ],
+      "rawChars": 1163,
+      "rawTokens": 349,
+      "withinBudget": true
+    },
+    {
+      "id": "exploded-view-3d-decomposition",
+      "file": "exploded-view-3d-decomposition.md",
+      "title": "3D Exploded-View Decomposition, Spacing & Trace Lines",
+      "applicableDomains": [
+        "exploded_view",
+        "multi_axis_disassembly",
+        "iso_trace_lines",
+        "subassembly_grouping",
+        "technical_illustration"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/04_structural_enclosures/oshw_alu_hub_semi_exploded.jpg",
+        "assets/reference_gallery/07_oshwhub_design_drawings/oshw_cad_extruded_enclosure_3d.jpg"
+      ],
+      "rawChars": 1162,
+      "rawTokens": 349,
+      "withinBudget": true
+    },
+    {
+      "id": "patent-cpc-and-open-sourcing",
+      "file": "patent-cpc-and-open-sourcing.md",
+      "title": "3-Layer Patent CPC, Open Sourcing & iFixit Red Line",
+      "applicableDomains": [
+        "patent_cpc_sourcing",
+        "open_cad_images",
+        "mechanics_verification",
+        "ifixit_compliance_red_line",
+        "mime_image_hygiene"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/08_mechanical_internals/ratchet_wrench_patent_mechanism.jpg",
+        "assets/reference_gallery/08_mechanical_internals/geared_compass_haff_germany.jpg",
+        "assets/reference_gallery/08_mechanical_internals/pin_tumbler_lock_cutaway.jpg"
+      ],
+      "rawChars": 1112,
+      "rawTokens": 334,
+      "withinBudget": true
+    },
+    {
+      "id": "rams-apple-japanese-aesthetics",
+      "file": "rams-apple-japanese-aesthetics.md",
+      "title": "Dieter Rams, Apple ID & Japanese Master Aesthetics",
+      "applicableDomains": [
+        "dieter_rams_braun",
+        "apple_unibody_lineage",
+        "japanese_design_masters",
+        "mechanical_tool_aesthetics",
+        "modular_grid_cmf"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/09_industrial_design_aesthetics/braun_sk4_dieter_rams_1956.jpg",
+        "assets/reference_gallery/09_industrial_design_aesthetics/braun_et66_calculator_rams.jpg",
+        "assets/reference_gallery/09_industrial_design_aesthetics/apple_mac_mini_unibody.jpg",
+        "assets/reference_gallery/09_industrial_design_aesthetics/sori_yanagi_butterfly_stool.jpg"
+      ],
+      "rawChars": 1141,
+      "rawTokens": 343,
+      "withinBudget": true
+    },
+    {
+      "id": "japanese-design-books-and-form-craft",
+      "file": "japanese-design-books-and-form-craft.md",
+      "title": "Japanese Industrial Design Books, Form & Bunkaizu Craft",
+      "applicableDomains": [
+        "japanese_industrial_design",
+        "kurokawa_8_aesthetics",
+        "shimizu_bunkaizu_danmenzu",
+        "yanagi_fukasawa_hara_nendo",
+        "shoji_daylight_lookdev"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/10_japanese_design_craft/japanese_kyusu_clay_teapot_craft.jpg",
+        "assets/reference_gallery/10_japanese_design_craft/japanese_kanawa_tsugi_exploded.jpg",
+        "assets/reference_gallery/10_japanese_design_craft/sony_walkman_tpsl2_teardown_1979.jpg",
+        "assets/reference_gallery/10_japanese_design_craft/japanese_pour_over_gooseneck_craft.jpg"
+      ],
+      "rawChars": 1152,
+      "rawTokens": 346,
+      "withinBudget": true
     }
   ]
 }

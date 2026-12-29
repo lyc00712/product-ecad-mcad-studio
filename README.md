@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20Verified-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v2.1.0](https://img.shields.io/badge/Release-v2.1.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v3.2.0](https://img.shields.io/badge/Release-v3.2.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v2.1.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
+**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v3.2.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,48 @@ AI coding agents are increasingly used for hardware product concepts, BOM select
 
 ---
 
-## 🔬 New in `v2.1.0` — Granular Matte Silica-EMC Chips, Matte Granular PCB Surface & 6-Tier Anti-Convergence Reflectance Stratification
+## 🏯 New in `v3.2.0` — Japanese Industrial Design Book Mastery, IMA CMF-to-Form & Portfolio *Bunkaizu* / *Danmenzu* Standards (6/6 Visual QA PASS)
+
+Trains `product-ecad-mcad-studio` directly on **7 authoritative Japanese industrial design books & masters** (*Sori Yanagi*, *Naoto Fukasawa*, *Kenya Hara*, *Masayuki Kurokawa*, *Kenji Ekuan*, *Oki Sato / nendo*, *Koji Shimizu*) plus **portfolio-grade exploded-view & CMF-to-Form craft laws** distilled from 22 curated industrial design & exploded-view benchmarks:
+- **Japanese Design Books, Kurokawa 8 Aesthetics & CMF-to-Form Grammar** ([`references/japanese-industrial-design-mastery.md`](product-ecad-mcad-studio/references/japanese-industrial-design-mastery.md) + [`assets/japanese_design_grammar.json`](product-ecad-mcad-studio/assets/japanese_design_grammar.json) + **18th Cortico Experience Card** [`japanese-design-books-and-form-craft.md`](product-ecad-mcad-studio/assets/experience_cards/japanese-design-books-and-form-craft.md), `<=350` tokens):
+  - **Form & Craft Laws**: Continuous Catmull-Rom organic silhouettes & flared meniscus spout roots (Yanagi), stepped metallic ferrule collars, truly flush recessed micro-buttons (`0.5–0.8 mm` shadow bezel, Fukasawa), crisp `1.5–4.0 mm` `Ma` floating reveals, straight-grain natural oiled walnut / precision-lathed hinoki wood (`Coat = 0.0`), and warm `2700K` bottom-to-top glowing frosted porcelain lanterns (Hara).
+  - **Portfolio *Bunkaizu* (分解図) & *Danmenzu* (断面図) Engine Upgrades** ([`references/exploded-view-3d-modeling.md`](product-ecad-mcad-studio/references/exploded-view-3d-modeling.md) + [`scripts/3d_scripts/exploded_view_engine.py`](product-ecad-mcad-studio/scripts/3d_scripts/exploded_view_engine.py)): Value-matched `setup_japanese_studio_stage(product_tone="dark"|"light")` (luminous `#F1EFEA` alabaster for dark/sumi products vs warm `#CFCBC3` stone + Fresnel back-rim + invisible negative-fill flags for glowing white porcelain), implicit-coaxial `14°` telephoto (`105–112 mm`) zero-2D-overlap exploded spacing, `set_exploded_shadow_casting(..., False)` to eliminate upper-part cast shadow blotches, and unified `180°` `Y=0` flat-poché architectural cutaways.
+  - **Curated Open-Licensed Japanese Craft Gallery (`10_japanese_design_craft`)**: Added **8** verified open-licensed Wikimedia Commons reference photos (Sony Walkman TPS-L2 teardown/internals, Japanese Kyusu clay teapots, Olympus OM-1 Maitani minimalism, Kanawa-tsugi joinery & exploded joinery, gooseneck pour-over craft) — bringing the bundled gallery to **61 verified images**.
+- **Two Flagship Blender 5.3.1 Japanese Product Showcases (`docs/images/v3_2/`, 5-Round Visual QA = 6/6 PASS)**:
+  - [`build_jp_pour_over_kettle.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_jp_pour_over_kettle.py): **14-part BALMUDA / Yanagi gooseneck pour-over electric kettle** (`4` groups, `4` axes, `0` overlap) — Assembled Hero (deep matte sumi, oiled dark walnut handle & finial with satin-brass/sumi ferrules, flush beveled base rocker tab & 2400K amber pin), Unified `180°` *Danmenzu* Cutaway (7-hole spout strainer, connected steam tube, symmetric copper-core ring heater, dark-PPS Strix 360° thermostat with gleaming concentric brass contact rings & central copper pin), and Implicit-Coaxial *Bunkaizu* Exploded View.
+  - [`build_jp_aroma_diffuser_lamp.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_jp_aroma_diffuser_lamp.py): **14-part MUJI / Hara / Fukasawa ultrasonic aroma diffuser lamp** (`6` groups, `3` axes, `0` overlap) — Assembled Hero (warm 2700K bottom-to-top glowing frosted porcelain Shiro dome, silky straight-grain turned hinoki cypress plinth, flush recessed brass micro-discs), Unified `180°` *Danmenzu* Cutaway (cool-gray architectural section poché, ice-aqua translucent water volume, rib-anchored splash baffle, dark-slate warm-LED shoulders, hollow dark-charcoal radial blower volute with visible curved impeller blades & brass hub), and Implicit-Coaxial *Bunkaizu* Exploded View.
+
+---
+
+## 🏛️ Also Included Since `v3.1.0` — 3-Layer Patent CPC Sourcing, iFixit Compliance Red Line, 14 Mechanical Families, 53-Photo Open Gallery & Dieter Rams / Apple / Japanese Master Aesthetics
+
+Grounds everyday mechanical & industrial design modeling in **public-domain patent disclosures**, **open-licensed Wikimedia Commons photography**, and **museum-grade Dieter Rams / Apple / Japanese master aesthetics**:
+- **3-Layer Patent CPC Sourcing & Compliance Gate** ([`references/patent-and-open-sourcing-guide.md`](product-ecad-mcad-studio/references/patent-and-open-sourcing-guide.md) + [`assets/patent_cpc_recipes.json`](product-ecad-mcad-studio/assets/patent_cpc_recipes.json) + [`scripts/patent_query_builder.py`](product-ecad-mcad-studio/scripts/patent_query_builder.py) + **16th Cortico Experience Card** [`patent-cpc-and-open-sourcing.md`](product-ecad-mcad-studio/assets/experience_cards/patent-cpc-and-open-sourcing.md), `334/350` tokens):
+  - **16 Verified CPC Classification Recipes** (`B25B13/46` ratchet wrench, `B43L9/04` geared compass, `B43K21/00` mechanical pencil, `A47J41/02` vacuum flask, `E05B27/00` pin-tumbler lock, `B05B11/10` lotion pump, `A47J42/00` burr grinder, `G03B9/02` camera iris, `G04B15/00` escapement, `H05B6/12` induction coil, plus 6 more) generating deterministic Google Patents, Espacenet, Lens.org, WIPO Patentscope, and Wikimedia Commons queries.
+  - **Strict iFixit (`CC-BY-NC-SA`) Red Line**: `patent_query_builder.py check-compliance` blocks automated iFixit scraping (`BLOCKED_RED_LINE`, exit `2`) and enforces zero NC/ND bundling and strict binary magic-byte MIME verification.
+- **Expanded 14-Family Mechanical KB & Deepened Master Aesthetics** ([`assets/mechanical_mechanisms_kb.json`](product-ecad-mcad-studio/assets/mechanical_mechanisms_kb.json) + [`references/industrial-design-aesthetics-and-apple-id.md`](product-ecad-mcad-studio/references/industrial-design-aesthetics-and-apple-id.md) + **17th Cortico Experience Card** [`rams-apple-japanese-aesthetics.md`](product-ecad-mcad-studio/assets/experience_cards/rams-apple-japanese-aesthetics.md), `343/350` tokens):
+  - Expanded from 10 to **14 everyday mechanical families** (+72T Reversible Ratchet Wrench, Geared-Head Drafting Compass, Pin-Tumbler Cylinder Lock, Rotary Mechanical Timer & Watch Escapement).
+  - Curated **15 new strictly open-licensed (`CC0` / `Public Domain` / `CC-BY` / `CC-BY-SA`, zero NC/ND) reference photos** across `08_mechanical_internals` (8) and `09_industrial_design_aesthetics` (7: Braun SK 4, ET66, T1000, T3, Mac mini unibody, Sori Yanagi Butterfly Stool, Naoto Fukasawa INFOBAR 2) — bringing the bundled gallery to **53 verified images**.
+- **Two Flagship Blender 5.3.1 Precision Tool Showcases (`docs/images/v3_1/`, 6/6 Visual Critic PASS)**:
+  - [`build_ratchet_wrench.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_ratchet_wrench.py): **14-part 72-tooth reversible ratchet wrench** (`4` groups, `4` axes, `0` overlap) — Assembled Hero, Pure-`bmesh` Top-Open Cutaway (rich satin gold-brass 72T gear & hub, dark DLC dual-tooth pawl, chrome detent ball & helical spring, `0.337%` clip), and Multi-Axis ISO Exploded View.
+  - [`build_drawing_compass.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_drawing_compass.py): **14-part geared-head precision drafting compass** (`4` groups, `4` axes, `0` overlap) — Assembled Hero (smooth satin yoke, deep Dieter Rams crimson collar, darkened hardened needle), Pure-`bmesh` Cutaway (twin meshed 18T flat-crested brass sector gears + center wheel & spindle), and Multi-Axis ISO Exploded View.
+
+---
+
+## ⚙️ Also Included Since `v3.0.0` — Non-Electronic Mechanical Kinematics KB (10 Motion Families) & Reusable Multi-Axis 3D Exploded-View Decomposition Skill
+
+Expands `product-ecad-mcad-studio` into **pure-mechanical physical product engineering** (zero electronics: push-pull, twist, ratchet, split-collet clutch, O-ring vacuum seal, spring latch, dual check-valve pump, burr detent, bayonet relief valve, 4-bar hydraulic hinge) and adds a dedicated, reusable **3D Exploded-View Modeling & Decomposition Engine** (`exploded_view_engine.py`):
+- **10-Family Pure-Mechanical Kinematics Knowledge Base** ([`assets/mechanical_mechanisms_kb.json`](product-ecad-mcad-studio/assets/mechanical_mechanisms_kb.json) + [`references/mechanical-structures-and-kinematics.md`](product-ecad-mcad-studio/references/mechanical-structures-and-kinematics.md) + **14th Cortico Experience Card** [`mechanical-kinematics-and-mechanisms.md`](product-ecad-mcad-studio/assets/experience_cards/mechanical-kinematics-and-mechanisms.md), `349/350` tokens):
+  - Covers *Drafting Mechanical Pencils* (3-jaw split brass collet + chuck ring + helical return spring + silicone grommet + DIN 82 diamond knurling), *Vacuum Flip-Top Insulated Bottles* (double-wall 304/316 evacuated liner + copper radiation wrap + getter disc + multi-start threads + O-ring/spout/vent seals + rocking latch + torsion hinge), *Click Ballpoint Pen Cam Ratchets*, *3-Tube Helical Lipstick Inverters*, *Dual Check-Valve Lotion Pumps*, *Ball-Detent Conical-Burr Coffee Grinders*, *Compound Class-3 Lever Clippers & Slider Knives*, *Camera Lens Helicoid & Iris Diaphragms*, *Pressure Cooker Bayonet & Relief Valves*, and *Soft-Close Hydraulic Hinges & Umbrella Linkages*.
+- **Dedicated 3D Exploded-View Decomposition Engine** ([`references/exploded-view-3d-modeling.md`](product-ecad-mcad-studio/references/exploded-view-3d-modeling.md) + [`scripts/3d_scripts/exploded_view_engine.py`](product-ecad-mcad-studio/scripts/3d_scripts/exploded_view_engine.py) + **15th Cortico Experience Card** [`exploded-view-3d-decomposition.md`](product-ecad-mcad-studio/assets/experience_cards/exploded-view-3d-decomposition.md), `349/350` tokens):
+  - Deterministic zero-overlap multi-axis AABB spacing (`inter_group_gap = 1.6–2.1× intra_group_gap`), ISO thin 3D dashed alignment trace lines (`build_dashed_trace_lines`), automatic full-assembly telephoto camera framing (`compute_camera_fit_for_objects`), scale-adaptive seamless L-sweep studio cyclorama (`setup_exploded_studio_stage`), and true `bmesh` mechanical primitives (swept 3D helical compression & torsion springs, DIN 82 3D diamond knurling, stepped threads, elastomer O-rings).
+- **Two Flagship Blender 5.3.1 Verification Showcases (`docs/images/v3_0/`, 6/6 Visual Critic PASS)**:
+  - [`build_mechanical_pencil.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_mechanical_pencil.py): **17-part hexagonal diamond-knurled drafting mechanical pencil** (`4` sub-assemblies, `3` explosion axes, `0` overlap) — Assembled, Cutaway (exposed 3-jaw split brass collet, continuous graphite lead & drive stem through helical spring & coupler), and Multi-Axis ISO Exploded View.
+  - [`build_insulated_bottle.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_insulated_bottle.py): **16-part vacuum insulated flip-top stainless bottle** (`5` sub-assemblies, `4` explosion axes, `0` overlap) — Assembled, Pure-`bmesh` 270° Cutaway (2.4 mm vacuum gap, copper wrap, getter disc, sectioned O-ring & spout/vent seals), and Multi-Axis ISO Exploded View.
+
+---
+
+## 🔬 Also Included Since `v2.1.0` — Granular Matte Silica-EMC Chips, Matte Granular PCB Surface & 6-Tier Anti-Convergence Reflectance Stratification
 
 Eliminates residual CG plastic sheen and uniform reflectivity across adjacent materials by introducing a **Dual-Layer `Voronoi F1` + `Noise` Granular Surface Engine**, **true matte dry-film LPI PCB surfaces (`Coat = 0.0`)**, and a **6-Tier Material Reflectance Stratification Matrix** (`roughness_span = 0.82`, `specular_span = 0.44`):
 - **Granular Matte IC EMC & Electronic Housings** (`fine_package_builder.py` + `fine_extended_builder.py` + `assets/pbr_physical_table.json` + **13th Cortico Experience Card** [`matte-granular-and-reflectance-tiers.md`](product-ecad-mcad-studio/assets/experience_cards/matte-granular-and-reflectance-tiers.md), `347/350` tokens):
@@ -197,19 +238,19 @@ Built end-to-end by [`build_induction_cooker.py`](product-ecad-mcad-studio/scrip
 
 ## 📦 Download Packages & Quick Install
 
-### 1. Pre-Packaged Distribution Releases (`v2.1.0`)
+### 1. Pre-Packaged Distribution Releases (`v3.0.0`)
 
-Both packages contain the exact same **121 pure open-standard files** inside `product-ecad-mcad-studio/` (including 18 progressive references, industrial design aesthetics rules, RAL/OKLCH CMF palette table, 6-tier reflectance CC0 physical PBR table, 3 domain cards, verified consumer electronics KB, 38 curated visually-audited reference images & OSHWHub design drawings, 13 Cortico `<=350`-token Experience Cards, and 32 stdlib/Blender scripts; zero `__pycache__`, zero client-private manifests, verified `✅ Skill is valid!` by `skill-creator`):
+Both packages contain the exact same **129 pure open-standard files** inside `product-ecad-mcad-studio/` (including 20 progressive references, 10-family mechanical kinematics KB, industrial design aesthetics rules, RAL/OKLCH CMF palette table, 6-tier reflectance CC0 physical PBR table, 3 domain cards, verified consumer electronics KB, 38 curated visually-audited reference images & OSHWHub design drawings, 15 Cortico `<=350`-token Experience Cards, and 35 stdlib/Blender scripts including `exploded_view_engine.py`; zero `__pycache__`, zero client-private manifests, verified `✅ Skill is valid!` by `skill-creator`):
 
 | Package | Format & Best Use | Direct Download | Size & SHA-256 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.skill) | `4,080,298 B` (`3.89 MB`) · `2f04063d...01f9` |
-| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.zip) | `4,080,298 B` (`3.89 MB`) · `2f04063d...01f9` |
-| **`product-ecad-mcad-studio-v2.1.0-renders.zip`** | Full `1600×1200` Cycles `v2.1.0` granular & 6-tier reflectance render pack (`7` PNGs) | [Download Renders `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio-v2.1.0-renders.zip) | `16,715,258 B` (`15.94 MB`) · `4ede9d16...ca49` |
+| **`product-ecad-mcad-studio.skill`** | Standard `.skill` archive for direct import in Agent Skills-compatible tools | [Download `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v3.0.0/product-ecad-mcad-studio.skill) | `4,121,097 B` (`3.93 MB`) · `17de1db3...ea84` |
+| **`product-ecad-mcad-studio.zip`** | Universal `.zip` mirror for instant extraction on Windows / macOS / Linux | [Download `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v3.0.0/product-ecad-mcad-studio.zip) | `4,121,097 B` (`3.93 MB`) · `17de1db3...ea84` |
+| **`product-ecad-mcad-studio-v3.0.0-renders.zip`** | Full `1600×1200` Cycles `v3.0.0` mechanical & exploded-view render pack (`6` PNGs) | [Download Renders `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v3.0.0/product-ecad-mcad-studio-v3.0.0-renders.zip) | `11,493,198 B` (`10.96 MB`) · `a988715c...3a21` |
 
 Full SHA-256 checksum (identical for `.skill` and `.zip`):
 ```text
-2f04063d3bac1e27cb1591d8a6c21c2adad842e17fe3c20c74a898b491c601f9
+17de1db38397b8af441989fe9af7b71d7762efe8533087771bc0d3f5ed63ea84
 ```
 
 ### 2. One-Line Quick Install
@@ -218,7 +259,7 @@ Full SHA-256 checksum (identical for `.skill` and `.zip`):
 
 - **Windows (PowerShell — Global User Scope)**:
   ```powershell
-  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v3.0.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
   Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
   ```
 - **Windows (PowerShell — Current Workspace Scope)**:
@@ -228,7 +269,7 @@ Full SHA-256 checksum (identical for `.skill` and `.zip`):
 - **macOS / Linux (Bash — Global User Scope)**:
   ```bash
   curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
-    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.zip"
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v3.0.0/product-ecad-mcad-studio.zip"
   mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
   ```
 
@@ -381,10 +422,10 @@ Every script under `product-ecad-mcad-studio/scripts/` supports `--help` and run
 
 | Verification Suite | Status | Coverage |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **110 / 110 PASS** | Open-Spec frontmatter (`v2.1.0`), 93 lines / 18.0 KB, 18 references, 19 JSON schemas/recipes/KB/6-tier-PBR-table/CMF-palettes/aesthetics-rules/domain-cards, 38 curated reference gallery images (`<512 KB`), 13 Cortico `<=350`-token Experience Cards (`291–348` tokens), 10 `<350`-line `model_sources` modules, all 32 scripts `py_compile` & `--help` exit `0` |
-| `python -B dev_tests/test_scripts.py` | **26 / 26 PASS** | `v2.1.0` Granular matte IC/PCB & 6-tier reflectance stratification (`roughness_span=0.82`, `specular_span=0.44`), `v2.0.0` Design aesthetics rules, G2/G3 squircle Apple-class compute hub (`0 errors / 0 warnings`) & 5-vessel everyday craft suite, 3D raised brass/ENIG PCB traces, RAL/OKLCH CMF palette & Taiyo PCB colorimetry checks, 4-map PBR PCB & RGBA alpha-stencil checks, hard enclosure containment gates, 38-part 140W GaN Smart Hub (`0 errors / 0 warnings`), CC0 `pbr_physical_table.json` F82 checks, live Poly Haven CC0 studio HDRI `.exr`, 4-domain integration audit, consumer KB comparison, live KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`, 35-part induction cooker `0 errors` |
+| `python -B dev_tests/validate_skill.py` | **117 / 117 PASS** | Open-Spec frontmatter (`v3.0.0`), 95 lines / 18.8 KB, 20 references, 20 JSON schemas/KBs/recipes/PBR/CMF/aesthetics/mechanisms, 38 curated reference gallery images (`<512 KB`), 15 Cortico `<=350`-token Experience Cards (`291–349` tokens), 10 `<350`-line `model_sources` modules, all 35 scripts `py_compile` & `--help` exit `0` |
+| `python -B dev_tests/test_scripts.py` | **27 / 27 PASS** | `v3.0.0` 10-family mechanical kinematics KB & zero-overlap `exploded_view_engine.py` (17-part pencil & 16-part bottle), `v2.1.0` Granular matte IC/PCB & 6-tier reflectance (`roughness_span=0.82`, `specular_span=0.44`), `v2.0.0` aesthetics/Apple Hub/vessels, `v1.6–1.7` 140W GaN Hub & CMF/containment, CC0 PBR/HDRI, 4-domain integration, consumer KB, live KiCad/PartReel/`sourcing_hub`, 35-part induction cooker |
 | GitHub Actions CI (`ubuntu-latest`) | **Passing** | Automatically verifies every push & pull request |
-| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v2.1.0` Granular matte IC/PCB & 6-tier reflectance suite (4 VIGA critic rounds, 7 views, `hub_pcb_closeup` contrast `216.6`, `apple_hub_exterior` `0.608%` clip) + `v2.0.0` vessels suite (5 views) + `v1.1.0` induction cooker (487 objects, 4 views) |
+| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v3.0.0` 17-part drafting pencil & 16-part vacuum bottle (6/6 PASS: assembled, pure-`bmesh` cutaway & multi-axis ISO exploded views) + `v2.1.0` granular/6-tier macro suite (7 views) + `v2.0.0` vessels suite (5 views) + `v1.1.0` induction cooker (487 objects) |
 
 ---
 

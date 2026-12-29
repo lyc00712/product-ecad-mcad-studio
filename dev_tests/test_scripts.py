@@ -525,6 +525,137 @@ def test_textures_and_bridges(tmp: Path) -> List[Dict[str, Any]]:
         "specular_span": round(max(diel_specs) - min(diel_specs), 3) if diel_specs else 0.0,
     })
 
+    # 14. v3.0.0 Non-electronic mechanical kinematics KB & multi-axis zero-overlap exploded_view_engine
+    mech_path = SKILL_DIR / "assets" / "mechanical_mechanisms_kb.json"
+    mech_doc = json.loads(mech_path.read_text(encoding="utf-8")) if mech_path.is_file() else {}
+    fams = mech_doc.get("mechanism_families") or {}
+    p_pen_plan = tmp / "pencil_plan.json"
+    p_bot_plan = tmp / "bottle_plan.json"
+    r_pp = run_script("3d_scripts/build_mechanical_pencil.py", ["--export-explode-plan", str(p_pen_plan)])
+    r_bp = run_script("3d_scripts/build_insulated_bottle.py", ["--export-explode-plan", str(p_bot_plan)])
+    r_pe = run_script("3d_scripts/exploded_view_engine.py", ["--plan", str(p_pen_plan), "--intra-gap-mm", "7.0", "--inter-mult", "2.0"])
+    r_be = run_script("3d_scripts/exploded_view_engine.py", ["--plan", str(p_bot_plan), "--intra-gap-mm", "12.0", "--inter-mult", "1.9"])
+    d_pe = json.loads(r_pe.stdout) if r_pe.stdout.strip() else {}
+    d_be = json.loads(r_be.stdout) if r_be.stdout.strip() else {}
+    ok_v30 = (
+        len(fams) >= 10
+        and {"drafting_mechanical_pencil", "insulated_flip_top_bottle", "lotion_dispenser_pump", "manual_conical_burr_coffee_grinder"}.issubset(fams.keys())
+        and r_pp.returncode == 0
+        and r_bp.returncode == 0
+        and r_pe.returncode == 0
+        and r_be.returncode == 0
+        and d_pe.get("ok") is True
+        and d_pe.get("summary", {}).get("part_count") == 17
+        and d_pe.get("summary", {}).get("overlap_count") == 0
+        and d_be.get("ok") is True
+        and d_be.get("summary", {}).get("part_count") == 16
+        and d_be.get("summary", {}).get("overlap_count") == 0
+    )
+    cases.append({
+        "test": "v30_mechanical_kinematics_kb_and_exploded_view_engine",
+        "passed": ok_v30,
+        "families": len(fams),
+        "pencil_summary": d_pe.get("summary"),
+        "bottle_summary": d_be.get("summary"),
+    })
+
+    # 15. v3.1.0 3-Layer Patent CPC Sourcing, iFixit Red Line, 14 Mechanical Families, Curated Galleries & Ratchet/Compass Exploded Engine
+    cpc_doc = json.loads((SKILL_DIR / "assets" / "patent_cpc_recipes.json").read_text(encoding="utf-8"))
+    p_pl = run_script("patent_query_builder.py", ["list"])
+    p_pq = run_script("patent_query_builder.py", ["query", "ratchet", "--limit", "2"])
+    p_pc = run_script("patent_query_builder.py", ["query", "圆规", "--limit", "2"])
+    p_ifx = run_script("patent_query_builder.py", ["check-compliance", "https://www.ifixit.com/Teardown/Sample"])
+    r_pl = json.loads(p_pl.stdout) if p_pl.stdout.strip() else {}
+    r_pq = json.loads(p_pq.stdout) if p_pq.stdout.strip() else {}
+    r_pc = json.loads(p_pc.stdout) if p_pc.stdout.strip() else {}
+    r_ifx = json.loads(p_ifx.stdout) if p_ifx.stdout.strip() else {}
+
+    g_idx = json.loads((SKILL_DIR / "assets" / "reference_gallery" / "gallery_index.json").read_text(encoding="utf-8"))
+    g_imgs = g_idx.get("images") or []
+    g_mech = [it for it in g_imgs if "08_mechanical_internals" in it.get("path", "")]
+    g_aes = [it for it in g_imgs if "09_industrial_design_aesthetics" in it.get("path", "")]
+    bad_lic = [it["id"] for it in g_mech + g_aes if ("ifixit" in it.get("source_url", "").lower() or "nc" in it.get("license", "").lower() or "nd" in it.get("license", "").lower())]
+
+    p_rat_plan = tmp / "ratchet_plan.json"
+    p_cmp_plan = tmp / "compass_plan.json"
+    r_rp = run_script("3d_scripts/build_ratchet_wrench.py", ["--export-explode-plan", str(p_rat_plan)])
+    r_cp = run_script("3d_scripts/build_drawing_compass.py", ["--export-explode-plan", str(p_cmp_plan)])
+    r_re = run_script("3d_scripts/exploded_view_engine.py", ["--plan", str(p_rat_plan), "--intra-gap-mm", "7.5", "--inter-mult", "1.65"])
+    r_ce = run_script("3d_scripts/exploded_view_engine.py", ["--plan", str(p_cmp_plan), "--intra-gap-mm", "8.0", "--inter-mult", "1.65"])
+    d_re = json.loads(r_re.stdout) if r_re.stdout.strip() else {}
+    d_ce = json.loads(r_ce.stdout) if r_ce.stdout.strip() else {}
+
+    ok_v31 = (
+        len(cpc_doc.get("recipes") or []) >= 16
+        and p_pl.returncode == 0
+        and r_pl.get("recipe_count", 0) >= 16
+        and p_pq.returncode == 0
+        and (r_pq.get("matches") or [{}])[0].get("id") == "reversible_ratchet_wrench"
+        and (r_pq.get("matches") or [{}])[0].get("primary_cpc") == "B25B13/46"
+        and p_pc.returncode == 0
+        and (r_pc.get("matches") or [{}])[0].get("id") == "geared_head_drawing_compass"
+        and p_ifx.returncode == 2
+        and r_ifx.get("verdict") == "BLOCKED_RED_LINE"
+        and len(fams) >= 14
+        and {"reversible_ratchet_wrench", "geared_head_drawing_compass", "pin_tumbler_cylinder_lock", "rotary_dial_mechanical_timer_and_watch_escapement"}.issubset(fams.keys())
+        and len(g_mech) >= 7
+        and len(g_aes) >= 6
+        and not bad_lic
+        and r_rp.returncode == 0
+        and r_cp.returncode == 0
+        and d_re.get("ok") is True
+        and d_re.get("summary", {}).get("part_count") == 14
+        and d_re.get("summary", {}).get("overlap_count") == 0
+        and d_ce.get("ok") is True
+        and d_ce.get("summary", {}).get("part_count") == 14
+        and d_ce.get("summary", {}).get("overlap_count") == 0
+    )
+    cases.append({
+        "test": "v31_patent_cpc_sourcing_14_mechanisms_galleries_and_ratchet_compass",
+        "passed": ok_v31,
+        "cpc_recipes": len(cpc_doc.get("recipes") or []),
+        "mechanism_families": len(fams),
+        "new_gallery_images": len(g_mech) + len(g_aes),
+        "ratchet_summary": d_re.get("summary"),
+        "compass_summary": d_ce.get("summary"),
+    })
+
+    # 16. v3.2.0 Japanese Industrial Design Books, Kurokawa 8 Aesthetics, 10_japanese_design_craft & Shimizu Bunkaizu Demos
+    jp_doc = json.loads((SKILL_DIR / "assets" / "japanese_design_grammar.json").read_text(encoding="utf-8"))
+    g_jp = [it for it in g_imgs if "10_japanese_design_craft" in it.get("path", "")]
+    bad_jp_lic = [it["id"] for it in g_jp if ("ifixit" in it.get("source_url", "").lower() or "nc" in it.get("license", "").lower() or "nd" in it.get("license", "").lower())]
+    p_ket_plan = tmp / "jp_kettle_plan.json"
+    p_dif_plan = tmp / "jp_diffuser_plan.json"
+    r_kp = run_script("3d_scripts/build_jp_pour_over_kettle.py", ["--export-explode-plan", str(p_ket_plan)])
+    r_dp = run_script("3d_scripts/build_jp_aroma_diffuser_lamp.py", ["--export-explode-plan", str(p_dif_plan)])
+    r_ke = run_script("3d_scripts/exploded_view_engine.py", ["--plan", str(p_ket_plan), "--intra-gap-mm", "12.0", "--inter-mult", "1.45"])
+    r_de = run_script("3d_scripts/exploded_view_engine.py", ["--plan", str(p_dif_plan), "--intra-gap-mm", "10.5", "--inter-mult", "1.45"])
+    d_ke = json.loads(r_ke.stdout) if r_ke.stdout.strip() else {}
+    d_de = json.loads(r_de.stdout) if r_de.stdout.strip() else {}
+    ok_v32 = (
+        len(jp_doc.get("canonical_books") or []) >= 7
+        and len(jp_doc.get("kurokawa_8_aesthetics_3d_map") or {}) == 8
+        and len(jp_doc.get("japanese_cmf_palettes") or {}) >= 4
+        and len(g_jp) >= 8
+        and not bad_jp_lic
+        and r_kp.returncode == 0
+        and r_dp.returncode == 0
+        and d_ke.get("ok") is True
+        and d_ke.get("summary", {}).get("part_count") == 14
+        and d_ke.get("summary", {}).get("overlap_count") == 0
+        and d_de.get("ok") is True
+        and d_de.get("summary", {}).get("part_count") == 14
+        and d_de.get("summary", {}).get("overlap_count") == 0
+    )
+    cases.append({
+        "test": "v32_japanese_design_books_grammar_gallery_and_bunkaizu_demos",
+        "passed": ok_v32,
+        "japanese_books": len(jp_doc.get("canonical_books") or []),
+        "jp_gallery_images": len(g_jp),
+        "kettle_summary": d_ke.get("summary"),
+        "diffuser_summary": d_de.get("summary"),
+    })
+
     return cases
 
 

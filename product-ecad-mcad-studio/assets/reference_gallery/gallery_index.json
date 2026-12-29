@@ -1,8 +1,8 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "3.2.0",
   "purpose": "Curated, visually-audited real hardware photos and engineering design drawings bundled inside product-ecad-mcad-studio to ground 3D micro/macro modeling.",
-  "image_count": 38,
-  "total_bytes": 3789210,
+  "image_count": 61,
+  "total_bytes": 6407881,
   "max_dimension_px": 960,
   "coverage_domains": [
     "01_components (resistors, capacitors, inductors, crystals, diodes, transistors, opto, ICs, switches, relays, connectors, sensors, audio/vibration, protection)",
@@ -11,7 +11,10 @@
     "04_structural_enclosures (extruded aluminum shells, clamshells, ribs, screw bosses, countersunk screws, gaskets)",
     "05_thermal_fans_meshes (extruded/CNC heatsinks, heatpipes/vapor chambers, axial & centrifugal fans, concentric/honeycomb/louver/perforated meshes)",
     "06_imaging_wireless (multi-lens/periscope camera modules, PCB/NFC/Qi wireless coils)",
-    "07_oshwhub_design_drawings (modular schematics, dimensioned 2D PCB layouts, Type-C oval slots, 3D CAD wireframes & cutout clearances)"
+    "07_oshwhub_design_drawings (modular schematics, dimensioned 2D PCB layouts, Type-C oval slots, 3D CAD wireframes & cutout clearances)",
+    "08_mechanical_internals (ratchet wrench patent, geared compass, pin-tumbler lock cutaway, watch escapement, iris aperture blades, harmonic drive cutaway, ball bearing, Rotring 600)",
+    "09_industrial_design_aesthetics (Dieter Rams Braun SK 4 / ET66 / T1000 / T3, Apple Mac mini unibody, Sori Yanagi Butterfly Stool, Naoto Fukasawa INFOBAR 2)",
+    "10_japanese_design_craft (Sony TPS-L2 Walkman teardown, Kyusu ceramic teapots, Olympus OM-1, Kanawa-tsugi joinery & exploded breakdown, gooseneck pour-over craft)"
   ],
   "images": [
     {
@@ -1047,6 +1050,626 @@
       "image_url": "https://image.lceda.cn/oshwhub/pullImage/f56c0885c24f4444b8c007ed630141c2.png",
       "license": "OSHWHub Open-Source Hardware Reference",
       "author": "lv-ke-tuo-zhan-wu"
+    },
+    {
+      "id": "ratchet_wrench_patent_mechanism",
+      "path": "assets/reference_gallery/08_mechanical_internals/ratchet_wrench_patent_mechanism.jpg",
+      "kind": "patent_drawing",
+      "title_zh": "早期棘轮套筒扳手专利结构剖视图（B25B 13/46）",
+      "domains": [
+        "机械结构/棘轮机构",
+        "专利剖视图/B25B13-46"
+      ],
+      "visible_components": [
+        "ratchet_drive_wheel",
+        "pawl_tooth_engagement",
+        "socket_head_housing",
+        "forged_handle"
+      ],
+      "geometry_lessons": "专利原始剖视图清晰展示棘轮齿圈与棘爪啮合角度、圆头承力壁厚与手柄颈部过渡圆角，是可逆72齿棘轮扳手建模的Layer-1结构基准。",
+      "resolution": [
+        960,
+        327
+      ],
+      "bytes": 61150,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:First_socket_wrench.png",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/First_socket_wrench.png/960px-First_socket_wrench.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "J. J. Richardson"
+    },
+    {
+      "id": "geared_compass_haff_germany",
+      "path": "assets/reference_gallery/08_mechanical_internals/geared_compass_haff_germany.jpg",
+      "kind": "real_photo",
+      "title_zh": "德国HAFF齿轮头精密绘图圆规（双扇形齿轮+中轮微调）",
+      "domains": [
+        "机械结构/同步齿轮机构",
+        "精密制图工具/B43L9-04"
+      ],
+      "visible_components": [
+        "knurled_top_handle",
+        "friction_yoke_head",
+        "center_thumbwheel_spindle",
+        "hinged_compass_legs",
+        "collet_chuck"
+      ],
+      "geometry_lessons": "顶部细滚花旋柄+U形阻尼叉头包覆对称齿轮铰链，中部对向左右旋丝杆+滚花中轮实现零回差对称开合，双脚带折膝关节与台阶式钢针/铅芯夹头。",
+      "resolution": [
+        960,
+        252
+      ],
+      "bytes": 66659,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:1980s_drafting_compass_HAFF_T_by_Gebruder_Haff_GmbH_Pfronten_Germany.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/1980s_drafting_compass_HAFF_T_by_Gebruder_Haff_GmbH_Pfronten_Germany.jpg/960px-1980s_drafting_compass_HAFF_T_by_Gebruder_Haff_GmbH_Pfronten_Germany.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 4.0",
+      "author": "R. Henrik Nilsson"
+    },
+    {
+      "id": "pin_tumbler_lock_cutaway",
+      "path": "assets/reference_gallery/08_mechanical_internals/pin_tumbler_lock_cutaway.jpg",
+      "kind": "technical_cutaway",
+      "title_zh": "弹子锁芯剪切线与上下弹子弹簧剖面原理图（E05B 27/00）",
+      "domains": [
+        "机械结构/锁具机构",
+        "专利剖视图/E05B27-00"
+      ],
+      "visible_components": [
+        "cylinder_plug",
+        "key_pins",
+        "driver_pins",
+        "pin_springs",
+        "shear_line",
+        "bitted_key"
+      ],
+      "geometry_lessons": "锁芯柱塞与锁体间隙约0.05mm，5组异长下弹子与等长上弹子在弹簧压紧下于钥匙插入时精准对齐圆周剪切线，展示典型精密配合公差结构。",
+      "resolution": [
+        800,
+        600
+      ],
+      "bytes": 44725,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pin_tumbler_with_key.png",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Pin_tumbler_with_key.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 3.0",
+      "author": "Wapcaplet"
+    },
+    {
+      "id": "watch_movement_escapement_jewels",
+      "path": "assets/reference_gallery/08_mechanical_internals/watch_movement_escapement_jewels.jpg",
+      "kind": "real_photo",
+      "title_zh": "机械机芯擒纵机构、摆轮游丝与红宝石轴承微距实拍",
+      "domains": [
+        "机械结构/擒纵与齿轮系",
+        "精密计时/G04B15-00"
+      ],
+      "visible_components": [
+        "balance_wheel",
+        "hairspring",
+        "escape_wheel",
+        "pallet_fork",
+        "ruby_jewel_bearings",
+        "chamfered_bridges"
+      ],
+      "geometry_lessons": "黄铜/镀铑夹板带倒角抛光边，避震红宝石轴承居中嵌入，摆轮外缘配重平衡槽与细密阿基米德螺旋游丝、斜齿擒纵轮呈微米级分层排布。",
+      "resolution": [
+        876,
+        960
+      ],
+      "bytes": 228347,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Chinese_movement_escapement_and_jewels.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Chinese_movement_escapement_and_jewels.jpg/960px-Chinese_movement_escapement_and_jewels.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 3.0",
+      "author": "Hustvedt"
+    },
+    {
+      "id": "camera_lens_aperture_iris_blades",
+      "path": "assets/reference_gallery/08_mechanical_internals/camera_lens_aperture_iris_blades.jpg",
+      "kind": "real_photo",
+      "title_zh": "相机镜头多叶片哑光虹膜光圈机构实拍（G03B 9/02）",
+      "domains": [
+        "机械结构/光圈叶片机构",
+        "光学机械/G03B9-02"
+      ],
+      "visible_components": [
+        "curved_iris_blades",
+        "matte_optical_baffle",
+        "concentric_barrel_rings"
+      ],
+      "geometry_lessons": "多片0.12mm超薄弧形哑光碳黑金属叶片呈螺旋叠瓦状交错啮合，形成圆润近圆通光孔，周边伴随阶梯消光螺纹环避免杂散光反射。",
+      "resolution": [
+        960,
+        960
+      ],
+      "bytes": 211069,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Canon_EF-M_32mm_F1.4_STM_lens-aperture_blades_PNr%C2%B00803.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Canon_EF-M_32mm_F1.4_STM_lens-aperture_blades_PNr%C2%B00803.jpg/960px-Canon_EF-M_32mm_F1.4_STM_lens-aperture_blades_PNr%C2%B00803.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "author": "D-Kuru"
+    },
+    {
+      "id": "harmonic_drive_quarter_cutaway",
+      "path": "assets/reference_gallery/08_mechanical_internals/harmonic_drive_quarter_cutaway.jpg",
+      "kind": "cad_cutaway",
+      "title_zh": "谐波减速器90度四分之一剖切3D结构图（柔轮/刚轮/波发生器）",
+      "domains": [
+        "机械结构/精密齿轮传动",
+        "剖切视图规范"
+      ],
+      "visible_components": [
+        "wave_generator_bearing",
+        "flexspline_cup",
+        "circular_spline",
+        "ball_bearing_race"
+      ],
+      "geometry_lessons": "90度四分之一干净剖切清晰暴露柔轮薄壁外齿、刚轮内齿与椭圆波发生器轴承的啮合关系，是高精度机械剖切渲染的构图标杆。",
+      "resolution": [
+        960,
+        738
+      ],
+      "bytes": 83087,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Harmonic_drive,_quarter_cut_away,_3D_CAD_model.png",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Harmonic_drive%2C_quarter_cut_away%2C_3D_CAD_model.png/960px-Harmonic_drive%2C_quarter_cut_away%2C_3D_CAD_model.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "author": "Sebastian Hirnschall (planex2d.org)"
+    },
+    {
+      "id": "ball_bearing_open_cutaway",
+      "path": "assets/reference_gallery/08_mechanical_internals/ball_bearing_open_cutaway.jpg",
+      "kind": "technical_cutaway",
+      "title_zh": "深沟球轴承内外圈、保持架与钢球剖视工程图",
+      "domains": [
+        "机械结构/标准机械件",
+        "轴承传动"
+      ],
+      "visible_components": [
+        "inner_race",
+        "outer_race",
+        "steel_balls",
+        "stamped_cage_retainer"
+      ],
+      "geometry_lessons": "内外圈滚道带弧形沟槽与45度端面倒角，冲压波浪保持架等距隔离镜面钢球，为手摇磨豆机/风扇/转轴提供真实标准件几何基准。",
+      "resolution": [
+        960,
+        576
+      ],
+      "bytes": 88924,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Ball_Bearing_-_open_(PSF).png",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Ball_Bearing_-_open_%28PSF%29.png/960px-Ball_Bearing_-_open_%28PSF%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "Pearson S"
+    },
+    {
+      "id": "rotring600_drafting_pencils",
+      "path": "assets/reference_gallery/08_mechanical_internals/rotring600_drafting_pencils.jpg",
+      "kind": "real_photo",
+      "title_zh": "Rotring 600全金属六角制图自动铅笔（DIN 82滚花与红圈点缀）",
+      "domains": [
+        "机械结构/制图自动铅笔",
+        "工业设计/功能点缀色"
+      ],
+      "visible_components": [
+        "hexagonal_metal_barrel",
+        "din82_knurled_grip",
+        "stepped_drafting_sleeve",
+        "grade_indicator_ring",
+        "red_accent_ring"
+      ],
+      "geometry_lessons": "哑光喷砂黑/银六角金属笔身+精密菱形滚花握位+3段式细长护芯管，仅在笔尾与规格标处使用极少量高饱和红圈作为Dieter Rams式功能色点缀。",
+      "resolution": [
+        960,
+        480
+      ],
+      "bytes": 31219,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Rotring_600_mechanical_pencils.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Rotring_600_mechanical_pencils.jpg/960px-Rotring_600_mechanical_pencils.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "author": "Alex P. Kok"
+    },
+    {
+      "id": "braun_sk4_dieter_rams_1956",
+      "path": "assets/reference_gallery/09_industrial_design_aesthetics/braun_sk4_dieter_rams_1956.jpg",
+      "kind": "real_photo",
+      "title_zh": "Dieter Rams 1956年 Braun SK 4“白雪公主之棺”唱机",
+      "domains": [
+        "工业设计美学/Dieter Rams",
+        "CMF/金属与实木碰撞"
+      ],
+      "visible_components": [
+        "matte_white_sheet_metal",
+        "oiled_elm_side_cheeks",
+        "acrylic_dust_cover",
+        "modular_vent_grid",
+        "cylindrical_knobs"
+      ],
+      "geometry_lessons": "温润哑光浅白折弯金属机身+自然榆木侧板+透明亚克力翻盖+严格模数化长条散热格栅与极简圆柱旋钮，确立现代极简家电与诚实材质美学范式。",
+      "resolution": [
+        960,
+        584
+      ],
+      "bytes": 81810,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:1956_Braun_Phonosuper_SK4_Schneewittchensarg.JPG",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/1956_Braun_Phonosuper_SK4_Schneewittchensarg.JPG/960px-1956_Braun_Phonosuper_SK4_Schneewittchensarg.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "author": "Alf van Beem"
+    },
+    {
+      "id": "braun_et66_calculator_rams",
+      "path": "assets/reference_gallery/09_industrial_design_aesthetics/braun_et66_calculator_rams.jpg",
+      "kind": "real_photo",
+      "title_zh": "Dieter Rams 1987年 Braun ET66 计算器（功能色编码与网格律动）",
+      "domains": [
+        "工业设计美学/Dieter Rams",
+        "工业设计美学/Apple渊源"
+      ],
+      "visible_components": [
+        "charcoal_matte_housing",
+        "orthogonal_button_grid",
+        "convex_tactile_keys",
+        "semantic_accent_buttons"
+      ],
+      "geometry_lessons": "95%哑光深灰黑极简机身+严格正交圆角微凸按键阵，仅用棕色运算键、黄色等号键与红/绿微小功能点区隔逻辑，是Apple iOS计算器与硬件克制配色的源头。",
+      "resolution": [
+        650,
+        960
+      ],
+      "bytes": 150005,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:1987_Braun_calculator_ET66_by_Dieter_Rams_(13964223413).jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/1987_Braun_calculator_ET66_by_Dieter_Rams_%2813964223413%29.jpg/960px-1987_Braun_calculator_ET66_by_Dieter_Rams_%2813964223413%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 2.0",
+      "author": "Pinot Dita from Kuwait"
+    },
+    {
+      "id": "braun_t1000_anodized_rams",
+      "path": "assets/reference_gallery/09_industrial_design_aesthetics/braun_t1000_anodized_rams.jpg",
+      "kind": "real_photo",
+      "title_zh": "Dieter Rams Braun T1000 阳极铝机身与微孔阵美学",
+      "domains": [
+        "工业设计美学/Dieter Rams",
+        "工业设计美学/Apple渊源"
+      ],
+      "visible_components": [
+        "brushed_anodized_aluminum",
+        "precision_perforation_grid",
+        "machined_dials",
+        "flush_telescopic_controls"
+      ],
+      "geometry_lessons": "整块拉丝/阳极氧化铝面板配合高度规整的穿孔栅格与精加工同心旋钮，直接启发了Apple Power Mac G5 / Mac Pro / MacBook 的CNC穿孔与全铝工业语言。",
+      "resolution": [
+        960,
+        759
+      ],
+      "bytes": 175066,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Braun_T1000_-_Design_Museum,_Kensington_-_London_-_DSC01598.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Braun_T1000_-_Design_Museum%2C_Kensington_-_London_-_DSC01598.jpg/960px-Braun_T1000_-_Design_Museum%2C_Kensington_-_London_-_DSC01598.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "author": "Daderot"
+    },
+    {
+      "id": "braun_t3_pocket_radio_rams",
+      "path": "assets/reference_gallery/09_industrial_design_aesthetics/braun_t3_pocket_radio_rams.jpg",
+      "kind": "real_photo",
+      "title_zh": "Dieter Rams Braun T3 袖珍收音机（iPod比例与圆盘交互鼻祖）",
+      "domains": [
+        "工业设计美学/Dieter Rams",
+        "工业设计美学/Apple渊源"
+      ],
+      "visible_components": [
+        "compact_rectilinear_shell",
+        "circular_tuning_wheel",
+        "dot_matrix_speaker_grid"
+      ],
+      "geometry_lessons": "柔和微倒角暖白壳体+上半部点阵扬声器孔+下半部偏心圆盘旋钮的黄金构图与极大留白，直接奠定了Apple iPod的经典比例与单手操作直觉。",
+      "resolution": [
+        960,
+        748
+      ],
+      "bytes": 114945,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Transistor_radio,_model_TR-1_(left);_model_T3_(right),_LACMA,_October_2026.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Transistor_radio%2C_model_TR-1_%28left%29%3B_model_T3_%28right%29%2C_LACMA%2C_October_2026.jpg/960px-Transistor_radio%2C_model_TR-1_%28left%29%3B_model_T3_%28right%29%2C_LACMA%2C_October_2026.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "author": "Superraptor123"
+    },
+    {
+      "id": "apple_mac_mini_unibody",
+      "path": "assets/reference_gallery/09_industrial_design_aesthetics/apple_mac_mini_unibody.jpg",
+      "kind": "real_photo",
+      "title_zh": "Apple CNC一体化喷砂铝 Mac mini 机身（G2/G3超椭圆与零外露螺钉）",
+      "domains": [
+        "工业设计美学/Apple Unibody",
+        "结构件/一体化CNC铝壳"
+      ],
+      "visible_components": [
+        "cnc_unibody_aluminum",
+        "g2_g3_squircle_corners",
+        "zero_front_fasteners",
+        "floating_shadow_base"
+      ],
+      "geometry_lessons": "整块CNC喷砂本色铝壳配G2/G3连续曲率圆角、正面零螺钉零冗余接缝、底部内缩黑底座形成悬浮阴影与隐蔽风道，是消费电子一体成型的最高基准。",
+      "resolution": [
+        960,
+        536
+      ],
+      "bytes": 35736,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2012_Mac_Mini_1000.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/2012_Mac_Mini_1000.jpg/960px-2012_Mac_Mini_1000.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "author": "Ashley Pomeroy"
+    },
+    {
+      "id": "sori_yanagi_butterfly_stool",
+      "path": "assets/reference_gallery/09_industrial_design_aesthetics/sori_yanagi_butterfly_stool.jpg",
+      "kind": "real_photo",
+      "title_zh": "柳宗理（Sori Yanagi）经典蝴蝶凳（民艺有机曲面与黄铜连接件）",
+      "domains": [
+        "工业设计美学/日本设计大师",
+        "造型语法/有机曲面"
+      ],
+      "visible_components": [
+        "mirrored_molded_plywood_shells",
+        "turned_brass_stretcher_rod",
+        "organic_tension_curves"
+      ],
+      "geometry_lessons": "两片对称热压曲面木壳仅靠一根细黄铜拉杆与两颗隐蔽螺钉张力锁合，展现柳宗理“用之美”对自然张力曲线与极简结构诚实的极致掌控。",
+      "resolution": [
+        960,
+        720
+      ],
+      "bytes": 54758,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Tabouret_Butterfly_(4958243953).jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Tabouret_Butterfly_%284958243953%29.jpg/960px-Tabouret_Butterfly_%284958243953%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "author": "tomislav medak"
+    },
+    {
+      "id": "naoto_fukasawa_infobar2",
+      "path": "assets/reference_gallery/09_industrial_design_aesthetics/naoto_fukasawa_infobar2.jpg",
+      "kind": "real_photo",
+      "title_zh": "深泽直人（Naoto Fukasawa）INFOBAR 2（无意识设计与鹅卵石G3曲面）",
+      "domains": [
+        "工业设计美学/日本设计大师",
+        "造型语法/G3鹅卵石曲面"
+      ],
+      "visible_components": [
+        "g3_pebble_housing",
+        "flush_tile_keypad",
+        "seamless_edge_transition"
+      ],
+      "geometry_lessons": "如口中融化糖果般的连续G3曲面外壳与零台阶平齐色块按键，消除生硬棱角与多余装饰，直观体现深泽直人“Without Thought / Super Normal”的触觉亲和力。",
+      "resolution": [
+        720,
+        960
+      ],
+      "bytes": 97074,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Au_W55SA_INFOBAR2_20101109.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Au_W55SA_INFOBAR2_20101109.jpg/960px-Au_W55SA_INFOBAR2_20101109.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "Batholith (<a href=\"h"
+    },
+    {
+      "id": "sony_walkman_tpsl2_teardown_1979",
+      "path": "assets/reference_gallery/10_japanese_design_craft/sony_walkman_tpsl2_teardown_1979.jpg",
+      "kind": "real_photo",
+      "title_zh": "1979年索尼 Sony TPS-L2 Walkman 日式高密度机电拆解实拍",
+      "domains": [
+        "日本工业设计/机电拆解",
+        "荣久庵宪司/幕之内紧凑布局"
+      ],
+      "visible_components": [
+        "compact_cassette_chassis",
+        "miniature_belt_drive",
+        "layered_pcb_stack",
+        "anodized_alu_shell"
+      ],
+      "geometry_lessons": "日本经典精密机电一体化的幕之内紧凑布局典范：超薄阳极铝壳内层叠微型机芯、传动带轮与PCB，外壳严丝合缝且零多余装饰。",
+      "resolution": [
+        960,
+        720
+      ],
+      "bytes": 159429,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Original_1979_Sony_TPS-L2_Walkman_Teardown_(18042739434).jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Original_1979_Sony_TPS-L2_Walkman_Teardown_%2818042739434%29.jpg/960px-Original_1979_Sony_TPS-L2_Walkman_Teardown_%2818042739434%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "author": "Dave Jones from Australia"
+    },
+    {
+      "id": "sony_walkman_tpsl2_internals",
+      "path": "assets/reference_gallery/10_japanese_design_craft/sony_walkman_tpsl2_internals.jpg",
+      "kind": "real_photo",
+      "title_zh": "Sony TPS-L2 Walkman 内部传动齿轮与紧密装配微距",
+      "domains": [
+        "日本工业设计/机电拆解",
+        "日本设计拆分图参考"
+      ],
+      "visible_components": [
+        "precision_gear_train",
+        "compact_motor",
+        "leaf_switch_contacts",
+        "machined_frame"
+      ],
+      "geometry_lessons": "展现日本工业设计“秘(Hi)”与极简内部结构经济性：每个支架兼具承重与定位功能，紧凑齿轮系与薄片开关紧密嵌套。",
+      "resolution": [
+        960,
+        720
+      ],
+      "bytes": 215550,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Original_1979_Sony_TPS-L2_Walkman_Teardown_(18477637798).jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Original_1979_Sony_TPS-L2_Walkman_Teardown_%2818477637798%29.jpg/960px-Original_1979_Sony_TPS-L2_Walkman_Teardown_%2818477637798%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "author": "Dave Jones from Australia"
+    },
+    {
+      "id": "japanese_kyusu_clay_teapot_craft",
+      "path": "assets/reference_gallery/10_japanese_design_craft/japanese_kyusu_clay_teapot_craft.jpg",
+      "kind": "real_photo",
+      "title_zh": "日本传统急须(Kyusu)粗陶茶壶（柳宗理有机流线与素烧触觉源头）",
+      "domains": [
+        "日本工业设计/民艺与柳宗理",
+        "CMF/侘寂素烧材质"
+      ],
+      "visible_components": [
+        "organic_spline_belly",
+        "tapered_pour_spout",
+        "flush_recessed_lid",
+        "matte_unglazed_stoneware"
+      ],
+      "geometry_lessons": "柔和连续的腹部弧线、平齐微凹的盖沿与无清漆哑光粗陶触感（素 So），是柳宗理有机壶身与深泽直人温润曲面的审美母本。",
+      "resolution": [
+        960,
+        826
+      ],
+      "bytes": 90395,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Ky%C5%ABsu-top_closed_PNr%C2%B01031.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Ky%C5%ABsu-top_closed_PNr%C2%B01031.jpg/960px-Ky%C5%ABsu-top_closed_PNr%C2%B01031.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "author": "D-Kuru"
+    },
+    {
+      "id": "japanese_kyusu_asymmetric_balance",
+      "path": "assets/reference_gallery/10_japanese_design_craft/japanese_kyusu_asymmetric_balance.jpg",
+      "kind": "real_photo",
+      "title_zh": "日本日常侧把急须壶（黑川雅之“破”之非对称动态平衡）",
+      "domains": [
+        "日本工业设计/黑川雅之八意识",
+        "造型语言/非对称平衡"
+      ],
+      "visible_components": [
+        "side_ergonomic_handle",
+        "tapered_spout",
+        "natural_ceramic_glaze"
+      ],
+      "geometry_lessons": "通过侧柄与壶嘴的90度非对称张力打破呆板机械对称（破 Ha），体现手持自然倾倒的无意识人体工学。",
+      "resolution": [
+        960,
+        697
+      ],
+      "bytes": 211064,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Household-kyusu-feb5-2015.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Household-kyusu-feb5-2015.jpg/960px-Household-kyusu-feb5-2015.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 3.0",
+      "author": "Nesnad"
+    },
+    {
+      "id": "olympus_om1_maitani_minimalism",
+      "path": "assets/reference_gallery/10_japanese_design_craft/olympus_om1_maitani_minimalism.jpg",
+      "kind": "real_photo",
+      "title_zh": "米谷美久 Olympus OM-1 极简紧凑单反（日本精密机械比例巅峰）",
+      "domains": [
+        "日本工业设计/极简精密仪器",
+        "比例与功能留白"
+      ],
+      "visible_components": [
+        "compact_pentaprism_dome",
+        "knurled_shutter_ring",
+        "satin_chrome_top_deck",
+        "leatherette_wrap"
+      ],
+      "geometry_lessons": "米谷美久将单反压缩至极限紧凑比例：干净的缎面镀铬顶盖、同心微滚花环与无多余修饰的素雅皮革纹理，呈现日式极致克制与精致感。",
+      "resolution": [
+        960,
+        720
+      ],
+      "bytes": 111267,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Olympus_OM-1_(5161030421).jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Olympus_OM-1_%285161030421%29.jpg/960px-Olympus_OM-1_%285161030421%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 2.0",
+      "author": "Juan Emilio from Las Palma"
+    },
+    {
+      "id": "japanese_kanawa_tsugi_joinery",
+      "path": "assets/reference_gallery/10_japanese_design_craft/japanese_kanawa_tsugi_joinery.jpg",
+      "kind": "real_photo",
+      "title_zh": "日本传统金轮继(Kanawa-tsugi)无钉木构榫卯（秘与素的结构诚实）",
+      "domains": [
+        "日本工业设计/结构诚实",
+        "黑川雅之/素与秘"
+      ],
+      "visible_components": [
+        "interlocking_wood_tenons",
+        "wedged_key_pin",
+        "raw_hinoki_grain"
+      ],
+      "geometry_lessons": "零金属螺钉仅靠精密几何互锁与中央楔销锁死，展现原木本色（素 So）与结构隐蔽美学（秘 Hi）的最高境界。",
+      "resolution": [
+        960,
+        720
+      ],
+      "bytes": 116312,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kanawa-tsugi.JPG",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Kanawa-tsugi.JPG/960px-Kanawa-tsugi.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "Abasaa"
+    },
+    {
+      "id": "japanese_kanawa_tsugi_exploded",
+      "path": "assets/reference_gallery/10_japanese_design_craft/japanese_kanawa_tsugi_exploded.jpg",
+      "kind": "real_photo",
+      "title_zh": "日本金轮继榫卯结构拆分展示（日式分解图 Bunkaizu 节奏原型）",
+      "domains": [
+        "日本工业设计/分解图原型",
+        "结构拆分美学"
+      ],
+      "visible_components": [
+        "separated_mortise_halves",
+        "central_locking_wedge",
+        "axial_mating_steps"
+      ],
+      "geometry_lessons": "沿单一轴向清晰拉开互锁构件并留出柔和的“间(Ma)”呼吸间距，无需复杂文字标注即可一眼读懂装配逻辑。",
+      "resolution": [
+        960,
+        720
+      ],
+      "bytes": 132665,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Woodwork_Joint_Kanawa-tsugi.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Woodwork_Joint_Kanawa-tsugi.jpg/960px-Woodwork_Joint_Kanawa-tsugi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 3.0",
+      "author": "ぽん吉"
+    },
+    {
+      "id": "japanese_pour_over_gooseneck_craft",
+      "path": "assets/reference_gallery/10_japanese_design_craft/japanese_pour_over_gooseneck_craft.jpg",
+      "kind": "real_photo",
+      "title_zh": "日式极简鹅颈手冲壶与静谧自然光桌面构图参考",
+      "domains": [
+        "日本工业设计/手冲器具",
+        "光影/障子纸柔光留白"
+      ],
+      "visible_components": [
+        "s_curve_gooseneck_spout",
+        "matte_minimal_kettle_body",
+        "natural_diffused_light"
+      ],
+      "geometry_lessons": "纤细优雅的S形鹅颈壶嘴与克制哑光壶身在柔和漫射自然光下呈现宁静的东方器物气韵（气 Ki），是手冲壶3D造型的直接视觉标杆。",
+      "resolution": [
+        640,
+        960
+      ],
+      "bytes": 57415,
+      "source": "Wikimedia Commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Brewing_pour_over_coffee_with_kettle_and_scale.jpg",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Brewing_pour_over_coffee_with_kettle_and_scale.jpg/960px-Brewing_pour_over_coffee_with_kettle_and_scale.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "author": "HungryHuy"
     }
   ]
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate product-ecad-mcad-studio (v2.0.0) against the Agent Skills Open Specification."""
+"""Validate product-ecad-mcad-studio (v3.2.0) against the Agent Skills Open Specification."""
 
 from __future__ import annotations
 
@@ -92,18 +92,18 @@ def run_validation() -> int:
 
     desc = str(fm.get("description", ""))
     record("description_length_valid", 1 <= len(desc) <= 1024, f"len={len(desc)} (limit 1..1024)")
-    record("version_2_1_0", str((fm.get("metadata") or {}).get("version")) == "2.1.0", f"metadata={fm.get('metadata')}")
+    record("version_3_2_0", str((fm.get("metadata") or {}).get("version")) == "3.2.0", f"metadata={fm.get('metadata')}")
 
-    # 3. Check 18 reference files present
+    # 3. Check 22 reference files present
     refs = sorted((SKILL_DIR / "references").glob("*.md"))
-    record("references_complete", len(refs) == 18, f"count={len(refs)}: {[r.name for r in refs]}")
+    record("references_complete", len(refs) == 22, f"count={len(refs)}: {[r.name for r in refs]}")
 
     # 3b. Validate curated reference gallery manifest & Cortico <=350-token Experience Cards
     g_idx_path = gallery_dir / "gallery_index.json"
     if g_idx_path.is_file():
         g_idx = json.loads(g_idx_path.read_text(encoding="utf-8"))
         missing_g = [it["path"] for it in g_idx.get("images", []) if not (SKILL_DIR / it["path"]).is_file()]
-        record("reference_gallery_manifest_integrity", len(g_idx.get("images", [])) >= 30 and not missing_g, f"count={len(g_idx.get('images', []))}, missing={missing_g}")
+        record("reference_gallery_manifest_integrity", len(g_idx.get("images", [])) >= 60 and not missing_g, f"count={len(g_idx.get('images', []))}, missing={missing_g}")
     else:
         record("reference_gallery_manifest_integrity", False, "missing gallery_index.json")
 
@@ -121,7 +121,7 @@ def run_validation() -> int:
             toks = int(math.ceil(cjk * 0.6 + (len(txt) - cjk) * 0.3))
             if toks > 350:
                 over_budget.append(f"{card['file']}:{toks}>350")
-        record("cortico_experience_cards_le_350_tokens", len(ec_idx.get("cards", [])) >= 13 and not over_budget, f"cards={len(ec_idx.get('cards', []))}, over={over_budget}")
+        record("cortico_experience_cards_le_350_tokens", len(ec_idx.get("cards", [])) >= 18 and not over_budget, f"cards={len(ec_idx.get('cards', []))}, over={over_budget}")
     else:
         record("cortico_experience_cards_le_350_tokens", False, "missing experience_cards/index.json")
 

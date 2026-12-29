@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20%E6%A0%87%E5%87%86%E5%BA%93-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20%E5%B7%B2%E5%AE%9E%E6%B5%8B-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v2.1.0](https://img.shields.io/badge/Release-v2.1.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v3.2.0](https://img.shields.io/badge/Release-v3.2.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v2.1.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
+[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v3.2.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,48 @@
 
 ---
 
-## 🔬 `v2.1.0` 精进升级：芯片与电子器物磨砂颗粒质感 × 哑光磨砂 PCB 表面 × 6 级反光率分层矩阵（彻底打破反光率趋同）
+## 🏯 `v3.2.0` 全新进化：日本工业设计大师著作体系 × IMA 作品集级爆炸图与 CMF-to-Form 工艺语法 × 日式分解图/断面图（6/6 视觉质检 PASS）
+
+针对“工具几何偏生硬、整体造型不够优雅”的审美痛点，系统萃取 **7 位日本工业设计大师权威著作**（柳宗理、深泽直人、原研哉、黑川雅之、荣久庵宪司、佐藤大 / nendo、清水吉治《プロダクトデザインのための製図》）并结合 **22 份竞赛/获奖级产品爆炸图与 CMF 细节视觉规范**，全面重塑 Skill 的造型优雅度、材质真实感与作品集级拆解表现力：
+- **日本工业设计大师法则、黑川八大审美意识与 CMF-to-Form 工艺语法**（[`references/japanese-industrial-design-mastery.md`](product-ecad-mcad-studio/references/japanese-industrial-design-mastery.md) + [`assets/japanese_design_grammar.json`](product-ecad-mcad-studio/assets/japanese_design_grammar.json) + **第 18 张 Cortico `≤350 token` 经验卡** [`japanese-design-books-and-form-craft.md`](product-ecad-mcad-studio/assets/experience_cards/japanese-design-books-and-form-craft.md)）：
+  - **造型与微工艺规范**：Catmull-Rom 连续有机壶身与喇叭口平滑根部圆角（柳宗理）、金属套环/端箍收口（Ferrule）、纯平微凹嵌入式黄铜轻触键（`0.5–0.8 mm` 阴影缝，深泽直人）、`1.5–4.0 mm` 悬浮「间（Ma）」阴影缝、顺纹哑光黑胡桃/桧木直纹车削工艺（`Coat = 0.0`）以及自下而上渐变 2700K 暖光磨砂白瓷灯罩（原研哉）。
+  - **作品集级日式分解图（*Bunkaizu*）与断面图（*Danmenzu*）引擎升级**（[`references/exploded-view-3d-modeling.md`](product-ecad-mcad-studio/references/exploded-view-3d-modeling.md) + [`scripts/3d_scripts/exploded_view_engine.py`](product-ecad-mcad-studio/scripts/3d_scripts/exploded_view_engine.py)）：新增按产品明度匹配的 `setup_japanese_studio_stage(product_tone="dark"|"light")`（深炭黑产品配明亮暖宣纸 `#F1EFEA`，白瓷发光产品配暖浅石膏灰 `#CFCBC3` + 菲涅尔轮廓光 + 相机不可见黑旗吸光板）；默认采用无杂乱虚线的隐式同轴 `14°` 长焦（`105–112 mm`）零 2D 叠压排版；新增 `set_exploded_shadow_casting(..., False)` 消除上层悬空件向下投射脏阴影；统一 `180°` `Y=0` 平面剖切与冷灰建筑剖面色封盖。
+  - **新增 8 张日本工艺开源参考图（`10_japanese_design_craft`）**：严格筛选 Wikimedia Commons 开源授权实拍（Sony Walkman TPS-L2 拆解/内部、日本急须陶壶、Olympus OM-1 米谷美久极简机身、金轮继传统木榫与分解图、手冲细嘴壶工艺），内置图库总数达 **61 张**。
+- **Blender 5.3.1 双旗舰日式工业设计实测（`docs/images/v3_2/`，5 轮严格视觉评审 = 6/6 PASS）**：
+  - [`build_jp_pour_over_kettle.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_jp_pour_over_kettle.py)：**14 零件 BALMUDA × 柳宗理手冲细嘴电水壶**（`4` 子装配、`4` 爆炸轴、`0` 重叠）—— 组装 Hero（深墨黑哑光壶身、顺纹润油深胡桃木弧形手柄与顶珠配香槟黄铜套环、齐平倒角底座拨片与 2400K 暖琥珀指示灯）、统一 `180°` *Danmenzu* 剖切（7 孔不锈钢滤网、连通水底的蒸汽管与黄铜套圈、对称铜芯加热环管截面、深炭黑 PPS Strix 360° 温控器与同心拉丝黄铜触点环）及无杂乱虚线同轴爆炸图。
+  - [`build_jp_aroma_diffuser_lamp.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_jp_aroma_diffuser_lamp.py)：**14 零件 MUJI × 原研哉 × 深泽直人超声波香薰氛围灯**（`6` 子装配、`3` 爆炸轴、`0` 重叠）—— 组装 Hero（2700K 自下而上暖光磨砂白瓷灯罩、精密直纹日本桧木底座与纯平嵌入式黄铜微按键）、统一 `180°` *Danmenzu* 剖切（冷灰建筑剖面封盖、冰蓝半透明水体、带支撑筋的防溅挡板、深炭灰暖光 LED 环截面、中空炭黑涡轮风机蜗壳显露弧形叶轮与黄铜电机轴芯）及无重叠高反差同轴爆炸图。
+
+---
+
+## 🏛️ 同步包含 `v3.1.0`：三层专利 CPC 寻源体系 × iFixit 合规红线 × 14 类日常机械结构库 × 53 图开源图库 × Dieter Rams / Apple / 日本大师美学深化
+
+让日常普通产品的内部结构复刻告别“盲猜”，以**公有领域专利剖视图**、**严格开源授权实拍图库**与**工业设计大师级外饰语法**建立完整闭环：
+- **三层专利 CPC 寻源与合规门禁**（[`references/patent-and-open-sourcing-guide.md`](product-ecad-mcad-studio/references/patent-and-open-sourcing-guide.md) + [`assets/patent_cpc_recipes.json`](product-ecad-mcad-studio/assets/patent_cpc_recipes.json) + [`scripts/patent_query_builder.py`](product-ecad-mcad-studio/scripts/patent_query_builder.py) + **第 16 张 Cortico `≤350 token` 经验卡** [`patent-cpc-and-open-sourcing.md`](product-ecad-mcad-studio/assets/experience_cards/patent-cpc-and-open-sourcing.md)，`334/350` tokens）：
+  - 固化 **16 条经核验的 CPC 专利分类配方**（`B25B13/46` 棘轮扳手、`B43L9/04` 齿轮圆规、`B43K21/00` 自动铅笔、`A47J41/02` 真空保温杯、`E05B27/00` 弹子锁芯、`B05B11/10` 乳液泵、`A47J42/00` 锥刀磨豆机、`G03B9/02` 镜头光圈、`G04B15/00` 机械擒纵、`H05B6/12` 电磁炉线盘等），一键生成 Google Patents、Espacenet、Lens.org、WIPO Patentscope 与 Wikimedia Commons 检索链接。
+  - **严格固化 iFixit（`CC-BY-NC-SA`）合规红线**：`patent_query_builder.py check-compliance` 自动拦截 iFixit 自动化抓取（返回 `BLOCKED_RED_LINE` 退出码 `2`），并强制校验图片真实二进制魔数与扩展名一致，杜绝 MIME 错配报错。
+- **14 类日常机械结构库 × 53 图开源图库 × Dieter Rams / Apple / 日本设计大师美学深化**（[`assets/mechanical_mechanisms_kb.json`](product-ecad-mcad-studio/assets/mechanical_mechanisms_kb.json) + [`references/industrial-design-aesthetics-and-apple-id.md`](product-ecad-mcad-studio/references/industrial-design-aesthetics-and-apple-id.md) + **第 17 张 Cortico `≤350 token` 经验卡** [`rams-apple-japanese-aesthetics.md`](product-ecad-mcad-studio/assets/experience_cards/rams-apple-japanese-aesthetics.md)，`343/350` tokens）：
+  - 机械家族由 10 类扩充至 **14 类**（新增 72 齿可逆棘轮扳手、齿轮头绘图圆规、弹子锁芯剪切线机构、机械定时器与手表擒纵机构）。
+  - 从 Wikimedia Commons 精选并逐张校验 **15 张严格开源授权（`CC0` / `Public Domain` / `CC-BY` / `CC-BY-SA`，零 NC/ND）** 实拍与剖视图，新增 `08_mechanical_internals`（8 张）与 `09_industrial_design_aesthetics`（7 张：Dieter Rams Braun SK 4 / ET66 / T1000 / T3、Apple Mac mini 一体机身、柳宗理蝴蝶凳、深泽直人 INFOBAR 2），内置图库总数达 **53 张**。
+- **Blender 5.3.1 双旗舰精密机械工具实测（`docs/images/v3_1/`，6/6 视觉评审 PASS）**：
+  - [`build_ratchet_wrench.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_ratchet_wrench.py)：**14 零件 72 齿可逆棘轮扳手**（`4` 子装配、`4` 爆炸轴、`0` 重叠）—— 组装 Hero、纯 `bmesh` 顶开剖切（温润缎面黄铜 72 齿齿轮与轴颈、炭黑 DLC 双齿棘爪啮合、镜面限位钢珠与螺旋弹簧，裁切仅 `0.337%`）及多轴 ISO 虚线爆炸图。
+  - [`build_drawing_compass.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_drawing_compass.py)：**14 零件齿轮头精密绘图圆规**（`4` 子装配、`4` 爆炸轴、`0` 重叠）—— 组装 Hero（48 点平滑叉头、Dieter Rams 深绯红点缀环、暗蓝钢台阶式针尖）、纯 `bmesh` 剖切（双 18 齿平顶黄铜同步扇形齿轮 + 滚花黄铜中轮与左右旋丝杆）及多轴 ISO 虚线爆炸图。
+
+---
+
+## ⚙️ 同步包含 `v3.0.0`：非电子纯机械运动结构知识库（10 大机构家族）× 通用多轴 3D 爆炸图建模技能
+
+全面拓展至**无电子元器件的纯物理机械产品领域**（推拉、旋转、棘轮、三瓣夹爪、硅胶密封与真空隔热、双单向阀泵体、钢珠定位磨豆、卡口泄压阀、四连杆阻尼铰链），并将**工业级 3D 爆炸图拆解排版与 ISO 虚线引擎**沉淀为通用技能模块：
+- **10 大类非电子机械结构与运动学知识库**（[`assets/mechanical_mechanisms_kb.json`](product-ecad-mcad-studio/assets/mechanical_mechanisms_kb.json) + [`references/mechanical-structures-and-kinematics.md`](product-ecad-mcad-studio/references/mechanical-structures-and-kinematics.md) + **第 14 张 Cortico `≤350 token` 经验卡** [`mechanical-kinematics-and-mechanisms.md`](product-ecad-mcad-studio/assets/experience_cards/mechanical-kinematics-and-mechanisms.md)，`349/350` tokens）：
+  - 覆盖**绘图自动铅笔**（三瓣黄铜夹芯爪 + 锁紧套环 + 螺旋复位弹簧 + 硅胶防回缩圈 + DIN 82 菱形滚花 + 六角笔杆 + 3 孔冲压笔夹）、**双层真空弹盖保温水杯**（304/316 双层真空夹层 + 铜箔隔热 wrap + 真空吸气剂 + 多头螺纹 + 瓶口/饮水口/透气阀三重硅胶密封 + 按压锁扣与扭簧翻盖）、按动圆珠笔双凸轮棘轮、三套管螺旋口红升降机构、双单向阀乳液泵、手摇锥刀磨豆机钢珠刻度盘、复合杠杆指甲剪与滑块美工刀、相机镜头多头螺旋对焦与光圈叶片、高压锅卡口防爆阀、阻尼铰链与折叠伞骨架。
+- **专设 3D 爆炸图拆解建模引擎**（[`references/exploded-view-3d-modeling.md`](product-ecad-mcad-studio/references/exploded-view-3d-modeling.md) + [`scripts/3d_scripts/exploded_view_engine.py`](product-ecad-mcad-studio/scripts/3d_scripts/exploded_view_engine.py) + **第 15 张 Cortico `≤350 token` 经验卡** [`exploded-view-3d-decomposition.md`](product-ecad-mcad-studio/assets/experience_cards/exploded-view-3d-decomposition.md)，`349/350` tokens）：
+  - 确定性多轴零重叠 AABB 自动间距算法（`组间间距 = 1.6–2.1× 组内间距`）、物理 3D ISO 虚线对齐引导线（`build_dashed_trace_lines`）、全装配长焦防裁切自动构图（`compute_camera_fit_for_objects`）、自适应无缝弧形影棚（`setup_exploded_studio_stage`）及真实 `bmesh` 机械原语（3D 扫掠螺旋压簧与扭簧、DIN 82 菱形滚花、阶梯螺纹、O 型密封圈）。
+- **Blender 5.3.1 双旗舰机械产品实测（`docs/images/v3_0/`，6/6 视觉评审 PASS）**：
+  - [`build_mechanical_pencil.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_mechanical_pencil.py)：**17 零件六角菱形滚花金属绘图自动铅笔**（`4` 子装配、`3` 爆炸轴、`0` 重叠）—— 组装 Hero、纵剖半剖（清晰展示三瓣黄铜夹爪开槽、连续石墨铅芯、螺旋弹簧与螺纹套筒）及多轴 ISO 虚线爆炸图。
+  - [`build_insulated_bottle.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_insulated_bottle.py)：**16 零件双层真空弹盖不锈钢保温水杯**（`5` 子装配、`4` 爆炸轴、`0` 重叠）—— 组装 Hero、纯 `bmesh` 270° 纵剖（2.4 mm 真空层、亮铜箔隔热层、底部吸气剂、剖切 O 型圈与盖内硅胶塞）及斜角多轴 ISO 虚线爆炸图。
+
+---
+
+## 🔬 同步包含 `v2.1.0`：芯片与电子器物磨砂颗粒质感 × 哑光磨砂 PCB 表面 × 6 级反光率分层矩阵（彻底打破反光率趋同）
 
 彻底根除残留的 CG 塑料感与“全场景材质反光率趋同”问题，在 Skill 规则库、物理色表、经验卡与 Blender 程序化着色引擎中系统固化 **双层 `Voronoi F1` + `Noise` 磨砂颗粒引擎**、**真哑光干膜 LPI 磨砂主板（`Coat = 0.0`）** 及 **6 级反光率分层体系**（粗糙度跨度 `0.82`、介质反光率跨度 `0.44`）：
 - **芯片与电子器物真实磨砂硅粉颗粒质感**（`fine_package_builder.py` + `fine_extended_builder.py` + `assets/pbr_physical_table.json` + **第 13 张 Cortico `≤350 token` 经验卡** [`matte-granular-and-reflectance-tiers.md`](product-ecad-mcad-studio/assets/experience_cards/matte-granular-and-reflectance-tiers.md)，`347/350` tokens）：
@@ -197,19 +238,19 @@
 
 ## 📦 安装包下载与快速安装
 
-### 1. 官方预打包发行版（`v2.1.0`）
+### 1. 官方预打包发行版（`v3.0.0`）
 
-以下两个安装包均通过 `skill-creator` 官方打包工具前置校验（`✅ Skill is valid!`），内容完全一致，均包含纯净的 **121 个开放标准文件**（含 18 份参考文档、工业设计美学与大师造型法则 JSON、RAL/OKLCH 工业 CMF 配色表、6 级反光率分层 CC0 物理材质基准表、3 份整机品类卡、消费电子硬件知识库、38 张精选立创开源/微距参考图与设计图、13 张 Cortico `≤350 token` 经验卡及 32 个脚本；无 `__pycache__`、无任何客户端私有配置）：
+以下两个安装包均通过 `skill-creator` 官方打包工具前置校验（`✅ Skill is valid!`），内容完全一致，均包含纯净的 **129 个开放标准文件**（含 20 份参考文档、10 大类非电子机械结构知识库、工业设计美学法则 JSON、RAL/OKLCH 工业 CMF 配色表、6 级反光率 CC0 物理材质表、3 份整机品类卡、消费电子硬件知识库、38 张精选立创开源/微距参考图与设计图、15 张 Cortico `≤350 token` 经验卡及 35 个脚本含通用 `exploded_view_engine.py`；无 `__pycache__`、无任何客户端私有配置）：
 
 | 安装包文件名 | 适用场景 | 直接下载链接 | 体积与校验 |
 |---|---|---|---|
-| **`product-ecad-mcad-studio.skill`** | 标准 `.skill` 单文件分发包，可直接导入支持 `.skill` 的 Agent 客户端 | [点击下载 `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.skill) | `4,080,298 B` (`3.89 MB`) · `2f04063d...01f9` |
-| **`product-ecad-mcad-studio.zip`** | 通用 `.zip` 解压包，Windows / macOS / Linux 一键解压即用 | [点击下载 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.zip) | `4,080,298 B` (`3.89 MB`) · `2f04063d...01f9` |
-| **`product-ecad-mcad-studio-v2.1.0-renders.zip`** | `v2.1.0` 全套 `1600×1200` 磨砂颗粒与 6 级反光率演示图打包（7 张 PNG） | [点击下载渲染图包 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio-v2.1.0-renders.zip) | `16,715,258 B` (`15.94 MB`) · `4ede9d16...ca49` |
+| **`product-ecad-mcad-studio.skill`** | 标准 `.skill` 单文件分发包，可直接导入支持 `.skill` 的 Agent 客户端 | [点击下载 `.skill`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v3.0.0/product-ecad-mcad-studio.skill) | `4,121,097 B` (`3.93 MB`) · `17de1db3...ea84` |
+| **`product-ecad-mcad-studio.zip`** | 通用 `.zip` 解压包，Windows / macOS / Linux 一键解压即用 | [点击下载 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v3.0.0/product-ecad-mcad-studio.zip) | `4,121,097 B` (`3.93 MB`) · `17de1db3...ea84` |
+| **`product-ecad-mcad-studio-v3.0.0-renders.zip`** | `v3.0.0` 全套 `1600×1200` 机械结构与多轴爆炸图打包（6 张 PNG） | [点击下载渲染图包 `.zip`](https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v3.0.0/product-ecad-mcad-studio-v3.0.0-renders.zip) | `11,493,198 B` (`10.96 MB`) · `a988715c...3a21` |
 
 完整 SHA-256 校验值（`.skill` 与 `.zip` 完全一致）：
 ```text
-2f04063d3bac1e27cb1591d8a6c21c2adad842e17fe3c20c74a898b491c601f9
+17de1db38397b8af441989fe9af7b71d7762efe8533087771bc0d3f5ed63ea84
 ```
 
 ### 2. 一键快速安装命令
@@ -218,7 +259,7 @@
 
 - **Windows（PowerShell · 全局生效，推荐）**：
   ```powershell
-  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
+  Invoke-WebRequest "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v3.0.0/product-ecad-mcad-studio.zip" -OutFile "$env:TEMP\product-ecad-mcad-studio.zip"
   Expand-Archive "$env:TEMP\product-ecad-mcad-studio.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\skills" -Force
   ```
 - **Windows（PowerShell · 仅当前工作区生效）**：
@@ -228,7 +269,7 @@
 - **macOS / Linux（Bash · 全局生效）**：
   ```bash
   curl -fsSL -o /tmp/product-ecad-mcad-studio.zip \
-    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v2.1.0/product-ecad-mcad-studio.zip"
+    "https://github.com/lyc00712/product-ecad-mcad-studio/releases/download/v3.0.0/product-ecad-mcad-studio.zip"
   mkdir -p ~/.gemini/config/skills && unzip -o /tmp/product-ecad-mcad-studio.zip -d ~/.gemini/config/skills
   ```
 
@@ -381,10 +422,10 @@ P6 可追溯成果交付        原生工程 + STEP + GLB；多视角外观 / �
 
 | 验证套件 | 实测结果 | 覆盖重点 |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **110 / 110 通过** | 开放标准 frontmatter（`v2.1.0`）、93 行 / 18.0 KB、18 份参考文档、19 份 JSON（6 级反光率物理材质表 + CMF 色表 + 美学规则库）、38 张内置精选图库、13 张 Cortico `≤350 token` 经验卡（`291–348` tokens）、10 个 `<350` 行 `model_sources` 模块、32 个脚本 `py_compile` 与 `--help` 退出码 `0` |
-| `python -B dev_tests/test_scripts.py` | **26 / 26 通过** | `v2.1.0` 芯片/PCB 磨砂颗粒与 6 级反光率分层校验（粗糙度跨度 `0.82`、介质反光率跨度 `0.44`）、`v2.0.0` 工业美学规则库、苹果风计算主机（`0 错误/0 警告`）与五器物全家福、3D 凸起黄铜/沉金 PCB 走线、RAL/OKLCH CMF 与 Taiyo PCB 色彩科学、4 贴图 PBR PCB 与 RGBA 透明丝印、机箱防穿模门禁、38 器件 140W GaN Hub 整机 `0 错误/0 警告`、CC0 PBR F82、Poly Haven HDRI、四域集成审计、消费电子知识库对比、KiCad GitLab STEP / CC0 PBR / PartReel / `sourcing_hub`、35 器件电磁炉叠层 `0 错误` |
+| `python -B dev_tests/validate_skill.py` | **117 / 117 通过** | 开放标准 frontmatter（`v3.0.0`）、95 行 / 18.8 KB、20 份参考文档、20 份 JSON（10 大机械机构知识库 + 6 级反光率 PBR + CMF + 美学规则库）、38 张内置精选图库、15 张 Cortico `≤350 token` 经验卡（`291–349` tokens）、10 个 `<350` 行 `model_sources` 模块、35 个脚本 `py_compile` 与 `--help` 退出码 `0` |
+| `python -B dev_tests/test_scripts.py` | **27 / 27 通过** | `v3.0.0` 10 大机械机构知识库与零重叠 `exploded_view_engine.py`（17 零件自动铅笔 & 16 零件保温杯）、`v2.1.0` 芯片/PCB 磨砂颗粒与 6 级反光率分层（粗糙度跨度 `0.82`、介质反光率跨度 `0.44`）、`v2.0.0` 美学/苹果主机/五器物、`v1.6–1.7` 140W GaN Hub 与机箱防穿模、CC0 PBR/HDRI、四域集成审计、消费电子知识库、KiCad/PartReel/`sourcing_hub`、35 器件电磁炉叠层 |
 | GitHub Actions CI (`ubuntu-latest`) | **绿色通过** | 每次推送与 PR 自动执行全套校验 |
-| Blender 5.3.1 视觉 QA 实测 | **100% PASS（磨砂颗粒 · 6 级反光率）** | `v2.1.0` 芯片/PCB 磨砂颗粒与 6 级反光率分层 7 视图（4 轮 VIGA 评审通过，`hub_pcb_closeup` 对比度 `216.6`、`apple_hub_exterior` 裁切 `0.608%`）+ `v2.0.0` 五器物全家福（5 视图）+ `v1.1.0` 电磁炉整机（487 对象，4 视图） |
+| Blender 5.3.1 视觉 QA 实测 | **100% PASS（机械运动 · 多轴爆炸）** | `v3.0.0` 17 零件绘图自动铅笔与 16 零件保温水杯（6/6 PASS：组装、纯 `bmesh` 剖切与多轴 ISO 虚线爆炸图）+ `v2.1.0` 磨砂与 6 级反光率微距（7 视图）+ `v2.0.0` 五器物（5 视图）+ `v1.1.0` 电磁炉整机 |
 
 ---
 

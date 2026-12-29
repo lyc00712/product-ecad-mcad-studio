@@ -1,0 +1,164 @@
+{
+  "schema_version": "3.1.0",
+  "title": "Non-Electronic Physical & Mechanical Product Mechanisms Knowledge Base (14 Everyday Families)",
+  "license": "MIT",
+  "motion_primitives": {
+    "linear_push_pull_return": "Axial plunger + helical compression spring + travel stop + friction damper",
+    "rotary_to_linear_helical": "Threaded screw / multi-start helicoid / nested helical cam slot + straight anti-rotation keyway",
+    "bistable_rotary_cam_ratchet": "Push actuator + angled-tooth rotary cam + alternating deep/shallow barrel tracks",
+    "split_collet_friction_clutch": "3-jaw split brass collet + floating clamping chuck ring + return spring + silicone anti-retract grommet",
+    "elastomer_compression_seal": "O-ring / silicone gasket compressed 15-25% in machined gland + secondary pressure-equalizer vent valve",
+    "spring_latch_and_torsion_hinge": "Hinge pin + wound torsion pop-open spring + rocking trigger latch + safety lock slide/bail",
+    "dual_check_valve_piston_pump": "Spring-loaded cylinder piston + lower ball-in-cage suction check valve + upper sliding discharge valve",
+    "indexed_ball_detent_adjustment": "Spring-loaded steel ball snapping into radial dimples/notches for micro-metric axial spacing",
+    "bayonet_quarter_turn_lock": "Interlocking radial lugs (30-90 deg twist) clamping an axial sealing gasket or mount flange",
+    "compound_lever_and_linkage": "Class-3 eccentric cam lever, 4-bar concealed hinge with hydraulic damper, or sliding runner-stretcher umbrella truss",
+    "reversible_pawl_gear_ratchet": "Fine-tooth internal/external drive wheel + rocking dual-tooth pawl + ball-spring selector lever for bidirectional one-way torque",
+    "synchronous_twin_sector_gear": "Two meshed involute sector gears inside a friction yoke + opposing LH/RH center leadscrew keeping legs symmetric to handle centerline",
+    "shear_line_pin_tumbler_cylinder": "Spring-loaded upper driver pins & lower key pins stacked inside rotary plug/bible bores unlocking only when all gaps align at shear radius",
+    "escapement_and_mainspring_train": "Coiled mainspring barrel driving step-up gear train regulated into discrete ticks by pallet fork, escape wheel & sprung balance oscillator"
+  },
+  "mechanism_families": {
+    "drafting_mechanical_pencil": {
+      "category": "Split-Collet Linear Indexing Mechanism",
+      "cpc_primary": "B43K21/00",
+      "motion_modes": ["axial_push_click", "3_jaw_radial_clamp", "helical_thread_disassembly", "rotary_grade_window"],
+      "typical_envelope_mm": {"length": 143.0, "barrel_hex_af": 8.4, "grip_od": 8.6, "sleeve_od": 0.75},
+      "subassemblies": [
+        {"group": "tip_nose", "parts": ["drafting_lead_sleeve", "stepped_nose_cone", "silicone_lead_retainer_grommet"]},
+        {"group": "clutch_core", "parts": ["brass_3jaw_split_collet", "brass_clamping_chuck_ring", "helical_return_spring", "threaded_brass_coupler"]},
+        {"group": "grip_and_barrel", "parts": ["lower_knurled_collar", "diamond_knurled_grip", "hexagonal_aluminum_barrel", "punched_spring_pocket_clip"]},
+        {"group": "reservoir_and_knock", "parts": ["inner_lead_reservoir_tube", "graphite_lead_05mm", "hardness_indicator_collar", "eraser_cleaning_pin", "rubber_eraser_in_ferrule", "rear_push_cap"]}
+      ],
+      "critical_clearances_mm": {"grommet_interference": 0.05, "chuck_ring_play": 0.08, "barrel_thread_pitch": 0.5, "knurl_din82_pitch": 0.65}
+    },
+    "insulated_flip_top_bottle": {
+      "category": "Vacuum Thermal Vessel + Spring Latch & Silicone Sealing System",
+      "cpc_primary": "A47J41/02",
+      "motion_modes": ["helical_lid_thread", "push_button_rocking_latch", "torsion_spring_flip_hinge", "sliding_safety_lock"],
+      "typical_envelope_mm": {"height": 225.0, "body_od": 72.0, "neck_od": 54.0, "vacuum_gap": 2.4},
+      "subassemblies": [
+        {"group": "vacuum_flask_body", "parts": ["silicone_antislip_base_pad", "welded_bottom_vacuum_cap", "barium_getter_disc", "copper_radiation_foil_wrap", "inner_316_vacuum_liner", "outer_304_stainless_shell"]},
+        {"group": "lid_chassis_and_seals", "parts": ["neck_silicone_oring", "threaded_pp_lid_chassis", "secondary_vent_silicone_valve", "push_button_latch", "latch_return_spring", "stainless_safety_lock_bail"]},
+        {"group": "flip_cap_and_hinge", "parts": ["primary_spout_silicone_plug", "stainless_hinge_pin", "torsion_pop_open_spring", "flip_top_dome_cap"]}
+      ],
+      "critical_clearances_mm": {"vacuum_wall_gap": 2.4, "oring_squeeze_pct": 20.0, "thread_pitch": 3.2, "hinge_pin_clearance": 0.08}
+    },
+    "reversible_ratchet_wrench": {
+      "category": "72-Tooth Reversible Pawl-and-Gear Torque Mechanism",
+      "cpc_primary": "B25B13/46",
+      "motion_modes": ["5deg_one_way_ratchet_arc", "rocking_dual_pawl_reversal", "spring_ball_detent_indexing", "quick_release_socket_ball"],
+      "typical_envelope_mm": {"length": 195.0, "head_od": 34.0, "head_thickness": 14.5, "square_drive_mm": 9.525},
+      "subassemblies": [
+        {"group": "forged_chassis", "parts": ["forged_crv_pear_head_handle", "knurled_grip_collar", "handle_end_pommel_cap"]},
+        {"group": "drive_gear_core", "parts": ["72t_drive_gear_with_3_8_square_anvil", "quick_release_plunger_rod", "quick_release_return_spring", "socket_retention_steel_ball"]},
+        {"group": "pawl_and_selector", "parts": ["hardened_dual_tooth_pawl", "pawl_pivot_pin", "pawl_detent_spring_and_ball", "reversing_selector_lever", "quick_release_thumb_button"]},
+        {"group": "closure_hardware", "parts": ["stepped_cover_plate", "cover_torx_screws_pair", "din472_internal_snap_ring"]}
+      ],
+      "critical_clearances_mm": {"arc_swing_deg": 5.0, "pawl_to_pocket_clearance": 0.12, "gear_bore_clearance": 0.05, "square_drive_tolerance": 0.04}
+    },
+    "geared_head_drawing_compass": {
+      "category": "Synchronous Twin-Sector Geared Head & Opposing LH/RH Center-Wheel Compass",
+      "cpc_primary": "B43L9/04",
+      "motion_modes": ["1to1_geared_head_symmetry", "lh_rh_leadscrew_micrometric_spread", "friction_yoke_damping", "collet_chuck_clamping"],
+      "typical_envelope_mm": {"length": 165.0, "head_width": 22.0, "leg_spread_nominal": 46.0, "handle_od": 5.4},
+      "subassemblies": [
+        {"group": "geared_head_yoke", "parts": ["knurled_top_handle", "u_shaped_friction_yoke_fork", "twin_pivot_shoulder_screws", "friction_washers_pair"]},
+        {"group": "center_wheel_drive", "parts": ["knurled_center_thumbwheel", "opposing_lh_rh_threaded_spindle", "left_swivel_trunnion_nut", "right_swivel_trunnion_nut"]},
+        {"group": "left_needle_leg", "parts": ["left_geared_upper_leg", "needle_collet_clamp_nut", "stepped_hardened_needle_point"]},
+        {"group": "right_lead_leg", "parts": ["right_geared_upper_leg", "knee_joint_knuckle_screw", "lead_chuck_clamp_nut", "graphite_2mm_chisel_lead"]}
+      ],
+      "critical_clearances_mm": {"gear_module_mm": 0.55, "gear_backlash": 0.03, "spindle_thread_pitch": 0.6, "yoke_friction_preload": 0.05}
+    },
+    "pin_tumbler_cylinder_lock": {
+      "category": "Shear-Line Pin-Tumbler Security Cylinder",
+      "cpc_primary": "E05B27/00",
+      "motion_modes": ["key_bitting_axial_lift", "shear_line_alignment", "360deg_plug_cam_rotation"],
+      "typical_envelope_mm": {"length": 60.0, "height": 33.0, "plug_od": 13.0, "bible_width": 10.0},
+      "parts": ["euro_profile_brass_housing", "slotted_rotary_plug", "5_chamfered_brass_key_pins", "5_driver_and_anti_pick_spool_pins", "5_phosphor_bronze_pin_springs", "bible_retaining_strip", "sintered_steel_actuator_cam", "din471_retaining_circlip", "bitted_nickel_silver_key"],
+      "critical_clearances_mm": {"plug_to_bore_clearance": 0.05, "pin_diameter_mm": 2.9, "bitting_step_mm": 0.4}
+    },
+    "rotary_dial_mechanical_timer_and_watch_escapement": {
+      "category": "Mainspring Gear Train & Anchor/Lever Escapement Oscillator",
+      "cpc_primary": "G04B15/00",
+      "motion_modes": ["spiral_mainspring_winding", "involute_gear_train_step_up", "discrete_anchor_escapement_tick", "bell_hammer_release"],
+      "typical_envelope_mm": {"diameter": 58.0, "movement_height": 18.0, "gear_module": 0.35},
+      "parts": ["mainspring_barrel_and_arbor", "ratchet_winding_wheel_and_click", "center_third_fourth_gears", "15t_escape_wheel", "jeweled_pallet_anchor_fork", "balance_wheel_and_spiral_hairspring", "brass_mainplate_and_bridges", "pillar_spacers", "bell_striker_hammer"],
+      "critical_clearances_mm": {"axial_endshake": 0.025, "pallet_drop_deg": 1.5, "gear_center_tol": 0.015}
+    },
+    "click_ballpoint_pen": {
+      "category": "Bistable Dual-Cam Rotary Ratchet",
+      "cpc_primary": "B43K7/12",
+      "motion_modes": ["axial_push", "45deg_cam_indexing", "axial_spring_return"],
+      "parts": ["push_button", "upper_guide_cam_tube", "slotted_rotary_cam_ratchet", "barrel_with_internal_ribs", "ink_refill", "tip_return_spring", "nose_cone"],
+      "critical_clearances_mm": {"cam_tooth_angle_deg": 45.0, "rib_clearance": 0.15}
+    },
+    "twist_up_lipstick_tube": {
+      "category": "Nested Helical Spiral Cam Linear Inverter",
+      "cpc_primary": "A45D40/06",
+      "motion_modes": ["rotary_twist", "straight_keyway_anti_rotation", "vertical_lift"],
+      "parts": ["outer_base_shell", "helical_grooved_cam_sleeve", "straight_slotted_inner_guide", "cosmetic_cup_with_twin_lugs", "friction_ring", "outer_cap"],
+      "critical_clearances_mm": {"lug_to_slot_play": 0.12, "helix_lead_mm": 18.0}
+    },
+    "lotion_dispenser_pump": {
+      "category": "Dual Check-Valve Positive-Displacement Micro-Pump",
+      "cpc_primary": "B05B11/10",
+      "motion_modes": ["axial_downstroke_press", "spring_upstroke_suction", "ball_check_valve_lift", "twist_lock_collar"],
+      "parts": ["actuator_nozzle_head", "twist_lock_threaded_collar", "collar_gasket", "piston_stem", "upper_sliding_seal_valve", "stainless_return_spring", "pump_cylinder_housing", "lower_glass_ball_check_valve", "dip_tube"],
+      "critical_clearances_mm": {"piston_lip_interference": 0.08, "ball_seat_angle_deg": 45.0}
+    },
+    "manual_conical_burr_coffee_grinder": {
+      "category": "Eccentric Conical Burr + Ball-Detent Micrometric Dial",
+      "cpc_primary": "A47J42/00",
+      "motion_modes": ["crank_rotation", "axial_burr_gap_indexing", "spring_ball_detent_click"],
+      "parts": ["wooden_knob", "crank_arm", "top_lid", "central_hex_drive_shaft", "upper_688_ball_bearing", "bearing_bridge_frame", "lower_688_ball_bearing", "outer_ring_burr", "inner_conical_burr", "burr_return_spring", "notched_click_dial", "detent_steel_ball_and_spring", "knurled_body_housing", "magnetic_catch_cup"],
+      "critical_clearances_mm": {"click_step_axial_mm": 0.025, "shaft_bearing_fit": 0.015}
+    },
+    "nail_clipper_and_slider_knife": {
+      "category": "Compound Class-3 Lever & Notched Slider-Detent Tools",
+      "cpc_primary": "A45D29/02",
+      "motion_modes": ["180deg_lever_flip", "eccentric_cam_shear", "thumb_slider_detent_lock"],
+      "parts": ["spring_steel_twin_jaw_frame", "slotted_pivot_post", "cam_heel_lever_handle", "split_knife_scales", "notched_utility_blade", "thumb_slider", "leaf_spring_locking_dog"],
+      "critical_clearances_mm": {"jaw_rest_gap": 2.2, "blade_track_clearance": 0.12}
+    },
+    "camera_lens_helicoid_iris": {
+      "category": "Multi-Start Helicoid Focusing & Dual-Pin Iris Diaphragm",
+      "cpc_primary": "G03B9/02",
+      "motion_modes": ["rotary_helicoid_translation", "synchronized_blade_pivot", "bayonet_mount_lock"],
+      "parts": ["front_filter_ring", "optical_glass_elements", "multi_start_helicoid_inner_tube", "helicoid_outer_focus_ring", "fixed_pin_ring", "actuation_slot_ring", "7_curved_iris_blades", "bayonet_mount_flange"],
+      "critical_clearances_mm": {"helicoid_starts": 6, "blade_thickness_mm": 0.12}
+    },
+    "pressure_cooker_bayonet_valve": {
+      "category": "Quarter-Turn Bayonet Pressure Lock & Fail-Safe Relief Valves",
+      "cpc_primary": "A47J27/08",
+      "motion_modes": ["30deg_bayonet_twist", "gasket_radial_clamp", "steam_float_interlock", "weighted_pressure_relief"],
+      "parts": ["pot_body_with_bayonet_rim", "silicone_main_gasket", "domed_bayonet_lid", "weighted_jiggler_regulator", "steam_vent_pipe", "float_interlock_pin_and_grommet", "fusible_overpressure_plug", "interlocking_bakelite_handles"],
+      "critical_clearances_mm": {"bayonet_lug_overlap_mm": 6.5, "vent_orifice_mm": 3.0}
+    },
+    "soft_close_hinge_and_umbrella_linkage": {
+      "category": "4-Bar Damped Linkage & Radial Truss Canopy",
+      "cpc_primary": "E05D3/06",
+      "motion_modes": ["4bar_swing_arc", "hydraulic_piston_damping", "axial_runner_slide", "radial_rib_deployment"],
+      "parts": ["35mm_hinge_cup", "twin_4bar_link_arms", "linear_hydraulic_damper_cylinder", "eccentric_cam_mounting_plate", "umbrella_shaft", "sliding_runner_collar", "spring_catch_button", "diagonal_stretcher_links", "u_channel_canopy_ribs"],
+      "critical_clearances_mm": {"hinge_cup_bore_mm": 35.0, "damper_stroke_mm": 8.5}
+    }
+  },
+  "exploded_view_standards": {
+    "archetypes": [
+      "coaxial_linear",
+      "vertical_z_stack",
+      "multi_axis_subassembly_radial",
+      "isometric_trimetric_technical",
+      "cutaway_plus_partial_explode",
+      "kinematic_motion_sequence"
+    ],
+    "spacing_laws": {
+      "intra_group_gap_ratio": "0.18-0.35 of local part span (min 3-8 mm depending on product scale)",
+      "inter_group_gap_multiplier": 2.1,
+      "fastener_kit_clustering": "Group screws/washers/O-rings adjacent to their mating seats at 0.5x normal gap so tiny parts never vanish in space",
+      "camera_breathing_margin_pct": [12.0, 16.0],
+      "recommended_telephoto_lens_mm": [80.0, 120.0],
+      "trace_line_style": "ISO thin dashed alignment centerline (diameter ~0.25-0.45% of primary product width, matte neutral metal/slate)"
+    }
+  }
+}

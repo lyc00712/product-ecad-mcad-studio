@@ -1,0 +1,127 @@
+{
+  "schema_version": "3.2.0",
+  "title": "Japanese Industrial Design Books, Kurokawa 8 Aesthetics, CMF Palettes & Bunkaizu Drawing Grammar",
+  "license": "MIT",
+  "canonical_books": [
+    {
+      "author_zh": "原研哉",
+      "author_en": "Kenya Hara",
+      "books": ["Designing Design (设计中的设计)", "White (白)", "Ex-formation"],
+      "core_principles": ["Ku (emptiness as active vessel)", "Ma (breathing negative space >=40%)", "Haptic five-sense surface texture", "Shoji diffused daylight"],
+      "cad_rules": {"negative_space_ratio_min": 0.4, "frame_margin_pct": [18, 24], "white_matte_roughness": [0.62, 0.78]}
+    },
+    {
+      "author_zh": "深泽直人",
+      "author_en": "Naoto Fukasawa",
+      "books": ["Naoto Fukasawa: Embodiment (具象设计)", "Without Thought (无意识设计)", "Super Normal"],
+      "core_principles": ["Without Thought unconscious affordances", "Dissolving object-environment boundary", "Super Normal monolithic quietness", "Flush concave tactile dimples"],
+      "cad_rules": {"dimple_depth_mm": [0.6, 1.2], "g3_superellipse_n": [2.8, 4.4], "exposed_exterior_screws": 0}
+    },
+    {
+      "author_zh": "柳宗理",
+      "author_en": "Sori Yanagi",
+      "books": ["Sori Yanagi Essays (柳宗理随笔)", "Beauty of Everyday Things / Mingei (民艺与设计)"],
+      "core_principles": ["Use-Beauty (用之美)", "Hand-sculpted plaster organic form", "Continuous S-curve handles & drip-free spouts", "Zero abrupt collar joints"],
+      "cad_rules": {"spline_loft_required": true, "handle_taper_ratio": [0.65, 0.85], "abrupt_90deg_box_joints": 0}
+    },
+    {
+      "author_zh": "黑川雅之",
+      "author_en": "Masayuki Kurokawa",
+      "books": ["Eight Japanese Aesthetic Concepts (日本的八个审美意识)", "Soul of Materials (材质的灵魂)"],
+      "core_principles": ["Micro (微)", "Symbiosis (并)", "Qi (气)", "Ma (间)", "Hidden (秘)", "Raw (素)", "Transient (假)", "Asymmetric Break (破)", "In'ei shadow depth"],
+      "cad_rules": {"shadow_reveal_gap_mm": [1.5, 4.0], "micro_bevel_mm": [0.2, 0.35], "max_competing_colors": 3}
+    },
+    {
+      "author_zh": "荣久庵宪司",
+      "author_en": "Kenji Ekuan (GK Design Group)",
+      "books": ["The Philosophy of Tools (道具的哲学)", "The Aesthetics of the Japanese Lunchbox (幕之内便当美学)"],
+      "core_principles": ["Makunouchi compact modular internal nesting", "Democratic everyday ergonomics", "Poised teardrop/cylindrical silhouette (Kikkoman)"],
+      "cad_rules": {"coaxial_internal_nesting": true, "wasted_internal_void_pct_max": 25}
+    },
+    {
+      "author_zh": "佐藤大",
+      "author_en": "Oki Sato (nendo)",
+      "books": ["nendo: 50/50 (nendo的间距)", "The Art of Designing Small Moments"],
+      "core_principles": ["95% serene minimalism + 5% single poetic '!' twist", "Slender visual rim thickness", "Floating recessed plinth"],
+      "cad_rules": {"slender_rim_mm": [1.2, 2.0], "floating_plinth_reveal_mm": [3.0, 5.0], "accent_focal_count": 1}
+    },
+    {
+      "author_zh": "清水吉治 & 川崎晃義",
+      "author_en": "Koji Shimizu & Akiyoshi Kawasaki",
+      "books": ["Product Design Drafting (プロダクトデザインのための製図 / 朝倉書店)", "Product Design Sketching (产品设计草图)"],
+      "core_principles": ["Continuous 3D highlight lines across curved surfaces", "Clean Bunkaizu (分解図) exploded assembly order", "Honest Danmenzu (断面図) wall thickness & internal structure"],
+      "cad_rules": {"warm_paper_backdrop": true, "hairline_trace_radius_mm": [0.22, 0.32], "telephoto_lens_mm": [95, 130]}
+    }
+  ],
+  "kurokawa_8_aesthetics_3d_map": {
+    "bi_micro": "C0.20-0.35 mm catchlight bevels + 0.4 mm shadow seams + fine tactile grain",
+    "hei_symbiosis": "Harmonic 2-material pairing (matte ceramic white + natural hinoki wood, or matte sumi black + oiled walnut)",
+    "ki_atmosphere": "Soft Shoji diffused daylight (4800K key + warm alabaster floor bounce + gentle penumbra)",
+    "ma_interval": "1.5-4.0 mm floating shadow reveal gaps + >=18% calm frame whitespace",
+    "hi_hidden": "Zero exposed exterior screws; hide internal electro-mechanics cleanly for cutaway/exploded reveal",
+    "so_raw": "Unadorned honest surfaces (Coat=0.0 on matte porcelain, raw wood, stoneware, matte sumi coating)",
+    "ka_transient": "Warm 2700K diffused internal glow through frosted porcelain/opal shell",
+    "ha_asymmetry": "Graceful organic gooseneck/handle counterbalance breaking rigid bilateral stiffness"
+  },
+  "japanese_cmf_palettes": {
+    "shiro_hinoki_muji": {
+      "description": "Warm alabaster ceramic white + pale natural hinoki cypress + muted champagne steel",
+      "primary_linear": [0.78, 0.75, 0.69, 1.0],
+      "secondary_wood_linear": [0.54, 0.39, 0.24, 1.0],
+      "accent_metal_linear": [0.68, 0.65, 0.60, 1.0],
+      "warm_glow_k": 2700
+    },
+    "sumi_walnut_balmuda": {
+      "description": "Deep matte sumi-ink powder coat + oiled Japanese walnut + warm muted brass detail",
+      "primary_linear": [0.032, 0.034, 0.038, 1.0],
+      "secondary_wood_linear": [0.16, 0.095, 0.052, 1.0],
+      "accent_metal_linear": [0.66, 0.49, 0.24, 1.0],
+      "warm_glow_k": 2400
+    },
+    "seiji_celadon_stoneware": {
+      "description": "Wabi-Sabi celadon-sage matte stoneware + raw unglazed terracotta foot + brushed 304 steel",
+      "primary_linear": [0.44, 0.49, 0.45, 1.0],
+      "secondary_clay_linear": [0.38, 0.25, 0.18, 1.0],
+      "accent_metal_linear": [0.66, 0.67, 0.69, 1.0]
+    },
+    "warm_paper_bunkaizu_stage": {
+      "description": "Value-matched architectural studio backdrops: luminous alabaster for dark/sumi products; warm light-stone gradient for white/porcelain products",
+      "backdrop_dark_product_linear": [0.86, 0.84, 0.80, 1.0],
+      "backdrop_light_product_linear": [0.56, 0.54, 0.50, 1.0],
+      "backdrop_mixed_neutral_linear": [0.42, 0.43, 0.44, 1.0],
+      "hairline_trace_linear": [0.18, 0.17, 0.16, 1.0],
+      "key_color_rgb": [1.0, 0.97, 0.92],
+      "fill_color_rgb": [0.91, 0.95, 1.0],
+      "recommended_exposure": 0.12
+    }
+  },
+  "shimizu_drawing_standards": {
+    "hero_view_elevation_deg": [12, 18],
+    "exploded_view_yaw_deg": [20, 38],
+    "exploded_view_pitch_deg": [16, 24],
+    "telephoto_lens_mm": [85, 135],
+    "omit_dashed_lines_by_default_portfolio": true,
+    "suppress_upper_exploded_shadows": true,
+    "hairline_trace_radius_mm": [0.24, 0.34],
+    "hairline_dash_gap_mm": [3.0, 2.2],
+    "cutaway_prefer_pure_bmesh": true
+  },
+  "cmf_to_form_craft_rules": {
+    "roughness_tiers": {
+      "dead_matte_wood_elastomer": [0.55, 0.90],
+      "satin_bead_blasted_metal": [0.24, 0.38],
+      "specular_cnc_chamfer_or_glass": [0.04, 0.15]
+    },
+    "seam_hierarchy_mm": {
+      "precision_bezel_seam": [0.5, 0.8],
+      "module_parting_reveal": [1.2, 2.0],
+      "architectural_ma_floating_gap": [2.0, 6.0]
+    },
+    "junction_rules": {
+      "tubular_spout_meniscus_fillet_mm": [2.0, 3.0],
+      "handle_and_rod_ferrule_required": true,
+      "protruding_washer_buttons_forbidden": true,
+      "adjacent_exploded_layer_cmf_contrast_required": true
+    }
+  }
+}
