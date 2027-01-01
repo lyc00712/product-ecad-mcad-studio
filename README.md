@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20Verified-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v3.4.0](https://img.shields.io/badge/Release-v3.4.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v4.0.0](https://img.shields.io/badge/Release-v4.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v3.4.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
+**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v4.0.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,24 @@ AI coding agents are increasingly used for hardware product concepts, BOM select
 
 ---
 
-## 🔩 New in `v3.4.0` — True 3D ISO Internal Threads, Torx Micro-Details, Anti-Soap-Bar Sculpted Forms & 8 AgX-Calibrated CMF Systems
+## 💥 New in `v4.0.0` — Master Complex Exploded-View Engine, 3 AgX Studio Styles & 24-Category Product Architectures
+
+Trained on **25 visually verified IMA Competition KB exploded-view diagrams** (catching 5 mislabeled KB filenames) + **10 full mass-market teardown BOM architectures** to guarantee dense, museum-grade, multi-strata commercial exploded views across every product category:
+- **24-Category Universal Internal Architecture KB & Auditor** ([`assets/universal_product_exploded_architectures.json`](product-ecad-mcad-studio/assets/universal_product_exploded_architectures.json) + [`references/universal-product-exploded-architectures.md`](product-ecad-mcad-studio/references/universal-product-exploded-architectures.md) + [`scripts/exploded_blueprint.py`](product-ecad-mcad-studio/scripts/exploded_blueprint.py) + **24th Experience Card** [`master-complex-exploded-views.md`](product-ecad-mcad-studio/assets/experience_cards/master-complex-exploded-views.md), `311/350` tokens):
+  - Mandatory hero complexity gate: **`>= 6` disassembly strata**, **`>= 42` real parts**, **`0` visible bare boxes**, **`show_trace_lines=False`** (0/25 master references use cluttered dashed lines), plus 5 required realism layers (`interior_ribs`, `metal_midframe`, `fasteners_and_seals`, `pcb_or_gear_train`, `fpc_harness_linkages`).
+- **High-Complexity `bmesh` Kit & 3 AgX Master Studio Styles** ([`scripts/3d_scripts/complex_exploded_kit.py`](product-ecad-mcad-studio/scripts/3d_scripts/complex_exploded_kit.py) + upgraded [`scripts/3d_scripts/exploded_view_engine.py`](product-ecad-mcad-studio/scripts/3d_scripts/exploded_view_engine.py)):
+  - **`surgical_pure_white`**: Pure `#FFFFFF` camera-ray background (`Light Path -> Is Camera Ray`, `Strength=32.0` beating AgX `-1.1 EV`), dark-contrasty studio HDRI + invisible negative-fill cards, tight diagonal cascade (`compression_mode="tight_editorial"`).
+  - **`warm_editorial_gradient`**: Smooth diagonal warm taupe (`#9C8B7D`) → pearl alabaster (`#EFEAE5`) gradient backdrop, vertical strata + symmetric `±X` hollow curved ribbed clamshell peels.
+  - **`white_ghost_radial`**: Pure `#FFFFFF` + Cycles `is_shadow_catcher=True` floor + Fresnel clearcoat ghost outer shell + 4-corner radial wheel/brake/rim splits.
+- **Triple Flagship Blender 5.3.1 Cycles Showcases (`3 / 3 Visual QA PASS`, R1 → R4)**:
+
+| `surgical_pure_white`: Compact Camera (`88` meshes, `9` strata) | `warm_editorial_gradient`: Pro Drill (`117` meshes, `8` strata) | `white_ghost_radial`: EV Coupe (`100` meshes, `7` strata) |
+| :---: | :---: | :---: |
+| ![v4.0.0 Compact Camera Pure White Exploded](docs/images/v4_0/camera_surgical_white_exploded.png) | ![v4.0.0 Pro Drill Warm Gradient Exploded](docs/images/v4_0/drill_warm_gradient_exploded.png) | ![v4.0.0 EV Coupe Ghost Radial Exploded](docs/images/v4_0/ev_ghost_radial_exploded.png) |
+
+---
+
+## 🔩 Also Included Since `v3.4.0` — True 3D ISO Internal Threads, Torx Micro-Details, Anti-Soap-Bar Sculpted Forms & 8 AgX-Calibrated CMF Systems
 
 Directly addresses micro-detail realism, silhouette sharpness, and industrial CMF cohesion — informed by **8 competition-winning design boards from the shared IMA Knowledge Base**, **ISO 261/262/68-1 / ISO 10664 / ISO 14581 / DIN 912 / DIN 76-1 standards**, **open-source 3D CAD libraries (`BOSL2`, `bd_warehouse`, `FreeCAD_FastenersWB`)**, and **Leica / Teenage Engineering / B&O / Sony / Braun / Nothing surfacing rules**:
 - **True 3D ISO 60° Internal Female Threads & Torx T10 Micro-Details** ([`references/precision-micro-details-and-threaded-fasteners.md`](product-ecad-mcad-studio/references/precision-micro-details-and-threaded-fasteners.md) + [`scripts/3d_scripts/precision_detail_kit.py`](product-ecad-mcad-studio/scripts/3d_scripts/precision_detail_kit.py) + **22nd Experience Card** [`precision-threads-fasteners-and-microdetails.md`](product-ecad-mcad-studio/assets/experience_cards/precision-threads-fasteners-and-microdetails.md), `328/350` tokens):
@@ -457,10 +474,10 @@ Every script under `product-ecad-mcad-studio/scripts/` supports `--help` and run
 
 | Verification Suite | Status | Coverage |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **140 / 140 PASS** | Open-Spec frontmatter (`v3.4.0`), 103 lines / 22.4 KB, 28 references, 25 JSON schemas/KBs/recipes/PBR/CMF/aesthetics/mechanisms/DFM/VDI/v3.4 CMF systems, 61 curated reference gallery images (`<512 KB`), 23 Cortico `<=350`-token Experience Cards, 10 `<350`-line `model_sources` modules, all 44 scripts `py_compile` & `--help` exit `0` |
-| `python -B dev_tests/test_scripts.py` | **31 / 31 PASS** | `v3.4.0` ISO 60° internal/external threads, Torx T10 & 8 AgX-calibrated CMF palettes, `v3.3.0` DFM/VDI/Parker O-ring/EMC CLI, `v3.2.0` Japanese design grammar & *Bunkaizu*, `v3.1.0` patent CPC sourcing & 14 mechanisms, `v3.0.0` mechanical kinematics & `exploded_view_engine.py`, `v2.1.0` granular matte IC/PCB & 6-tier reflectance, `v2.0.0` aesthetics/Apple Hub/vessels, `v1.6–1.7` 140W GaN Hub & containment, live KiCad/PartReel/ambientCG/Poly Haven/`sourcing_hub` |
+| `python -B dev_tests/validate_skill.py` | **151 / 151 PASS** | Open-Spec frontmatter (`v4.0.0`), 103 lines / 22.7 KB, 29 references, 26 JSON schemas/KBs (incl. 24-category v4.0 exploded architectures & v3.4 CMF systems), 61 curated gallery images (`<512 KB`), 24 Cortico `<=350`-token Experience Cards, 10 `<350`-line `model_sources` modules, all 49 scripts `py_compile` & `--help` exit `0` |
+| `python -B dev_tests/test_scripts.py` | **32 / 32 PASS** | `v4.0.0` 24-category exploded KB / `exploded_blueprint.py` / `complex_exploded_kit.py` / `tight_editorial`, `v3.4.0` ISO 60° internal/external threads & Torx T10, `v3.3.0` DFM/VDI/O-ring/EMC CLI, `v3.2.0` Japanese *Bunkaizu*, `v3.1.0` patent CPC sourcing, `v3.0.0` kinematics, `v2.1.0` 6-tier reflectance, `v2.0.0` aesthetics/vessels, live KiCad/PartReel/ambientCG/Poly Haven/`sourcing_hub` |
 | GitHub Actions CI (`ubuntu-latest`) | **Passing** | Automatically verifies every push & pull request |
-| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v3.4.0` Sculpted Field Audio DAC (3/3 PASS: true 3D ISO 60° internal threads, Torx T10, Leica CMF & 6-axis exploded) + `v3.3.0` IP67 Field Speaker (4/4 + 6-axis PASS) + `v3.2.0` Japanese kettle & diffuser (6/6 PASS) + `v3.1.0` ratchet & compass (6/6 PASS) + `v3.0.0` pencil & bottle (6/6 PASS) |
+| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v4.0.0` 3-style Master Exploded Views (3/3 PASS: Camera `surgical_pure_white`, Drill `warm_editorial_gradient`, EV Coupe `white_ghost_radial`) + `v3.4.0` Field DAC (3/3 PASS) + `v3.3.0` IP67 Speaker (4/4 + 6-axis PASS) + `v3.2.0` kettle & diffuser (6/6 PASS) + `v3.1.0` ratchet & compass (6/6 PASS) |
 
 ---
 

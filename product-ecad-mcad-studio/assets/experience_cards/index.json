@@ -483,6 +483,26 @@
       "rawChars": 1120,
       "rawTokens": 336,
       "withinBudget": true
+    },
+    {
+      "id": "master-complex-exploded-views",
+      "file": "master-complex-exploded-views.md",
+      "title": "Master Complex Exploded Views & 3 AgX Styles",
+      "applicableDomains": [
+        "complex_exploded_view",
+        "surgical_pure_white",
+        "warm_editorial_gradient",
+        "white_ghost_radial",
+        "ribbed_clamshells",
+        "kapton_fpc_midframe"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/04_structural_enclosures/oshw_alu_hub_semi_exploded.jpg",
+        "assets/reference_gallery/07_oshwhub_design_drawings/oshw_cad_extruded_enclosure_3d.jpg"
+      ],
+      "rawChars": 1028,
+      "rawTokens": 311,
+      "withinBudget": true
     }
   ]
 }

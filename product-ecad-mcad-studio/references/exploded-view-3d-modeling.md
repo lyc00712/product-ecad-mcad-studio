@@ -51,3 +51,25 @@ Every product builder (electronic or mechanical) can delegate explosion math, op
 2. **2D Projected Clearance (Not Just 3D AABB)**: Wide horizontal discs/shells (kettles, diffusers, speakers) that are non-overlapping in 3D Z can still visually collide at a shallow camera angle! Pair **`20–24°` 3/4 camera pitch** (`22–38°` yaw, `85–135 mm` telephoto, `75–85%` frame fill) with generous **major-zone air gaps (`24–38 mm`)**, while keeping tight coupled sub-layers (`O-ring + PCB + standoffs + M2.5 screws`) clustered at `25–35%` of the major gap.
 3. **Upper-Part Shadow Suppression + Rim Lighting**: Set `obj.visible_shadow = False` on elevated floating shells so upper housings never cast distracting grey blotches onto lower PCBs or gaskets; keep only ONE gentle grounded contact shadow beneath the bottom plinth. Light with a **tall vertical side-key softbox + narrow high-output back-rim edge strip + invisible negative-fill flags**.
 4. **Authentic DFM Micro-Detail & Adjacent-Layer CMF Contrast**: Always include real `1.5–2.2 mm` wall thickness, `0.3–0.6 mm` bevels, internal screw bosses, knurled brass heat-set inserts, coaxial M2.5/M3 fasteners, silicone O-rings, and populated 3D PCBs. Never stack identical white-on-white shells—insert a **cool mid-gray (`#8E9296`) or matte charcoal (`#2C2E30`) structural carrier frame** between light shells so every stratum separates crisply.
+
+---
+
+## 5. The 3 Master Commercial Exploded-View Visual Styles (`v4.0.0`)
+
+Every complex exploded view MUST pick one of these 3 signature studio presets via `exploded_view_engine.setup_master_exploded_stage(scene, style=...)`, paired with `compression_mode="tight_editorial"` and **`show_trace_lines=False`** (zero cluttered floating dashed spaghetti!).
+
+| Style ID | Visual Inspiration & Backdrop | Lighting & Shadow Setup | Best Product Categories |
+|---|---|---|---|
+| **`warm_editorial_gradient`** | Maxi-Cosi editorial breakdown — diagonal smooth gradient backdrop from **warm taupe-gray `#9E9388` (upper-left)** to **pearl alabaster `#EFECE9` (bottom-right)** | Sculptural left key softbox + soft cool right fill + razor top-rear rim strip; NO harsh floor clutter | Vertical + symmetric flanking clamshell (`±X`) products: child car seats, cordless power drills, espresso machines, blenders, gaming chairs, robot vacuums, power stations |
+| **`surgical_pure_white`** | Sony Cyber-shot teardown — **pure `#FFFFFF` (`254–255`) camera-ray background** via Cycles `Light Path -> Is Camera Ray` (`Strength = 18.0` to beat AgX highlight compression) | High-contrast studio HDRI + shaped softboxes for crisp specular glints on stamped steel, AR glass & amber Kapton FPCs; floating clean zero-shadow background | Tight diagonal coaxial cascades: compact/mirrorless cameras, lenses, smartphones, laptops, smartwatches, mechanical watches, ANC headphones, controllers, PCBs |
+| **`white_ghost_radial`** | Automotive coupe cutaway — **pure `#FFFFFF` camera-ray background** + Cycles **`is_shadow_catcher = True`** subtle matte floor plane casting crisp contact shadows | Transparent Fresnel **ghost outer shell** (`make_ghost_shell_material`) framing a hyper-dense dark mechanical core + 4-corner radial wheel/brake/sub-module splits | Vehicles, EVs, e-scooters, folding drones, bicycles, inline skates, roller luggage, large multi-axis enclosures |
+
+### Tight Domino-Nesting Compression & Complexity Red Lines
+- **Mandatory Depth Gate**: Hero exploded views MUST achieve **`>= 6` distinct disassembly strata**, **`>= 45` individual parts**, and **`0` visible bare boxes**.
+- **Signature Realism Primitives** (`scripts/3d_scripts/complex_exploded_kit.py`):
+  1. **Ribbed Injection Clamshells** (`add_ribbed_injection_shell`): `0.55×t` cross-lattice + diagonal X-ribs + gusseted screw bosses + parting lips — NEVER hollow empty shoeboxes.
+  2. **Stamped Metal Midframes** (`add_stamped_sheetmetal_midframe`): Thin `0.6–1.0 mm` punched stainless steel with cutout windows, bent 90° flanges, stiffening beads & threaded standoffs.
+  3. **Sweeping Amber Kapton FPC Ribbons** (`add_kapton_fpc_ribbon`): Translucent polyimide orange-gold flexible ribbons connecting displays, sensors, PCBs & rear plates.
+  4. **Telescoping Optical Barrels & 5-Layer LCD Stacks** (`add_telescoping_optical_barrel`, `add_multi_layer_lcd_display_stack`): Engraved bezels, notched stamped retainer clip rings, champagne cam barrels, helicoid grooves, AR meniscus lenses & stepped diffuser/prism sheets.
+  5. **Ghost Shell & Radial Wheel/Brake Assemblies** (`make_ghost_shell_material`, `add_radial_wheel_brake_assembly`): Clearcoat Fresnel shell framing dense cores with 4-corner radial explosions.
+- **Domino-Nesting Compression**: Set `compression_mode="tight_editorial"` (`intra_gap_mm * 0.58`, `inter_group_multiplier <= 1.55`) with **`20–32°` 3/4 pitch, `85–115 mm` telephoto**, filling **`75–88%`** of frame cleanly with zero cropped edges.

@@ -1,0 +1,2972 @@
+{
+  "schema_version": "4.0.0",
+  "description": "Universal 24-category mass-market product exploded-view internal architecture KB & 3 Master Commercial Visual Styles.",
+  "mandatory_complexity_gates": {
+    "min_strata": 6,
+    "min_parts_hero": 42,
+    "show_trace_lines": false,
+    "compression_mode": "tight_editorial",
+    "required_realism_features": [
+      "interior_ribs",
+      "metal_midframe",
+      "fasteners_and_seals",
+      "pcb_or_gear_train",
+      "fpc_harness_linkages"
+    ]
+  },
+  "master_styles": {
+    "warm_editorial_gradient": {
+      "inspiration": "Maxi-Cosi FamilyFix editorial studio breakdown",
+      "backdrop": "Diagonal smooth gradient warm taupe-gray (#9E9388 upper-left) to pearl alabaster (#EFECE9 bottom-right)",
+      "camera": {
+        "lens_mm": 86,
+        "pitch_deg": 18,
+        "yaw_deg": 28,
+        "frame_fill_pct": [
+          75,
+          86
+        ]
+      },
+      "shadow_mode": "suppress_floating_upper_shadows",
+      "compression": {
+        "intra_gap_ratio": 0.3,
+        "inter_group_mult": 1.5,
+        "show_trace_lines": false
+      },
+      "best_for": [
+        "child seats",
+        "power drills",
+        "appliances",
+        "espresso machines",
+        "ANC headphones",
+        "wearables"
+      ]
+    },
+    "surgical_pure_white": {
+      "inspiration": "Sony Cyber-shot / Carl Zeiss compact camera & watch teardowns",
+      "backdrop": "Pure #FFFFFF (254-255) via Cycles Light Path -> Is Camera Ray (Strength 18.0 under AgX)",
+      "camera": {
+        "lens_mm": 92,
+        "pitch_deg": 22,
+        "yaw_deg": 38,
+        "frame_fill_pct": [
+          78,
+          88
+        ]
+      },
+      "shadow_mode": "suppress_floating_upper_shadows",
+      "compression": {
+        "intra_gap_ratio": 0.25,
+        "inter_group_mult": 1.45,
+        "show_trace_lines": false
+      },
+      "best_for": [
+        "cameras",
+        "smartphones",
+        "laptops",
+        "watches",
+        "lenses",
+        "fishing reels",
+        "drones",
+        "PC chassis"
+      ]
+    },
+    "white_ghost_radial": {
+      "inspiration": "Automotive coupe ghost-shell + 4-corner radial wheel/brake explosion",
+      "backdrop": "Pure #FFFFFF camera ray + Cycles is_shadow_catcher=True floor casting soft contact shadows",
+      "camera": {
+        "lens_mm": 84,
+        "pitch_deg": 24,
+        "yaw_deg": 42,
+        "frame_fill_pct": [
+          78,
+          88
+        ]
+      },
+      "shadow_mode": "shadow_catcher_floor_enabled",
+      "compression": {
+        "intra_gap_ratio": 0.28,
+        "inter_group_mult": 1.55,
+        "show_trace_lines": false
+      },
+      "best_for": [
+        "automobiles",
+        "EV coupes",
+        "e-scooters",
+        "vacuum cyclones",
+        "cinema lenses",
+        "multi-axis robotics"
+      ]
+    }
+  },
+  "total_archetypes": 24,
+  "archetypes": {
+    "compact_digital_camera": {
+      "category": "Compact Digital Camera (Cyber-shot / Zeiss-class)",
+      "aliases": [
+        "camera",
+        "digital camera",
+        "sony",
+        "cyber-shot",
+        "数码相机",
+        "卡片机"
+      ],
+      "typical_envelope_mm": [
+        96,
+        26,
+        60
+      ],
+      "recommended_style": "surgical_pure_white",
+      "primary_axes": [
+        "-Y (6-part telescoping lens cascade)",
+        "+Y (PCB, stamped midframes, LCD stack, battery, rear control plate)"
+      ],
+      "strata": [
+        {
+          "layer_name": "front_lens_bezel_retainer",
+          "axis": "-Y",
+          "order": 1,
+          "parts": [
+            "Engraved anodized lens trim bezel",
+            "Notched stamped SUS304 retainer spring clip ring",
+            "AR-coated meniscus optical glass element",
+            "Rubber dust seal ring"
+          ]
+        },
+        {
+          "layer_name": "telescoping_cam_helicoid_barrels",
+          "axis": "-Y",
+          "order": 2,
+          "parts": [
+            "Champagne-bronze slotted cam barrel",
+            "Black matte grooved helicoid barrel",
+            "Guide pins & brass follower lugs",
+            "Stepper focus motor & actuator housing"
+          ]
+        },
+        {
+          "layer_name": "sculpted_silver_faceplate",
+          "axis": "-Y",
+          "order": 3,
+          "parts": [
+            "Brushed anodized Al front shell",
+            "Recessed brand/optics nameplate badge",
+            "Xenon flash lens window & optical viewfinder",
+            "Chrome shutter button + collar ring + micro speaker dots"
+          ]
+        },
+        {
+          "layer_name": "flash_cap_and_mainboard_pcb",
+          "axis": "+Y",
+          "order": 4,
+          "parts": [
+            "High-voltage xenon flash electrolytic capacitor",
+            "Amber Kapton flash trigger tab",
+            "4-map green matte-granular mainboard PCB",
+            "SoC BGA, ISP QFP, NAND, PMIC, RF shield cans, 18+ SMDs & B2B headers"
+          ]
+        },
+        {
+          "layer_name": "stamped_metal_midframes",
+          "axis": "+Y",
+          "order": 5,
+          "parts": [
+            "Front punched SUS304 structural midframe (cutouts, bent flanges, bosses)",
+            "Rear stamped SUS304 LCD carrier frame",
+            "M1.4 Torx T4 grounding/mounting micro-screws"
+          ]
+        },
+        {
+          "layer_name": "lcd_display_and_kapton_fpc_stack",
+          "axis": "+Y",
+          "order": 6,
+          "parts": [
+            "Stainless LCD bezel frame",
+            "Optical diffuser sheet",
+            "Prism film sheet",
+            "Light-guide plate",
+            "Backlight tray & sweeping amber Kapton FPC ribbons (3 branches)"
+          ]
+        },
+        {
+          "layer_name": "battery_and_rear_control_plate",
+          "axis": "+Y",
+          "order": 7,
+          "parts": [
+            "Teal/silver labeled Li-ion battery pack (`NP-FX1`) + gold spring pins",
+            "Rear stamped Al control chassis plate",
+            "Knurled mode dial with accent dot",
+            "Dual-arm rear Kapton FPC harness"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Helical cam slots, helicoid grooves & molded lens actuator ribs",
+        "metal_midframe": "Dual punched SUS304 midframes with bent 90-degree flanges & standoffs",
+        "fasteners_and_seals": "Notched retainer clip ring, M1.4 Torx micro-screws & perimeter dust ring",
+        "pcb_or_gear_train": "4-map populated green mainboard PCB + stepping focus gear motor",
+        "fpc_harness_linkages": "Multi-branch translucent amber Kapton FPC ribbons connecting LCD, sensor & rear plate"
+      },
+      "estimated_part_count": 64,
+      "source_origin": "ima_kb_visual_verified_v4"
+    },
+    "child_safety_seat_isofix": {
+      "category": "Child Safety Seat & ISOFIX Articulated Base",
+      "aliases": [
+        "car seat",
+        "child seat",
+        "isofix",
+        "maxi-cosi",
+        "儿童安全座椅"
+      ],
+      "typical_envelope_mm": [
+        440,
+        620,
+        680
+      ],
+      "recommended_style": "warm_editorial_gradient",
+      "primary_axes": [
+        "+Z (headrest, inner seat tub, ISOFIX tray, base shells)",
+        "±X (symmetrical side-impact wings & latch brackets)",
+        "-Z (telescoping floor support leg)"
+      ],
+      "strata": [
+        {
+          "layer_name": "headrest_and_spine_track",
+          "axis": "+Z",
+          "order": 1,
+          "parts": [
+            "Contoured light-gray EPS/textile headrest shell",
+            "Vertical sliding spine track frame",
+            "Spring-loaded height adjustment latch",
+            "Belt routing guide clips"
+          ]
+        },
+        {
+          "layer_name": "side_impact_wing_shells",
+          "axis": "±X",
+          "order": 2,
+          "parts": [
+            "Left/right matte ivory outer side-impact wings",
+            "Left/right dark ribbed structural inner wing frames",
+            "EPS energy-absorbing side cushions",
+            "Side alignment bolt rods"
+          ]
+        },
+        {
+          "layer_name": "inner_seat_tub_and_harness",
+          "axis": "+Z",
+          "order": 3,
+          "parts": [
+            "Molded charcoal PP inner seat bucket tub",
+            "Integrated red-button harness buckle latch",
+            "Steel anchor plate & adjuster strap slot",
+            "Matte steel-blue lower outer shell cradle"
+          ]
+        },
+        {
+          "layer_name": "isofix_indicator_tray",
+          "axis": "-Z",
+          "order": 4,
+          "parts": [
+            "Branded upper base shroud deck",
+            "Red/green mechanical lock indicator windows",
+            "Safety pictorial graphic label decal",
+            "Transverse steel pivot rod"
+          ]
+        },
+        {
+          "layer_name": "articulated_rail_linkage",
+          "axis": "-Z",
+          "order": 5,
+          "parts": [
+            "Stamped steel twin sliding guide rails",
+            "Spring-loaded ISOFIX locking jaws",
+            "Side-peeled release levers & bracket strips",
+            "Hardened steel hinge pins & torsion springs"
+          ]
+        },
+        {
+          "layer_name": "base_structural_clamshells",
+          "axis": "-Z",
+          "order": 6,
+          "parts": [
+            "Upper FamilyFix ribbed injection base shell",
+            "Lower FamilyFix waffle-lattice structural tub",
+            "Battery compartment for audible lock sensor",
+            "Recessed Torx T20/M6 structural fasteners"
+          ]
+        },
+        {
+          "layer_name": "telescoping_support_leg",
+          "axis": "-Z",
+          "order": 7,
+          "parts": [
+            "Outer extruded rectangular leg tube",
+            "Inner telescoping steel foot leg with detent holes",
+            "Spring release foot latch",
+            "Anti-slip rubber floor foot pad & indicator window"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Deep honeycomb waffle & diagonal X-ribs inside dark PP shells & base tub",
+        "metal_midframe": "Stamped steel ISOFIX slide rails, latch jaws & telescoping steel support leg",
+        "fasteners_and_seals": "Transverse pivot rods, Torx T20 bolts, spring pins & detent latches",
+        "pcb_or_gear_train": "Mechanical latch cam/pawl lock indicator train + audible lock PCB",
+        "fpc_harness_linkages": "Articulated steel push-rods, release levers & harness buckle linkage"
+      },
+      "estimated_part_count": 56,
+      "source_origin": "ima_kb_visual_verified_v4"
+    },
+    "automobile_ev_coupe": {
+      "category": "Performance EV Coupe / Full Sedan (Ghost-Shell Radial)",
+      "aliases": [
+        "car",
+        "automobile",
+        "sedan",
+        "coupe",
+        "ev",
+        "汽车整车",
+        "电动车"
+      ],
+      "typical_envelope_mm": [
+        4480,
+        1920,
+        1340
+      ],
+      "recommended_style": "white_ghost_radial",
+      "primary_axes": [
+        "+Z (roof canopy & windshield)",
+        "-Y/+Y (bumper, radiator/fans, taillights)",
+        "±X (4-corner radial brakes, tires & alloy rims)"
+      ],
+      "strata": [
+        {
+          "layer_name": "ghost_outer_body_and_roof",
+          "axis": "+Z",
+          "order": 1,
+          "parts": [
+            "Fresnel clearcoat ghosted aerodynamic coupe shell",
+            "Panoramic blue/glass roof canopy panel",
+            "Laminated tinted windshield with frit border",
+            "Side mirror caps & sculpted door skins"
+          ]
+        },
+        {
+          "layer_name": "front_thermal_and_rear_lighting",
+          "axis": "-Y/+Y",
+          "order": 2,
+          "parts": [
+            "Peeled front bumper fascia & splitter",
+            "Radiator heat exchanger core frame",
+            "Dual axial radiator cooling fans",
+            "Rear crimson LED taillight clusters"
+          ]
+        },
+        {
+          "layer_name": "cabin_interior_and_cockpit",
+          "axis": "+Z",
+          "order": 3,
+          "parts": [
+            "4x contoured royal-blue sport bucket seats with bolsters & headrests",
+            "Seat slide rails & steel sub-frames",
+            "Sculpted dark dashboard cowl & cluster screen",
+            "Steering wheel & collapsible steering column"
+          ]
+        },
+        {
+          "layer_name": "powertrain_and_hv_core",
+          "axis": "-Y/+Y",
+          "order": 4,
+          "parts": [
+            "Front structural subframe cradle",
+            "Front & rear electric drive motors",
+            "Aluminum power inverter housings",
+            "Orange HV DC busbars & cabling"
+          ]
+        },
+        {
+          "layer_name": "skateboard_floorpan_and_battery",
+          "axis": "-Z",
+          "order": 5,
+          "parts": [
+            "Aluminum skateboard floorpan tray",
+            "4x prismatic battery module bays",
+            "BMS control tray & cooling plates",
+            "Perimeter structural bolts & gaskets"
+          ]
+        },
+        {
+          "layer_name": "four_corner_radial_brakes_and_wheels",
+          "axis": "±X",
+          "order": 6,
+          "parts": [
+            "4x inboard coilover suspension struts & control arms",
+            "4x drilled steel ventilated brake rotors + hubs",
+            "4x red painted multi-piston brake calipers",
+            "4x treaded rubber tires + 5-twin-spoke machined alloy rims"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Engine/battery bay cooling fins, floorpan cross-members & tread grooves",
+        "metal_midframe": "Aluminum skateboard chassis, front/rear subframes & suspension wishbones",
+        "fasteners_and_seals": "Lug nuts, rotor hats, caliper bolts & perimeter battery seals",
+        "pcb_or_gear_train": "Twin EV motors, inverters, dual cooling fans & 4-corner rotor/caliper brakes",
+        "fpc_harness_linkages": "Orange HV busbars, steering column linkage & double-wishbone coilovers"
+      },
+      "estimated_part_count": 58,
+      "source_origin": "ima_kb_visual_verified_v4"
+    },
+    "smartphone_flagship": {
+      "category": "Flagship Slab Smartphone",
+      "aliases": [
+        "smartphone",
+        "phone",
+        "iphone",
+        "android",
+        "智能手机",
+        "手机"
+      ],
+      "typical_envelope_mm": [
+        72,
+        8.2,
+        150
+      ],
+      "recommended_style": "surgical_pure_white",
+      "primary_axes": [
+        "+Z (cover glass, OLED, display shield)",
+        "-Z (midframe, PCB, battery, camera, rear glass)",
+        "±X (side buttons, SIM tray)"
+      ],
+      "strata": [
+        {
+          "layer_name": "cover_glass_and_oled",
+          "axis": "+Z",
+          "order": 1,
+          "parts": [
+            "Aluminosilicate cover glass with frit border",
+            "Flexible AMOLED panel with COF driver tab",
+            "Polarizer & optical adhesive layer",
+            "Perimeter waterproof foam gasket"
+          ]
+        },
+        {
+          "layer_name": "display_shield_and_touch_id",
+          "axis": "+Z",
+          "order": 2,
+          "parts": [
+            "Stamped gunmetal LCD/OLED EMI shield plate",
+            "Display FPC retention bracket",
+            "Earpiece acoustic mesh & proximity sensor",
+            "Side tactile power/volume keys"
+          ]
+        },
+        {
+          "layer_name": "multi_cam_optics_module",
+          "axis": "-Z",
+          "order": 3,
+          "parts": [
+            "Triple/dual camera stainless housing",
+            "Stacked meniscus glass lens barrels",
+            "VCM OIS coils & spring flexures",
+            "CMOS sensor rigid-flex module"
+          ]
+        },
+        {
+          "layer_name": "logic_board_and_rf_shields",
+          "axis": "-Z",
+          "order": 4,
+          "parts": [
+            "Sandwich HDI black ENIG main logic board",
+            "SoC package, LPDDR5X, NAND flash",
+            "Stamped nickel-silver EMI shield cans",
+            "Copper vapor chamber / heat pipe strip"
+          ]
+        },
+        {
+          "layer_name": "battery_and_chassis_midframe",
+          "axis": "-Z",
+          "order": 5,
+          "parts": [
+            "CNC titanium/aluminum perimeter frame",
+            "L-shaped Li-Po pouch battery w/ pull-tabs",
+            "Bottom speaker box & linear haptic motor (Taptic)",
+            "USB-C port sub-board & SIM tray"
+          ]
+        },
+        {
+          "layer_name": "rear_glass_and_fasteners",
+          "axis": "-Z",
+          "order": 6,
+          "parts": [
+            "Matte frosted rear glass plate",
+            "Camera plateau sapphire trim rings",
+            "MagSafe/Qi wireless charging copper coil",
+            "Micro Pentalobe/Torx T3 perimeter screws"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "CNC unibody antenna breaks & internal milled torsion ribs",
+        "metal_midframe": "Titanium/aluminum perimeter midframe + stamped EMI shield cans",
+        "fasteners_and_seals": "Perimeter waterproof PSA gaskets, O-ring camera seals & Pentalobe screws",
+        "pcb_or_gear_train": "Sandwich HDI logic board with BGA SoC, VCM camera actuator & LRA haptic",
+        "fpc_harness_linkages": "Amber Kapton FPC interconnects, COF display flex & RF micro-coaxes"
+      },
+      "estimated_part_count": 50,
+      "source_origin": "ima_kb_visual_verified_v4"
+    },
+    "mechanical_watch_movement": {
+      "category": "Automatic Skeleton Mechanical Watch Movement",
+      "aliases": [
+        "watch",
+        "movement",
+        "caliber",
+        "机械表机芯",
+        "腕表"
+      ],
+      "typical_envelope_mm": [
+        30,
+        30,
+        6.2
+      ],
+      "recommended_style": "surgical_pure_white",
+      "primary_axes": [
+        "+Z (date wheel, dial-side pinions)",
+        "-Z (mainplate, gear train, bridges, oscillating rotor)"
+      ],
+      "strata": [
+        {
+          "layer_name": "date_wheel_and_hands",
+          "axis": "+Z",
+          "order": 1,
+          "parts": [
+            "Peripheral printed 1-31 date wheel ring",
+            "Red-anodized toothed hub & jumpers",
+            "Hour/minute/second cannon pinions",
+            "Dial securing screws"
+          ]
+        },
+        {
+          "layer_name": "machined_mainplate",
+          "axis": "+Z",
+          "order": 2,
+          "parts": [
+            "Stepped rhodium mainplate (platine)",
+            "Perlage-textured recessed pockets",
+            "Pressed synthetic ruby jewel bearings",
+            "Keyless works stem & clutch"
+          ]
+        },
+        {
+          "layer_name": "escapement_and_balance",
+          "axis": "-Z",
+          "order": 3,
+          "parts": [
+            "Balance wheel with regulator stud",
+            "Concentric blued hairspring spiral",
+            "Ruby-pallet lever fork",
+            "Star-tooth escape wheel"
+          ]
+        },
+        {
+          "layer_name": "spoked_gear_train",
+          "axis": "-Z",
+          "order": 4,
+          "parts": [
+            "Mainspring barrel drum & ratchet wheel",
+            "Center wheel, third wheel & fourth wheel",
+            "Anodized crimson skeleton intermediate gears",
+            "Stepped steel arbors & pinions"
+          ]
+        },
+        {
+          "layer_name": "skeleton_and_winding_bridges",
+          "axis": "-Z",
+          "order": 5,
+          "parts": [
+            "Contoured skeletonized gear-train bridge",
+            "Crescent automatic winding bridge",
+            "4x chamfered jewel bearing ports",
+            "Slotted blued steel bridge screws"
+          ]
+        },
+        {
+          "layer_name": "oscillating_rotor_weight",
+          "axis": "-Z",
+          "order": 6,
+          "parts": [
+            "Semi-circular heavy tungsten/steel rotor",
+            "Radial sunburst brushed bevel rim",
+            "Central micro ball-bearing race (7 balls)",
+            "Rotor retaining screw & clip"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Stepped CNC mainplate pockets, beveled bridge chamfers & gear spokes",
+        "metal_midframe": "Rhodium mainplate, skeletonized gear-train & winding bridges",
+        "fasteners_and_seals": "Slotted blued steel micro-screws, jewel settings & retaining clips",
+        "pcb_or_gear_train": "Complete multi-wheel going train, escapement, balance & automatic rotor",
+        "fpc_harness_linkages": "Keyless works winding stem, pallet fork & reversing click linkages"
+      },
+      "estimated_part_count": 48,
+      "source_origin": "ima_kb_visual_verified_v4"
+    },
+    "spinning_fishing_reel": {
+      "category": "Dual-Axis Spinning Fishing Reel",
+      "aliases": [
+        "fishing reel",
+        "spinning reel",
+        "纺车轮",
+        "渔轮"
+      ],
+      "typical_envelope_mm": [
+        125,
+        115,
+        108
+      ],
+      "recommended_style": "surgical_pure_white",
+      "primary_axes": [
+        "+Y/-Y (main shaft, pinion, rotor, spool, drag stack)",
+        "±X (drive gear, side cover, crank handle)"
+      ],
+      "strata": [
+        {
+          "layer_name": "drag_knob_and_washer_stack",
+          "axis": "-Y",
+          "order": 1,
+          "parts": [
+            "Knurled anodized front drag knob",
+            "Polygonal wire retaining spring clip",
+            "3x carbon/felt friction drag washers",
+            "3x keyed stainless steel drag washers"
+          ]
+        },
+        {
+          "layer_name": "honeycomb_spool_and_bearings",
+          "axis": "-Y",
+          "order": 2,
+          "parts": [
+            "CNC honeycomb-ported aluminum spool",
+            "Internal clicker tongue spring",
+            "3x miniature sealed ball bearings",
+            "Toothed clicker star gear & brass hex nut"
+          ]
+        },
+        {
+          "layer_name": "rotor_and_bail_wire",
+          "axis": "-Y",
+          "order": 3,
+          "parts": [
+            "Hollow-frame composite rotor",
+            "Formed stainless bail wire arm",
+            "Gold-anodized line roller & bearing",
+            "Bail trip cam spring & screws"
+          ]
+        },
+        {
+          "layer_name": "anti_reverse_and_pinion",
+          "axis": "-Y",
+          "order": 4,
+          "parts": [
+            "Rubber dust seal ring & retaining washer",
+            "One-way roller clutch housing & cam lever",
+            "Brass helical worm/pinion gear",
+            "Stepped hardened steel main shaft"
+          ]
+        },
+        {
+          "layer_name": "reel_body_and_drive_gear",
+          "axis": "±X",
+          "order": 5,
+          "parts": [
+            "Cast Al/graphite body with mounting foot",
+            "Red-anodized rear protective cap",
+            "Large cast zinc/brass bevel drive gear",
+            "Inner & outer ball bearings"
+          ]
+        },
+        {
+          "layer_name": "side_cover_and_crank_handle",
+          "axis": "+X",
+          "order": 6,
+          "parts": [
+            "Matte-black sculpted gearbox side cover",
+            "Perimeter stainless flange screws",
+            "S-curved machined crank handle arm",
+            "Natural cork grip knob w/ red collar"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "CNC honeycomb spool cutouts & ribbed rotor arms",
+        "metal_midframe": "Aluminum reel frame, stainless bail wire & machined crank arm",
+        "fasteners_and_seals": "5+ miniature ball bearings, polygonal clip, brass hex nut & seal rings",
+        "pcb_or_gear_train": "Helical brass pinion + bevel drive gear + alternating carbon/steel drag stack",
+        "fpc_harness_linkages": "Bail trip spring linkage, oscillation slider & crank shaft"
+      },
+      "estimated_part_count": 46,
+      "source_origin": "ima_kb_visual_verified_v4"
+    },
+    "mid_tower_pc_chassis": {
+      "category": "Modular Mid-Tower PC Chassis",
+      "aliases": [
+        "pc case",
+        "pc chassis",
+        "computer case",
+        "电脑机箱",
+        "机箱"
+      ],
+      "typical_envelope_mm": [
+        220,
+        480,
+        490
+      ],
+      "recommended_style": "surgical_pure_white",
+      "primary_axes": [
+        "+Z (top mesh cover & radiator frame)",
+        "-Z (PSU dust filter & feet)",
+        "±X (side panels & steel core)",
+        "-Y/+Y (fans, honeycomb front, mesh fascia)"
+      ],
+      "strata": [
+        {
+          "layer_name": "outer_side_and_top_panels",
+          "axis": "+Z/±X",
+          "order": 1,
+          "parts": [
+            "Tempered glass or matte steel left panel",
+            "Flat steel cable-management right panel",
+            "Beveled top mesh vent shroud",
+            "Top interior radiator mounting frame"
+          ]
+        },
+        {
+          "layer_name": "front_fine_mesh_fascia",
+          "axis": "-Y",
+          "order": 2,
+          "parts": [
+            "Outer micro-perforated steel mesh fascia",
+            "Upper 5.25-inch ODD mesh bezels (2x)",
+            "Stamped metallic front brand badge",
+            "Magnetic perimeter dust strip"
+          ]
+        },
+        {
+          "layer_name": "honeycomb_intake_frame",
+          "axis": "-Y",
+          "order": 3,
+          "parts": [
+            "Molded ABS honeycomb inner front frame",
+            "Dual front 120/140mm axial intake fans",
+            "Top I/O port PCB (USB-C, USB3, audio)",
+            "Snap-tab retention clips"
+          ]
+        },
+        {
+          "layer_name": "rear_exhaust_and_pcie",
+          "axis": "+Y",
+          "order": 4,
+          "parts": [
+            "Rear 120mm axial exhaust fan",
+            "7x slotted vented PCIe expansion covers",
+            "Thumb-screw retention bracket",
+            "Rear PSU mounting frame"
+          ]
+        },
+        {
+          "layer_name": "rigid_steel_core_skeleton",
+          "axis": "core",
+          "order": 5,
+          "parts": [
+            "Folded SGCC powder-coated steel chassis frame",
+            "Motherboard tray w/ CPU backplate cutout",
+            "Tool-less HDD drive sleds (3x) & cages",
+            "Integrated steel carry handles & PSU shroud"
+          ]
+        },
+        {
+          "layer_name": "bottom_psu_filter_and_feet",
+          "axis": "-Z",
+          "order": 6,
+          "parts": [
+            "Slide-out bottom PSU honeycomb dust filter",
+            "4x vibration-damping rubberized feet",
+            "Standoff brass screw kit",
+            "Captive rear thumbscrews"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Folded SGCC stiffening hems, coarse honeycomb vs fine perforated mesh",
+        "metal_midframe": "Rigid folded steel motherboard tray & PSU shroud skeleton",
+        "fasteners_and_seals": "Brass mobo standoffs, captive thumbscrews, rubber fan pads",
+        "pcb_or_gear_train": "3x multi-blade axial fans + front I/O daughterboard PCB",
+        "fpc_harness_linkages": "Tool-less HDD latch sleds & snap-tab front bezel clips"
+      },
+      "estimated_part_count": 46,
+      "source_origin": "ima_kb_visual_verified_v4"
+    },
+    "smart_mortise_door_lock_xray": {
+      "category": "Smart Mortise Door Lock (Monochrome X-Ray Cutaway)",
+      "aliases": [
+        "door lock",
+        "smart lock",
+        "mortise lock",
+        "机械门锁",
+        "智能门锁"
+      ],
+      "typical_envelope_mm": [
+        76,
+        36,
+        340
+      ],
+      "recommended_style": "surgical_pure_white",
+      "primary_axes": [
+        "±X (interior handle, AA bay, inner/outer ribbed plates, keypad, exterior handle)",
+        "-Z (lock cylinder, springs, pin-tumblers, mechanical key)"
+      ],
+      "strata": [
+        {
+          "layer_name": "interior_handle_and_battery_bay",
+          "axis": "-X",
+          "order": 1,
+          "parts": [
+            "Interior lever handle + privacy thumb-turn",
+            "Escutcheon cover plate",
+            "4x AA cylindrical battery bank",
+            "Interior molded ribbed housing w/ screw bosses"
+          ]
+        },
+        {
+          "layer_name": "interior_shield_and_gasket",
+          "axis": "-X",
+          "order": 2,
+          "parts": [
+            "EPDM weather/dust mounting gasket",
+            "Chevron-ribbed steel reinforcement plate",
+            "Spindle torque spring & washer",
+            "Through-bolts & hex standoffs"
+          ]
+        },
+        {
+          "layer_name": "central_mortise_lock_body",
+          "axis": "core",
+          "order": 3,
+          "parts": [
+            "SUS304 forend faceplate",
+            "Spring-loaded sloped latch bolt",
+            "3x hardened deadbolt throw bars",
+            "Internal cam hub & strike levers"
+          ]
+        },
+        {
+          "layer_name": "vertical_cylinder_and_key_drop",
+          "axis": "-Z",
+          "order": 4,
+          "parts": [
+            "Brass override lock cylinder housing",
+            "Dual coiled compression springs",
+            "Pin-tumbler & driver pin stack",
+            "Vertical clutch rod & dimple mechanical key"
+          ]
+        },
+        {
+          "layer_name": "exterior_ribbed_plate_and_gasket",
+          "axis": "+X",
+          "order": 5,
+          "parts": [
+            "Mirrored chevron-ribbed reinforcement plate",
+            "Exterior silicone waterproof gasket",
+            "Micro-switch door-state sensor",
+            "Wire pass-through grommet"
+          ]
+        },
+        {
+          "layer_name": "keypad_pcb_and_glass_fascia",
+          "axis": "+X",
+          "order": 6,
+          "parts": [
+            "Tactile capacitive keypad switch matrix PCB",
+            "Exterior housing shell (translucent ghost option)",
+            "1-9/*/0/# tempered glass fascia",
+            "Exterior lever handle & square spindle"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Mirrored chevron diagonal stiffening plates & housing screw bosses",
+        "metal_midframe": "SUS304 mortise lock body, forend faceplate & steel through-bolts",
+        "fasteners_and_seals": "Pin-tumbler stack, dual helical springs, silicone door gaskets & standoffs",
+        "pcb_or_gear_train": "Multi-bolt mortise cam mechanism + capacitive keypad matrix PCB",
+        "fpc_harness_linkages": "Vertical clutch rod linkage, square spindle & battery harness"
+      },
+      "estimated_part_count": 48,
+      "source_origin": "ima_kb_visual_verified_v4"
+    },
+    "led_floodlight_array": {
+      "category": "3x3 Matrix Industrial LED Floodlight / Optics Bar",
+      "aliases": [
+        "led light",
+        "floodlight",
+        "street light",
+        "optics bar",
+        "泛光灯",
+        "路灯"
+      ],
+      "typical_envelope_mm": [
+        220,
+        75,
+        190
+      ],
+      "recommended_style": "surgical_pure_white",
+      "primary_axes": [
+        "-Y (mounting yoke)",
+        "+Y (heatsink, baffle, 3x3 collars, LED dies, TIR lenses, screws)"
+      ],
+      "strata": [
+        {
+          "layer_name": "articulating_mounting_yoke",
+          "axis": "-Y",
+          "order": 1,
+          "parts": [
+            "Dark gray stamped steel U-bracket yoke",
+            "Keyhole mounting slots",
+            "Heavy shoulder pivot bolts & lock washers",
+            "Serrated angle-index plates"
+          ]
+        },
+        {
+          "layer_name": "die_cast_heatsink_housing",
+          "axis": "-Y",
+          "order": 2,
+          "parts": [
+            "Gunmetal die-cast Al finned rear housing",
+            "Perimeter cooling vent slots",
+            "Stepped silicone gasket groove",
+            "Cable gland waterproof strain relief"
+          ]
+        },
+        {
+          "layer_name": "baffle_reflector_plate",
+          "axis": "+Y",
+          "order": 3,
+          "parts": [
+            "Brushed silver-gray flat reflector plate",
+            "9x recessed aperture seats",
+            "White MCPCB thermal pads",
+            "Silicone perimeter seal ring"
+          ]
+        },
+        {
+          "layer_name": "matrix_led_collars_and_dies",
+          "axis": "+Y",
+          "order": 4,
+          "parts": [
+            "3x3 stamped silver LED reflector collars (9x)",
+            "Screw mounting ears per collar",
+            "9x phosphor-yellow COB/SMD LED emitter tabs",
+            "Series power interconnect bus traces"
+          ]
+        },
+        {
+          "layer_name": "tir_optical_domes",
+          "axis": "+Y",
+          "order": 5,
+          "parts": [
+            "9x clear molded convex TIR collimator domes",
+            "Silicone compression ring per dome",
+            "Anti-UV polycarbonate protective outer lens",
+            "Stepped alignment flange tabs"
+          ]
+        },
+        {
+          "layer_name": "perimeter_fastener_grid",
+          "axis": "+Y",
+          "order": 6,
+          "parts": [
+            "18x stainless pan-head Torx mounting screws",
+            "Spring lock washers",
+            "IP66 vent membrane breather plug",
+            "Earth ground lug screw"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Dense rear die-cast cooling fins & stepped gasket ribs",
+        "metal_midframe": "Stamped U-yoke, brushed baffle plate & 9x reflector collars",
+        "fasteners_and_seals": "18x aligned floating Torx screws, IP66 gasket & ePTFE vent plug",
+        "pcb_or_gear_train": "3x3 phosphor-yellow LED MCPCB array + TIR optical dome lenses",
+        "fpc_harness_linkages": "Series bus interconnects, cable gland & pivot yoke linkage"
+      },
+      "estimated_part_count": 54,
+      "source_origin": "ima_kb_visual_verified_v4"
+    },
+    "rolling_suitcase_hardshell": {
+      "category": "Hard-Shell Spinner Rolling Suitcase",
+      "aliases": [
+        "suitcase",
+        "luggage",
+        "trolley",
+        "拉杆行李箱",
+        "行李箱"
+      ],
+      "typical_envelope_mm": [
+        380,
+        230,
+        550
+      ],
+      "recommended_style": "surgical_pure_white",
+      "primary_axes": [
+        "-Y/+Y (shells, dividers, gasket rings, TSA frame)",
+        "+Z (carry handles & trolley tubes)",
+        "±X/-Z (4-corner caster wheel stacks)"
+      ],
+      "strata": [
+        {
+          "layer_name": "front_polycarbonate_shell",
+          "axis": "-Y",
+          "order": 1,
+          "parts": [
+            "Front metallic badge bezel & cap",
+            "Ribbed blue-gray polycarbonate front shell",
+            "Corner scuff bumpers",
+            "Molded channel grooves"
+          ]
+        },
+        {
+          "layer_name": "front_divider_and_gasket_ring",
+          "axis": "-Y",
+          "order": 2,
+          "parts": [
+            "Zippered woven mesh interior divider",
+            "Perimeter aluminum/rubber seal frame",
+            "Zipper track rail gasket",
+            "Corner reinforcement brackets"
+          ]
+        },
+        {
+          "layer_name": "handles_and_central_tsa_frame",
+          "axis": "+Z",
+          "order": 3,
+          "parts": [
+            "Top spring-return carry handle & mounts",
+            "Side carry handle & brackets",
+            "Central hard divider w/ recessed TSA lock",
+            "Latch catches & mesh pocket wall"
+          ]
+        },
+        {
+          "layer_name": "rear_gasket_and_cross_strap",
+          "axis": "+Y",
+          "order": 4,
+          "parts": [
+            "Rear perimeter sealing ring",
+            "X-shaped elastic compression cross-strap",
+            "Quick-release buckle clasp",
+            "Internal screw backing plates"
+          ]
+        },
+        {
+          "layer_name": "rear_shell_and_trolley_system",
+          "axis": "+Y",
+          "order": 5,
+          "parts": [
+            "Rear ribbed polycarbonate tub",
+            "Upper grip trolley handle bracket",
+            "Dual chrome telescoping aluminum tubes",
+            "Lower guide rails, release buttons & screws"
+          ]
+        },
+        {
+          "layer_name": "four_corner_spinner_casters",
+          "axis": "-Z/±X",
+          "order": 6,
+          "parts": [
+            "4x swivel top mounting plates",
+            "4x coil spring / ball-bearing / washer stacks",
+            "4x curved caster fork yokes",
+            "8x twin rubber spinner wheels + axle pins"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Vertical molded polycarbonate stiffening ribs & corner channels",
+        "metal_midframe": "Perimeter aluminum frame rings, chrome telescoping tubes & caster forks",
+        "fasteners_and_seals": "Coaxial caster springs/bearings, rubber gasket rings & bracket screws",
+        "pcb_or_gear_train": "TSA combination lock gear dial + swivel bearing caster assemblies",
+        "fpc_harness_linkages": "Dual telescoping push-button latch rods & elastic cross-strap"
+      },
+      "estimated_part_count": 52,
+      "source_origin": "ima_kb_visual_verified_v4"
+    },
+    "electronic_control_display_module": {
+      "category": "Industrial Control & Instrument Display Module",
+      "aliases": [
+        "control module",
+        "instrument display",
+        "hmi module",
+        "电子控制模块",
+        "仪表"
+      ],
+      "typical_envelope_mm": [
+        118,
+        64,
+        48
+      ],
+      "recommended_style": "surgical_pure_white",
+      "primary_axes": [
+        "+Z (upper bezel, optical lens, OLED panel)",
+        "-Z (ribbed midframe, main PCB, lower tub, cable gland, brass studs)"
+      ],
+      "strata": [
+        {
+          "layer_name": "upper_bezel_and_optical_lens",
+          "axis": "+Z",
+          "order": 1,
+          "parts": [
+            "Matte-black chamfered upper shell w/ window",
+            "Molded internal screw bosses",
+            "Clear sculpted acrylic/PC optical lens",
+            "Segmented icon graphics mask"
+          ]
+        },
+        {
+          "layer_name": "oled_display_panel",
+          "axis": "+Z",
+          "order": 2,
+          "parts": [
+            "Thin backlit segmented OLED/LCD panel",
+            "Cyan/green/yellow instrument icon layer",
+            "Rear silicone anti-glare gasket",
+            "Display FPC ribbon tail"
+          ]
+        },
+        {
+          "layer_name": "ribbed_optical_midframe",
+          "axis": "core",
+          "order": 3,
+          "parts": [
+            "Light-gray nylon multi-chamber carrier",
+            "Light-isolation baffle rib walls",
+            "LED diffuser tunnels",
+            "Perimeter alignment tabs"
+          ]
+        },
+        {
+          "layer_name": "main_electronic_pcb",
+          "axis": "-Z",
+          "order": 4,
+          "parts": [
+            "Deep-green FR-4 main PCB",
+            "Shrouded white multi-pin header (exposed pins)",
+            "MCU QFP, voltage regulator & SMDs",
+            "Curved brushed-gold EMI/ground spring strips"
+          ]
+        },
+        {
+          "layer_name": "lower_tub_and_brass_inserts",
+          "axis": "-Z",
+          "order": 5,
+          "parts": [
+            "Deep matte-black lower housing tub",
+            "Recessed corner mounting pockets",
+            "4x knurled brass heat-set threaded inserts",
+            "Contoured gray rubber sealed cable boot"
+          ]
+        },
+        {
+          "layer_name": "dual_stud_fastener_stacks",
+          "axis": "-Z",
+          "order": 6,
+          "parts": [
+            "Wide brass flanged collar washers (2x)",
+            "Black threaded sleeves (2x)",
+            "Helical stainless compression springs (2x)",
+            "Tapered machined brass hex/conical nuts (2x)"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Complex multi-chamber light-isolation baffle walls in gray nylon carrier",
+        "metal_midframe": "Curved gold EMI contact strips & machined brass mounting collars",
+        "fasteners_and_seals": "Knurled brass heat-set inserts, helical stud springs & rubber cable boot",
+        "pcb_or_gear_train": "Green FR-4 main PCB + multi-pin shrouded header + backlit OLED panel",
+        "fpc_harness_linkages": "Display FPC tail, spring leaf contacts & dual stud suspension mounts"
+      },
+      "estimated_part_count": 46,
+      "source_origin": "ima_kb_visual_verified_v4"
+    },
+    "wearable_clip_speaker": {
+      "category": "Wearable Clip-On Acoustic Speaker",
+      "aliases": [
+        "wearable speaker",
+        "clip speaker",
+        "可穿戴扬声器",
+        "便携音箱"
+      ],
+      "typical_envelope_mm": [
+        58,
+        22,
+        68
+      ],
+      "recommended_style": "warm_editorial_gradient",
+      "primary_axes": [
+        "-X (grille, front shell, driver)",
+        "+X (battery, PCB, iron ring, back shell, clip, digital crown)",
+        "+Z (silicone O-ring lift)"
+      ],
+      "strata": [
+        {
+          "layer_name": "grille_and_front_shell",
+          "axis": "-X",
+          "order": 1,
+          "parts": [
+            "Perforated hexagonal steel mesh grille",
+            "Charcoal ABS front shell w/ debossed logo",
+            "Burnt-orange anodized speaker trim ring",
+            "Front acoustic dust scrim"
+          ]
+        },
+        {
+          "layer_name": "driver_and_pouch_battery",
+          "axis": "-X",
+          "order": 2,
+          "parts": [
+            "Thin neodymium dynamic speaker driver",
+            "Acoustic rear sealed gasket",
+            "Rectangular Li-ion pouch cell",
+            "Amber Kapton bottom insulating tape"
+          ]
+        },
+        {
+          "layer_name": "main_pcb_and_perimeter_oring",
+          "axis": "core",
+          "order": 3,
+          "parts": [
+            "Contour-cut green Bluetooth/amp PCB",
+            "Dense SMD passives & audio amp QFN",
+            "Lifted black pill-shaped silicone O-ring seal",
+            "Gold contact test pads"
+          ]
+        },
+        {
+          "layer_name": "magnetic_mount_ring",
+          "axis": "+X",
+          "order": 4,
+          "parts": [
+            "Stamped brushed-silver iron mount ring",
+            "Molded retaining boss clips",
+            "Adhesive transfer backing ring",
+            "EMI foil shield patch"
+          ]
+        },
+        {
+          "layer_name": "rear_shell_and_clip",
+          "axis": "+X",
+          "order": 5,
+          "parts": [
+            "Charcoal ABS cupped rear housing shell",
+            "Internal boss posts & ribs",
+            "Curved matte-black magnetic clip plate",
+            "Embedded neodymium bar magnet"
+          ]
+        },
+        {
+          "layer_name": "digital_crown_dial",
+          "axis": "+X",
+          "order": 6,
+          "parts": [
+            "Fluted cylindrical steel digital crown",
+            "Burnt-orange outer index accent ring",
+            "Internal rotary encoder shaft",
+            "Micro O-ring shaft seal"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Front/back shell retaining bosses & internal acoustic ribs",
+        "metal_midframe": "Stamped iron mount ring & hexagonal perforated steel grille",
+        "fasteners_and_seals": "Floating pill-shaped silicone O-ring seal & crown shaft O-ring",
+        "pcb_or_gear_train": "Contour-cut green audio PCB + dynamic speaker driver + rotary encoder",
+        "fpc_harness_linkages": "Kapton battery strip, magnetic clip detent & speaker lead tabs"
+      },
+      "estimated_part_count": 42,
+      "source_origin": "ima_kb_visual_verified_v4"
+    },
+    "countertop_blender_vertical": {
+      "category": "Countertop Stainless Blender / Food Processor",
+      "aliases": [
+        "blender",
+        "food processor",
+        "juicer",
+        "料理机",
+        "破壁机"
+      ],
+      "typical_envelope_mm": [
+        185,
+        200,
+        415
+      ],
+      "recommended_style": "surgical_pure_white",
+      "primary_axes": [
+        "+Z (stopper, lid, pitcher, blades, collar)",
+        "-Z (motor base, dial, feet)"
+      ],
+      "strata": [
+        {
+          "layer_name": "lid_and_stopper_stack",
+          "axis": "+Z",
+          "order": 1,
+          "parts": [
+            "Clear graduated measuring stopper cup",
+            "Black molded filler plug insert",
+            "Wide black main jar lid w/ sealing ribs",
+            "Attached vertical paddle scraper fin"
+          ]
+        },
+        {
+          "layer_name": "stainless_jar_pitcher",
+          "axis": "+Z",
+          "order": 2,
+          "parts": [
+            "Tapered brushed SUS304 jar body",
+            "Dual-unit sight window (Cups / ml)",
+            "Sculpted D-handle & pouring spout",
+            "Threaded lower bayonet neck"
+          ]
+        },
+        {
+          "layer_name": "cross_blade_and_gasket",
+          "axis": "+Z",
+          "order": 3,
+          "parts": [
+            "4-wing hardened SUS420 angled cross blade",
+            "Central bearing spindle & brass bushing",
+            "Food-grade silicone ring gasket",
+            "Black threaded locking collar/drip ring"
+          ]
+        },
+        {
+          "layer_name": "motor_base_coupler",
+          "axis": "core",
+          "order": 4,
+          "parts": [
+            "Elastomer spline drive coupler",
+            "Top recessed spill-catch cavity",
+            "Micro safety interlock plunger",
+            "Upper ABS ventilation ring"
+          ]
+        },
+        {
+          "layer_name": "motor_core_and_cooling",
+          "axis": "-Z",
+          "order": 5,
+          "parts": [
+            "High-torque universal AC/BLDC motor",
+            "Laminated steel stator + copper coils",
+            "Axial cooling fan impeller",
+            "Rubber vibration-isolation motor mounts"
+          ]
+        },
+        {
+          "layer_name": "stainless_base_and_ui",
+          "axis": "-Z",
+          "order": 6,
+          "parts": [
+            "Brushed stainless wraparound base shell",
+            "Knurled rotary speed dial + 3 preset keys",
+            "Triac/speed control PCB",
+            "Lower vented baseplate + 4 suction rubber feet"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Stepped lid sealing ribs, vertical jar flutes & base motor gussets",
+        "metal_midframe": "Brushed SUS304 jar/base wraps & hardened cross-blade shaft",
+        "fasteners_and_seals": "Silicone jar gasket, safety interlock & rubber suction feet",
+        "pcb_or_gear_train": "Spline drive coupler, high-torque motor/fan & speed control PCB",
+        "fpc_harness_linkages": "Rotary potentiometer dial, preset switch loom & interlock plunger"
+      },
+      "estimated_part_count": 46,
+      "source_origin": "ima_kb_visual_verified_v4"
+    },
+    "electric_scooter_folding": {
+      "category": "Folding Urban Electric Scooter",
+      "aliases": [
+        "scooter",
+        "e-scooter",
+        "m365",
+        "电动滑板车"
+      ],
+      "typical_envelope_mm": [
+        430,
+        1080,
+        1140
+      ],
+      "recommended_style": "white_ghost_radial",
+      "primary_axes": [
+        "+Z (cockpit, stem, deck mat)",
+        "-Z (battery bay, belly plate)",
+        "-Y/+Y (fork, fenders, rear brake)",
+        "±X (wheels, hub motor, disc rotor)"
+      ],
+      "strata": [
+        {
+          "layer_name": "cockpit_and_handlebar",
+          "axis": "+Z",
+          "order": 1,
+          "parts": [
+            "Rubber handlebar grips (2x) + bell set",
+            "Disc brake lever & thumb throttle",
+            "Dashboard LED display sub-board",
+            "Integrated front LED headlight & lock plate"
+          ]
+        },
+        {
+          "layer_name": "stem_and_folding_hinge",
+          "axis": "+Z",
+          "order": 2,
+          "parts": [
+            "Extruded aluminum steering pipe/stem",
+            "Forged steel folding hinge & cam latch",
+            "7-piece headset bearing spacer stack",
+            "Internal red braided brake cable"
+          ]
+        },
+        {
+          "layer_name": "deck_frame_and_battery",
+          "axis": "core",
+          "order": 3,
+          "parts": [
+            "Cast aluminum deck rack chassis",
+            "Textured silicone foot-step deck mat",
+            "Translucent violet 10S3P 18650 battery pack",
+            "ESC sine-wave controller PCB & charging cap"
+          ]
+        },
+        {
+          "layer_name": "belly_plate_and_kickstand",
+          "axis": "-Z",
+          "order": 4,
+          "parts": [
+            "Stamped steel lower belly armor plate",
+            "Perimeter Torx security screws (16x)",
+            "Folding aluminum kickstand pedal + spring",
+            "Fork trim garnish covers"
+          ]
+        },
+        {
+          "layer_name": "front_fork_and_hub_motor",
+          "axis": "-Y/±X",
+          "order": 5,
+          "parts": [
+            "Cast aluminum front fork rack & fender",
+            "Front rubber pneumatic/honeycomb tire",
+            "Brushless direct-drive hub motor core",
+            "Motor phase cable & axle nuts"
+          ]
+        },
+        {
+          "layer_name": "rear_wheel_and_disc_brake",
+          "axis": "+Y/±X",
+          "order": 6,
+          "parts": [
+            "Rear fender w/ integrated LED taillight",
+            "Drilled stainless rear disc brake rotor",
+            "Mechanical dual-pad disc brake caliper",
+            "Rear dual-flange rim, tire & axle bolts"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Cast aluminum deck webbing & ribbed belly armor",
+        "metal_midframe": "Extruded Al steering tube, cast deck frame & forged hinge latch",
+        "fasteners_and_seals": "7-pc headset bearing stack, 16x Torx belly screws & rubber port cap",
+        "pcb_or_gear_train": "Front brushless hub motor, disc brake rotor/caliper & 10S3P BMS/ESC",
+        "fpc_harness_linkages": "Internal red brake cable, folding hinge cam & dashboard loom"
+      },
+      "estimated_part_count": 56,
+      "source_origin": "ima_kb_visual_verified_v4"
+    },
+    "laptop_ultrabook": {
+      "category": "Thin-and-light Laptop / Ultrabook (14-inch class)",
+      "aliases": [
+        "laptop ultrabook",
+        "thin-and-light laptop / ultrabook (14-inch class)"
+      ],
+      "typical_envelope_mm": [
+        312,
+        221,
+        15.5
+      ],
+      "recommended_style": "surgical_pure_white",
+      "primary_axes": [
+        "+Z (display lid, panel optics, keyboard & palmrest)",
+        "-Z (vapor chamber, logic board, battery & bottom D-cover)",
+        "±X (side I/O daughterboards, hinges & acoustic speakers)",
+        "-Y (rear exhaust fins & clutch cover)"
+      ],
+      "strata": [
+        {
+          "layer_name": "lid_display_outer",
+          "axis": "+Z",
+          "order": 1,
+          "parts": [
+            "CNC anodized Al 6061 A-cover shell (bead-blasted matte, micro-ribbed inner pockets)",
+            "Inset PVD stainless logo badge with VHB backing film",
+            "Machined rear antenna dielectric window strip (LDS laser-etched PA/LCP)",
+            "Dual-band Wi-Fi 6E/BT coaxial antenna pads (copper-plated FPC)",
+            "Perimeter adhesive bezel seal gasket (3M foam die-cut)",
+            "M1.2 Torx T5 hinge anchor bosses (PEM stainless threaded inserts)",
+            "EMI conductive fabric grounding strips across lid edge"
+          ]
+        },
+        {
+          "layer_name": "display_panel_optics",
+          "axis": "+Z",
+          "order": 2,
+          "parts": [
+            "Anti-reflective laminated cover glass (0.55mm aluminosilicate, matte black silkscreen border)",
+            "14-inch OLED/Mini-LED display panel matrix (rigid-flex COF driver tabs)",
+            "Prism/diffuser/reflector optical film stack (PET/PC micro-structured sheets)",
+            "Stamped SUS304 ultra-thin display carrier bracket",
+            "FHD/IR webcam, ambient light & True-Tone sensor module PCB (black solder mask)",
+            "Dual MEMS beamforming microphone array on amber Kapton FPC",
+            "Bottom slim display chin bezel cover (PC/ABS snap-fit)"
+          ]
+        },
+        {
+          "layer_name": "keyboard_palmrest_c_cover",
+          "axis": "+Z",
+          "order": 3,
+          "parts": [
+            "CNC unibody Al 6061 C-cover palmrest deck (internally pocketed torsion ribs)",
+            "Precision scissor-switch keycap matrix (PBT/ABS laser-etched legends, PU matte coat)",
+            "Silicone elastomer key dome sheet & stainless scissor linkages",
+            "Ultra-thin backlit LED lightguide film & reflective Mylar mask",
+            "Stamped SUS304 keyboard stiffener sub-plate (heat-staked to deck)",
+            "Force-sensing haptic glass trackpad (chemically etched matte glass, Taptic actuator coil)",
+            "Capacitive fingerprint / Touch ID power button bezel & sapphire lens",
+            "Trackpad & keyboard membrane amber Kapton ZIF FPCs"
+          ]
+        },
+        {
+          "layer_name": "hinge_and_display_fpc_bridge",
+          "axis": "-Y",
+          "order": 4,
+          "parts": [
+            "Left forged steel friction-clutch torque hinge (greased spring-disc stack)",
+            "Right forged steel friction-clutch torque hinge (greased spring-disc stack)",
+            "Extruded/CNC rear anodized aluminum hinge clutch cover cap",
+            "eDP 40-pin micro-coaxial display video harness (fabric-wrapped braided sleeve)",
+            "Camera/ALS/IR sensor slim twisted-pair ribbon cable",
+            "Stamped SUS304 FPC retention shields (captive Phillips #000 screws)",
+            "Torx T8/T6 stainless hinge-to-chassis structural mounting screws (6x)"
+          ]
+        },
+        {
+          "layer_name": "thermal_vapor_chamber_module",
+          "axis": "-Z",
+          "order": 5,
+          "parts": [
+            "Two-phase brazed copper vapor chamber spreader (internal sintered wick & pillars)",
+            "Dual sintered copper capillary heat pipes (flattened profile, matte nickel plated)",
+            "Stacked skived copper exhaust fin arrays (0.15mm pitch, blackened coat)",
+            "Left/right asymmetric ultra-thin LCP centrifugal blower fans (fluid-dynamic bearing)",
+            "Blackened aluminum fan shrouds with EPDM anti-vibration perimeter foam",
+            "Silicone thermal gap pads (1.0mm/1.5mm) over VRMs & phase-change PTM7950 TIM",
+            "Spring-loaded captive Torx T5 die-pressure screws (4x per SoC/GPU collar)"
+          ]
+        },
+        {
+          "layer_name": "main_logic_board_and_io",
+          "axis": "-Z",
+          "order": 6,
+          "parts": [
+            "10-layer high-density HDI matte-black ENIG/SAC305 main logic board PCB",
+            "SoC/CPU/GPU BGA packages with soldered LPDDR5X DRAM & ceramic decoupling caps",
+            "Stamped nickel-plated stainless RF/EMI shielding cans (snap-on lids)",
+            "M.2 2280 NVMe SSD module with copper foil thermal shield & M2 standoff screw",
+            "Left/right USB4/Thunderbolt Type-C I/O daughterboards with laser-welded SUS304 cages",
+            "Fine-pitch board-to-board amber Kapton FPC interconnect bridges",
+            "Dual graphite heat-spreading stickers laminated over power stages",
+            "M1.6 Torx T5/T4 chassis standoff mounting screws (8x)"
+          ]
+        },
+        {
+          "layer_name": "battery_and_acoustics",
+          "axis": "-Z",
+          "order": 7,
+          "parts": [
+            "Multi-cell contoured Li-Polymer pouch battery pack (65-75Wh, aluminum-laminated foil)",
+            "Rigid fiberglass battery carrier cradle & stretch-release pull-tab adhesive strips",
+            "Integrated slim battery protection BMS PCB strip with NTC thermistors",
+            "Left/right stereo force-cancelling woofer chambers (glass-filled PC acoustic boxes)",
+            "Up-firing silk-dome/Mylar tweeter modules with neodymium magnets",
+            "EPDM foam acoustic port gaskets sealing speaker grilles",
+            "Fine-gauge color-coded silicone wire harnesses with JST locking micro-connectors"
+          ]
+        },
+        {
+          "layer_name": "bottom_d_cover_and_fasteners",
+          "axis": "-Z",
+          "order": 8,
+          "parts": [
+            "CNC anodized Al 6061 D-cover bottom plate (CNC-slotted rear intake grilles)",
+            "Internal micro-milled stiffener ribs & matte black dielectric insulator Mylar",
+            "Stamped phosphor-bronze chassis grounding spring fingers",
+            "Fine woven nylon dust-filter mesh behind intake louvers",
+            "Rear elevated thermal bar foot (compression-molded gray silicone elastomer)",
+            "Front rounded corner feet (3x Shore-60A silicone pads with PSA)",
+            "Pentalobe P5 / Torx T5 anodized aluminum-matched perimeter screws (8x–10x)"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Pocketed CNC Al 6061 unibody deck torsion ribs and micro-milled D-cover stiffener grid",
+        "metal_midframe": "Stamped SUS304 keyboard stiffener sub-plate and stainless display carrier frame",
+        "fasteners_and_seals": "Pentalobe P5/Torx T4-T8 screws, captive die-pressure springs, EPDM acoustic/fan gaskets, die-cut bezel adhesive",
+        "pcb_or_gear_train": "10-layer black HDI ENIG/SAC305 logic board with EMI shields, NVMe SSD, dual I/O daughterboards, dual centrifugal blower fans",
+        "fpc_harness_linkages": "Amber Kapton ZIF FPCs, eDP braided micro-coaxial display harness, dual-band Wi-Fi coax, twin friction-clutch steel hinges"
+      },
+      "estimated_part_count": 58,
+      "source_origin": "engineering_teardown_synthesis_v4"
+    },
+    "anc_headphones": {
+      "category": "Over-Ear Active Noise Cancelling (ANC) Headphones",
+      "aliases": [
+        "anc headphones",
+        "over-ear active noise cancelling (anc) headphones"
+      ],
+      "typical_envelope_mm": [
+        168,
+        83,
+        200
+      ],
+      "recommended_style": "warm_editorial_gradient",
+      "primary_axes": [
+        "±X (bilateral earcup shells, PCBs, drivers & cushions)",
+        "+Z (headband arch, canopy & telescoping stems)",
+        "-Z (controls, USB-C port & bottom mic grilles)"
+      ],
+      "strata": [
+        {
+          "layer_name": "headband_arch_and_canopy",
+          "axis": "+Z",
+          "order": 1,
+          "parts": [
+            "Curved spring-steel / SUS304 structural headband leaf core (formed radius)",
+            "Flexible knit-mesh / breathable canopy or compression-molded TPE comfort pad",
+            "Over-molded soft-touch silicone/protein-leather outer arch wrap",
+            "Internal routed cross-cup braided coaxial audio & power harness",
+            "CNC aluminum / glass-filled PC end-cap transition collars",
+            "Acoustic foam inner dampening strip along arch channel",
+            "Hidden micro-Torx T4 arch retention screws & silicone weather plugs"
+          ]
+        },
+        {
+          "layer_name": "slider_yoke_and_swivel_hinges",
+          "axis": "±X",
+          "order": 2,
+          "parts": [
+            "Telescoping brushed SUS304 / anodized Al slider arms (precision friction sleeve)",
+            "Internal PTFE/POM low-friction glide bushings & detent spring clips",
+            "Die-cast zinc/Al 2-axis gimbal swivel yoke forks",
+            "Hardened steel horizontal swivel shaft & vertical tilt pivot pin",
+            "E-clip / circlip retaining washers and stepped brass thrust washers",
+            "Rotation stop limiter cam pockets (90-degree flat-fold geometry)",
+            "SIM-eject/hidden locking collar pin mechanism (detachable stem interface)"
+          ]
+        },
+        {
+          "layer_name": "outer_earcup_shells_and_anc_mics",
+          "axis": "±X",
+          "order": 3,
+          "parts": [
+            "Left/right outer earcup housings (anodized CNC Al 6061 or ribbed matte PC/ABS)",
+            "Internal acoustic tuning ribs & damping felt non-woven lining",
+            "Etched SUS304 feedforward ANC microphone exterior wind-noise mesh grilles",
+            "Capacitive touch-sensor FPC pad bonded inside right shell (or CNC digital crown/knobs)",
+            "Tactile power/ANC silicone dome button actuators & lightpipe ring",
+            "USB-C charging port bezel & internal laser-welded stainless receptacle shield",
+            "Torx T5/Phillips #00 inner-shell retaining bosses & perimeter EPDM dust ring"
+          ]
+        },
+        {
+          "layer_name": "pcb_anc_dsp_and_battery_bay",
+          "axis": "±X",
+          "order": 4,
+          "parts": [
+            "Left earcup secondary audio/ANC DSP rigid-flex PCB (green/blue ENIG, SAC305)",
+            "Right earcup main SoC/Bluetooth/charger PCB with stamped EMI shield cans",
+            "Integrated ANC processor & audio DAC QFN packages with SMD inductors",
+            "6–8x MEMS microphone modules (feedforward, feedback & voice pickup on Kapton FPC)",
+            "Dual-band LDS / ceramic Bluetooth patch antenna module",
+            "Pouch-cell Li-ion battery pack (3.8V 1000-1200mAh, left/right balanced bay)",
+            "Battery thermal NTC thermistor & pull-tab PSA mounting liner",
+            "Precision M1.4 Phillips / micro-Torx PCB standoff screws (6x)"
+          ]
+        },
+        {
+          "layer_name": "dynamic_driver_and_baffle_plate",
+          "axis": "±X",
+          "order": 5,
+          "parts": [
+            "40mm dynamic transducer diaphragm (laminated carbon-fiber/PU or LCP dome)",
+            "Copper-clad aluminum (CCAW) voice coil & suspension spider",
+            "N52 neodymium ring magnet motor & precision-turned mild-steel yoke pole piece",
+            "Injection-molded PC-GF20 acoustic baffle carrier plate (ported bass-reflex ducts)",
+            "Tuned non-woven acoustic resistance paper mesh over back-vent ports",
+            "Internal optical/capacitive wear-detection IR proximity sensor window",
+            "Perimeter closed-cell Poron acoustic isolation gasket"
+          ]
+        },
+        {
+          "layer_name": "ear_cushion_and_mounting_rings",
+          "axis": "±X",
+          "order": 6,
+          "parts": [
+            "Stamped plastic/PC snap-lock or magnetic earpad mounting flange ring",
+            "Embedded N48 neodymium alignment magnets (8x pairs, magnetic cushion variant)",
+            "Slow-rebound viscoelastic memory foam ear-cushion core (beveled acoustic profile)",
+            "Stitched matte protein-leather or acoustically transparent knit textile wrap",
+            "Inner L/R silk-screened protective scrim acoustic cloth",
+            "Protective driver center dome grille (perforated PC/ABS hexagon lattice)",
+            "Silicone compression lip ring sealing earpad chamber to baffle"
+          ]
+        },
+        {
+          "layer_name": "interconnect_harnesses_and_seals",
+          "axis": "+Z",
+          "order": 7,
+          "parts": [
+            "Amber Kapton FPC bridging ANC mics to mainboard ZIF connector",
+            "Braided shielded cross-cup signal harness routed through hollow hinge pivots",
+            "Silicone grommet strain-relief boots at hinge cable pass-throughs",
+            "Brass spring-loaded pogo contact pins (removable headband interface)",
+            "Polyimide insulating tape wraps over soldered voice-coil lead wires",
+            "Conductive EMI foam pads bridging shell ground to PCB ground plane",
+            "Thread-locked micro fasteners (M1.2–M1.6 Torx/Phillips assortment)"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Acoustic baffling ribs inside PC/ABS earcup shells and molded bass-reflex chamber ducts",
+        "metal_midframe": "Spring-steel SUS304 headband leaf core, telescoping stainless arms, die-cast zinc swivel yokes",
+        "fasteners_and_seals": "Micro-Torx T4/T5 & Phillips #00 screws, E-clips, Poron/EPDM acoustic gaskets, silicone hinge strain-relief grommets",
+        "pcb_or_gear_train": "Dual ENIG/SAC305 rigid-flex ANC/BT PCBs with EMI cans, 40mm N52 neodymium dynamic driver stacks",
+        "fpc_harness_linkages": "Amber Kapton mic/touch FPCs, hollow-pivot braided cross-cup harness, spring pogo contacts, 2-axis friction swivel linkage"
+      },
+      "estimated_part_count": 50,
+      "source_origin": "engineering_teardown_synthesis_v4"
+    },
+    "cyclone_hair_dryer_or_vacuum": {
+      "category": "High-Speed Dyson-Class Cyclone Cordless Vacuum (with Hair Dryer Variant)",
+      "aliases": [
+        "cyclone hair dryer or vacuum",
+        "high-speed dyson-class cyclone cordless vacuum (with hair dryer variant)"
+      ],
+      "typical_envelope_mm": [
+        250,
+        125,
+        360
+      ],
+      "recommended_style": "white_ghost_radial",
+      "primary_axes": [
+        "-Y (clear dust bin, perforated shroud & concentric root cyclone array)",
+        "+Y (digital motor core, inverter PCB, HEPA post-filter & LCD endcap)",
+        "-Z (pistol grip handle, trigger mechanism & click-in Li-ion battery)",
+        "±X (cyclone ribs, quick-release latches & acoustic exhaust louvers)"
+      ],
+      "strata": [
+        {
+          "layer_name": "clear_bin_and_seal_assembly",
+          "axis": "-Y",
+          "order": 1,
+          "parts": [
+            "Optical-clear polycarbonate cylindrical dust bin barrel (wall ribs & fill-line engraving)",
+            "Hinged bottom emptying door lid (PC/ABS with molded silicone perimeter lip gasket)",
+            "Over-molded red TPE wiper collar ring (slides along shroud to eject debris)",
+            "Stainless steel spring-loaded bin latch catch & hinge torsion pin",
+            "Front tangential inlet chute bezel (POM anti-wear inner liner)",
+            "Conductive wand-power brass spring pin contacts in nozzle neck",
+            "Clear silicone front mating face O-ring seal"
+          ]
+        },
+        {
+          "layer_name": "inner_mesh_shroud_and_gaskets",
+          "axis": "-Y",
+          "order": 2,
+          "parts": [
+            "Chemically etched SUS304 cylindrical fine-mesh pre-filter shroud (micro-perforated)",
+            "Molded ABS/PC-GF15 upper shroud flange collar with internal bayonet lugs",
+            "Lower elastomeric wiper scraper seal (Shore-70A red/gray silicone lip)",
+            "Internal vortex-finder baffle rib ring (PA66-GF30)",
+            "Circumferential EPDM plenum sealing gasket (between bin & cyclone skirt)",
+            "Rear cyclone release sliding latch lever & compression spring",
+            "Torx T8 stainless shroud retention screws (4x)"
+          ]
+        },
+        {
+          "layer_name": "multi_cyclone_conical_array",
+          "axis": "-Y",
+          "order": 3,
+          "parts": [
+            "Outer sculpted cyclone manifold housing (metallized ABS/PC satin nickel coat)",
+            "14-cone concentric radial root cyclone tier (precision-molded PA66/ABS cones)",
+            "Spiral tangential inlet air-guide vane ring (injection-molded tight tolerance)",
+            "Individual cone elastomer tip seals preventing backflow bypass",
+            "Central fine-dust collection drop-tube manifold core",
+            "Center pre-motor washable pleated fleece/foam filter cartridge",
+            "Washable filter threaded bayonet frame with dual TPE radial lip seals",
+            "Acoustic labyrinth divider plate inside upper plenum"
+          ]
+        },
+        {
+          "layer_name": "hyperdymium_motor_and_impeller",
+          "axis": "+Y",
+          "order": 4,
+          "parts": [
+            "Sealed 125,000 RPM brushless digital motor capsule (die-cast Al/composite stator barrel)",
+            "Laminated silicon-steel 4-pole stator core with encapsulated copper windings",
+            "Ceramic-shaft permanent-magnet rotor with precision hybrid ceramic ball bearings",
+            "5-axis CNC/composite aerodynamic radial impeller compressor wheel (curved blades)",
+            "Matched stationary diffuser vane ring directing axial exhaust",
+            "Front & rear Shore-50A silicone elastomer motor isolation mounts",
+            "Die-cast aluminum airflow cooling jacket & thermal dissipation fins",
+            "Balanced motor flange clamp ring & Torx T10 thread-locked bolts"
+          ]
+        },
+        {
+          "layer_name": "motor_inverter_pcb_and_piezo_sensor",
+          "axis": "+Y",
+          "order": 5,
+          "parts": [
+            "Conformal-coated 4-layer motor controller inverter PCB (green ENIG, SAC305)",
+            "High-current power MOSFET bridge & aluminum finned SMD heatsink",
+            "Optical/hall rotor-position sensor ring & microcontroller DSP IC",
+            "Piezo acoustic dust-sizing sensor module clipped inside inlet air duct",
+            "Compact color TFT/LCD rear status display module & polycarbonate lens",
+            "Tactile mode selection button & silicone dust boot",
+            "Motor 3-phase heavy silicone lead wires with spade/JST high-current plugs",
+            "Amber Kapton FPC ribbon linking rear LCD/buttons to inverter board"
+          ]
+        },
+        {
+          "layer_name": "post_motor_hepa_filter_and_rear_cap",
+          "axis": "+Y",
+          "order": 6,
+          "parts": [
+            "Rear bayonet twist-lock HEPA filter housing cap (textured ABS, knurled grip ribs)",
+            "Pleated borosilicate/ePTFE H13 post-motor HEPA filter ring (capturing 0.1 micron)",
+            "Secondary activated-carbon odor sponge ring (porous PU foam)",
+            "Inner molded TPE radial face-seal gasket (airtight whole-machine seal)",
+            "Perforated acoustic exhaust diffuser honeycomb grille",
+            "Internal open-cell melamine acoustic absorption foam ring",
+            "Laser-etched filter-wash instruction ring & locking detent tab"
+          ]
+        },
+        {
+          "layer_name": "pistol_grip_trigger_and_structural_ribs",
+          "axis": "-Z",
+          "order": 7,
+          "parts": [
+            "Left/right structural handle clamshell halves (ribbed PA66-GF30/PC-ABS)",
+            "Red anodized/molded ergonomic trigger lever pivoting on steel dowel pin",
+            "Internal trigger return coil spring & travel stop bump pad",
+            "Sealed IP-rated microswitch carrier bracket inside handle neck",
+            "Internal molded longitudinal rib web supporting battery shear load",
+            "Battery rail guide tracks with brass high-current blade terminals",
+            "Internal braided silicone power harness linking trigger/battery to motor PCB",
+            "Hidden Torx T8/T10 deep-well structural clamshell screws (6x–8x)"
+          ]
+        },
+        {
+          "layer_name": "click_in_battery_pack_and_bms",
+          "axis": "-Z",
+          "order": 8,
+          "parts": [
+            "Outer click-in battery enclosure shell (matte dark gray PC/ABS, red release latch)",
+            "7S1P high-drain 21700 Li-ion cylindrical cell array (25.2V nominal, PVC shrink wrap)",
+            "Spot-welded nickel-plated steel cell interconnect busbar tabs",
+            "Molded flame-retardant PC-ABS cell spacer carrier frame (ribbed air gaps)",
+            "Multi-layer BMS protection PCB (NTC thermistor glue-dots, shunt resistor, balance ICs)",
+            "Gold-plated slide-in blade connector header & alignment guide rib",
+            "Battery latch coil spring & perimeter Torx T8 tamper-resistant case screws (4x)"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Longitudinal PA66-GF30 handle rib web, cyclone manifold diffuser vanes, optical bin ribs",
+        "metal_midframe": "Etched SUS304 cylindrical shroud, die-cast Al motor cooling jacket, stainless latch pins",
+        "fasteners_and_seals": "Torx T8/T10 deep-well screws, EPDM plenum gaskets, red TPE wiper lip, dual-lip HEPA face seals, silicone motor mounts",
+        "pcb_or_gear_train": "125k RPM brushless motor + 5-axis radial impeller/diffuser, conformal-coated inverter PCB, piezo sensor, 7S1P 21700 BMS",
+        "fpc_harness_linkages": "Rear LCD amber Kapton FPC, heavy 3-phase motor wires, wand contact harness, spring-loaded trigger & bin-eject linkages"
+      },
+      "estimated_part_count": 60,
+      "source_origin": "engineering_teardown_synthesis_v4"
+    },
+    "semi_auto_espresso_machine": {
+      "category": "Semi-Automatic Espresso Coffee Machine",
+      "aliases": [
+        "semi auto espresso machine",
+        "semi-automatic espresso coffee machine"
+      ],
+      "typical_envelope_mm": [
+        235,
+        290,
+        340
+      ],
+      "recommended_style": "warm_editorial_gradient",
+      "primary_axes": [
+        "-Y (portafilter, group head, front fascia, pressure gauge & drip tray)",
+        "+Z (top cup warmer lid, reservoir & boiler crown)",
+        "+Y (brass boiler/thermocoil, vibration pump, OPV, main PCB & rear panel)",
+        "±X (brushed stainless side panels & articulated steam wand linkage)"
+      ],
+      "strata": [
+        {
+          "layer_name": "portafilter_and_dispersion_head",
+          "axis": "-Y",
+          "order": 1,
+          "parts": [
+            "58mm/54mm CNC chrome-plated solid brass portafilter head (twin locking lugs)",
+            "Dual-spout machined brass diverter tip (threaded M16 collar)",
+            "Turned walnut wood / soft-touch phenolic ergonomic handle & stainless ferrule",
+            "Precision laser-perforated SUS304 double-shot filter basket (rolled rim)",
+            "Stainless retention wire spring clip inside portafilter basket groove",
+            "SUS304 etched shower dispersion screen & central M5 countersunk hex screw",
+            "Machined brass dispersion screw-block diffuser plate"
+          ]
+        },
+        {
+          "layer_name": "drip_tray_and_front_fascia",
+          "axis": "-Y",
+          "order": 2,
+          "parts": [
+            "Brushed SUS304 stamped slotted drip tray cup grate",
+            "Injection-molded PP/ABS removable drip tray basin with internal splash baffles",
+            "Bright red floating mechanical tank-full indicator buoy arm",
+            "Brushed SUS304 front faceplate fascia (bent flanges & stamped apertures)",
+            "Analog Bourdon-tube brew pressure gauge (chrome bezel, mineral glass lens, copper capillary)",
+            "Stainless rocker toggle switches (power/brew/steam) with IP sealing boots",
+            "Bi-color LED status jewel lenses & chrome switch bezel trim rings"
+          ]
+        },
+        {
+          "layer_name": "top_lid_and_reservoir",
+          "axis": "+Z",
+          "order": 3,
+          "parts": [
+            "Brushed SUS304 top cup-warming deck panel with passive heat louver slots",
+            "Hinged transparent PCTG water-reservoir fill flip-lid",
+            "Molded clear BPA-free SAN/PCTG water tank (2.0-2.5L capacity, internal handle)",
+            "Bottom spring-loaded check-valve tank outlet seal (EPDM/silicone umbrella gasket)",
+            "Active carbon / resin water-softening inline filter cartridge holder",
+            "Optical/magnetic float low-water level sensor cylinder",
+            "EPDM vibration-isolation strips along top panel seating flanges"
+          ]
+        },
+        {
+          "layer_name": "enclosure_shell_and_steam_wand",
+          "axis": "±X",
+          "order": 4,
+          "parts": [
+            "Left/right formed brushed SUS304 wraparound outer body panels (hemmed edges)",
+            "Articulated stainless double-wall cool-touch steam wand tube",
+            "Machined brass ball-joint swivel socket with dual Viton/EPDM O-rings & PTFE seat",
+            "Knurled/machined anodized aluminum rotary steam valve knob & D-shaft clip",
+            "Brass needle-seat rotary steam/hot-water valve block with compression nut",
+            "Anti-burn silicone rubber grip sleeve & threaded single-hole steam tip",
+            "Hex socket M4 stainless panel fasteners with nylon insulating washers (8x)"
+          ]
+        },
+        {
+          "layer_name": "group_head_and_3way_solenoid",
+          "axis": "-Y",
+          "order": 5,
+          "parts": [
+            "Heavy chrome-plated cast brass group head bayonet ring (2.2kg thermal mass)",
+            "Food-grade Shore-70A blue/red silicone group-head sealing gasket ring",
+            "Group-head upper thermal flange & high-temp Viton O-ring",
+            "Commercial 3-way brass solenoid valve body (backflush exhaust port)",
+            "Encapsulated AC solenoid electromagnetic coil (thermoset epoxy bobbin)",
+            "Spring-loaded stainless plunger core with Viton seat inserts",
+            "Stainless rigid exhaust drain tube routing solenoid purge into drip tray"
+          ]
+        },
+        {
+          "layer_name": "brass_boiler_or_thermocoil_core",
+          "axis": "+Z",
+          "order": 6,
+          "parts": [
+            "Two-piece bolted marine-grade cast brass single boiler (300ml; or die-cast Al thermocoil alt)",
+            "Internal bent tubular Incoloy/SUS316 immersion heating element (1000-1400W)",
+            "Fiberglass/aramid removable thermal insulation jacket wrap with Velcro tab",
+            "Large perimeter EPDM/Viton flat boiler flange seal gasket",
+            "Brass compression inlet/outlet elbow fittings & PTFE thread tape seals",
+            "Top-mounted bi-metal brew/steam safety thermostats (100C/140C) & thermal fuse",
+            "Stainless NTC/PT100 RTD temperature probe threaded in brass thermowell",
+            "M6 stainless hex cap bolts & Belleville spring washers clamping boiler halves (6x)"
+          ]
+        },
+        {
+          "layer_name": "vibration_pump_opv_and_plumbing",
+          "axis": "+Y",
+          "order": 7,
+          "parts": [
+            "15-bar Ulka-type electromagnetic vibration pump (piston/spring internal body)",
+            "Dual Shore-45A black rubber pump suspension damper mounts & cradle bracket",
+            "Adjustable brass over-pressure valve (OPV) body tuned to 9-bar bypass",
+            "Internal stainless helical calibration spring & Viton needle cone inside OPV",
+            "Turbine inline Hall-effect flow meter housing (clear PC top, magnetic impeller)",
+            "Braided PTFE high-pressure tubing with brass crimp ferrules & flare nuts",
+            "Translucent food-grade silicone low-pressure suction & bypass return tubes",
+            "Stainless wire ear-clamps & Oetiker pinch bands securing silicone joints"
+          ]
+        },
+        {
+          "layer_name": "control_pcb_pid_and_harness",
+          "axis": "+Y",
+          "order": 8,
+          "parts": [
+            "Protective flame-retardant ABS electronics enclosure box mounted cool-side",
+            "Main power/PID logic PCB (FR-4 2-layer, SAC305, solid-state relay or mechanical relays)",
+            "High-voltage AC/DC switching supply transformer & X2 safety film capacitors",
+            "Rear IEC C14 fused power inlet socket & chassis ground terminal lug",
+            "High-temp fiberglass-sleeved silicone internal wiring harness (180C rated)",
+            "Insulated Quick-Disconnect Faston 6.3mm brass crimp spades (red/blue/black boots)",
+            "Cable tie-down P-clips & spiral harness wrap routing away from boiler heat"
+          ]
+        },
+        {
+          "layer_name": "internal_frame_chassis_and_feet",
+          "axis": "-Z",
+          "order": 9,
+          "parts": [
+            "Heavy-gauge 1.5mm powder-coated galvanized/SUS304 folded steel internal chassis frame",
+            "Integrated vertical stiffener bulkhead separating wet/tank bay from dry electronics",
+            "Pressed PEM M4/M5 steel clinch nuts & gusset corner brackets",
+            "Stamped drip-tray retention slot rails along lower front beam",
+            "Four vibration-absorbing vulcanized EPDM rubber machine feet (stainless bolts)",
+            "Laser-etched serial rating plate & protective yellow-green earth bonding strap"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Internal drip-tray splash baffles, gusseted folded-steel bulkhead ribs, boiler insulation jacket wrap",
+        "metal_midframe": "1.5mm folded steel structural chassis, chrome-plated brass group head, cast brass boiler & SUS304 wraparound panels",
+        "fasteners_and_seals": "M6 boiler hex bolts + Belleville washers, Viton/EPDM O-rings, blue silicone group gasket, Oetiker tube clamps, brass flare nuts",
+        "pcb_or_gear_train": "Ulka 15-bar vibration pump, adjustable brass 9-bar OPV, 3-way brass solenoid valve, Hall flow meter, PID relay PCB",
+        "fpc_harness_linkages": "180C fiberglass-sleeved wire harness with insulated Faston spades, copper capillary gauge tube, braided PTFE & silicone lines, ball-joint steam wand"
+      },
+      "estimated_part_count": 64,
+      "source_origin": "engineering_teardown_synthesis_v4"
+    },
+    "cordless_brushless_drill": {
+      "category": "18V/20V Brushless Cordless Hammer/Impact Drill",
+      "aliases": [
+        "cordless brushless drill",
+        "18v/20v brushless cordless hammer/impact drill"
+      ],
+      "typical_envelope_mm": [
+        195,
+        76,
+        210
+      ],
+      "recommended_style": "surgical_pure_white",
+      "primary_axes": [
+        "-Y (chuck, torque clutch, hammer cams, 3-stage planetary gearbox & spindle)",
+        "+Y (brushless motor end-plate & rear exhaust vents)",
+        "±X (left & right ribbed PA66-GF30 clamshell housing halves)",
+        "-Z (ESC inverter trigger module & slide-on 18650/21700 battery pack)"
+      ],
+      "strata": [
+        {
+          "layer_name": "keyless_chuck_and_locking_screw",
+          "axis": "-Y",
+          "order": 1,
+          "parts": [
+            "1/2-inch (13mm) knurled hardened-steel keyless chuck outer sleeve (black oxide/matte chrome)",
+            "Internal stepped bronze/steel threaded scroll ring nut",
+            "Three precision-ground tungsten-carbide tipped clamping jaws (60 HRC)",
+            "Internal split jaw-guide carrier body with 1/2-20 UNF threaded rear bore",
+            "Heavy-duty axial ball thrust bearing race & steel balls inside chuck neck",
+            "Reverse-thread (left-hand) M6 Torx T20/Phillips hardened chuck retention screw",
+            "Front plastic ratchet-click protective nose collar cap"
+          ]
+        },
+        {
+          "layer_name": "torque_clutch_and_mode_collar",
+          "axis": "-Y",
+          "order": 2,
+          "parts": [
+            "Injection-molded numbered torque selector collar ring (1–20 + drill/hammer icons, laser-white fill)",
+            "Threaded nylon internal adjustment cam ring (converts twist to spring preload)",
+            "Heavy-gauge chrome-silicon wire helical clutch compression spring",
+            "Stamped hardened-steel pressure washer plate seating spring force",
+            "Ring of 6–8x hardened chrome-steel clutch detent balls (6mm diameter)",
+            "Mode selector collar sleeve (Screwdriver / Drill / Hammer cam tabs)",
+            "Thin stainless detent spring leaf providing tactile click-steps",
+            "Hardened steel clutch lock-pin rods passing into gearbox housing"
+          ]
+        },
+        {
+          "layer_name": "hammer_ratchet_cam_mechanism",
+          "axis": "-Y",
+          "order": 3,
+          "parts": [
+            "Stationary forged alloy-steel fixed ratchet face-cam plate (14-tooth saw-tooth ramps)",
+            "Rotating axially-sliding spindle ratchet face-cam plate (mating saw-tooth teeth)",
+            "Spindle lock-roller sleeve & 3x hardened cylindrical lock rollers (stops chuck spin)",
+            "Heavy axial compression spring separating hammer cams in drill mode",
+            "Hardened steel output drive spindle (dual keyway splines + 1/2-20 UNF thread)",
+            "Dual sealed deep-groove ball bearings supporting output spindle (6001-2RS class)"
+          ]
+        },
+        {
+          "layer_name": "three_stage_planetary_gearbox",
+          "axis": "-Y",
+          "order": 4,
+          "parts": [
+            "Stage-3 final output powder-metal / machined steel ring gear (internal spur teeth + cam lugs)",
+            "Stage-3 sintered-steel planet carrier yoke with 4x hardened planet gears & dowel pins",
+            "Stage-2 sliding dual-mode high/low gear-shift outer ring gear (groove for shift fork)",
+            "Stage-2 machined alloy-steel planet carrier with 4x helical/spur planet gears",
+            "Stage-1 high-speed sun pinion gear press-fit onto brushless motor shaft",
+            "Stage-1 sintered-metal ring gear & 3x hardened steel planet gears on needle pins",
+            "Hardened thrust spacer shim washers between planetary reduction stages (3x)",
+            "Internal synthetic molybdenum-disulfide EP-2 grease coating film",
+            "C-clip / internal retaining circlip securing spindle assembly inside nose bore"
+          ]
+        },
+        {
+          "layer_name": "gearbox_housing_and_speed_selector",
+          "axis": "-Y",
+          "order": 5,
+          "parts": [
+            "Two-piece die-cast aluminum alloy front nose & gearbox barrel housing (machined bearing seats)",
+            "Reinforced PA66-GF30 rear gearbox bulkhead flange & alignment dowel pins",
+            "Top-mounted sliding 2-speed (1/2) selector switch button (red/black molded ABS)",
+            "Internal spring-steel forked gear-shift actuator wire (engages Stage-2 ring groove)",
+            "O-ring grease seals separating gearbox cavity from motor bay",
+            "M4 socket-head steel tie-bolts locking gearbox halves to motor mount (4x)",
+            "Machined metal strap-loop mounting flats (for optional auxiliary side handle)"
+          ]
+        },
+        {
+          "layer_name": "brushless_motor_stator_and_rotor",
+          "axis": "+Y",
+          "order": 6,
+          "parts": [
+            "Stacked silicon-steel laminated 12-slot brushless stator core (green epoxy insulation)",
+            "Heavy-gauge enameled copper 3-phase delta/wye stator windings with nylon lacing",
+            "Injection-molded PBT stator end-bobbins & solder terminal ring board",
+            "Integrated Hall-effect position-sensor PCB arc mounted behind stator face",
+            "Dynamic-balanced permanent-magnet rotor assembly (skewed N42SH arc magnets)",
+            "Hardened center rotor shaft with radial cooling centrifugal fan impeller blades",
+            "Front & rear sealed high-speed ball bearings (608-2RS/626-2RS class)",
+            "Rear die-cast aluminum or PA66-GF30 bearing-retainer end-bell plate"
+          ]
+        },
+        {
+          "layer_name": "esc_inverter_pcb_and_trigger_module",
+          "axis": "-Z",
+          "order": 7,
+          "parts": [
+            "Heavy-copper fully-potted (clear/black urethane) brushless ESC inverter PCB",
+            "Six high-current N-channel power MOSFETs bolted to finned extruded Al heatsink",
+            "Large electrolytic bulk ripple capacitors (35V low-ESR radial cans, 2x–3x)",
+            "Variable-speed potentiometer trigger switch assembly with reversing shuttle lever",
+            "Red/black ergonomic curved trigger shoe with anti-slip elastomer insert",
+            "Integrated front-foot ultra-bright white LED worklight PCB & polycarbonate diffuser lens",
+            "Heavy 12AWG silicone insulated 3-phase stator & battery bus cables",
+            "Bottom stamped stainless battery slide-terminal contact block (4-pin blade header)"
+          ]
+        },
+        {
+          "layer_name": "ribbed_clamshell_housing_halves",
+          "axis": "±X",
+          "order": 8,
+          "parts": [
+            "Left clamshell housing half (ribbed PA66-GF30 nylon with dense gusseted honeycomb ribs)",
+            "Right clamshell housing half (ribbed PA66-GF30 nylon with molded motor cradle saddles)",
+            "Co-molded Shore-65A TPE matte black elastomeric grip overmold (micro-knurl texture)",
+            "Internal brass heat-set threaded inserts for belt-clip mount (left/right symmetric)",
+            "Stamped SUS304 removable belt hook & M4 button-head Torx screw",
+            "Laser-etched side badge nameplate & exhaust cooling slot grilles",
+            "Recessed Torx T10/T15 self-tapping thread-forming housing screws (9x–11x)"
+          ]
+        },
+        {
+          "layer_name": "battery_pack_18650_5s2p_and_bms",
+          "axis": "-Z",
+          "order": 9,
+          "parts": [
+            "Upper slide-rail battery pack cover (PA66-GF30) with spring-loaded release latch button",
+            "Lower impact-resistant battery tub shell (PA66-GF30 + corner rubber bumper pads)",
+            "Ten high-drain 18650 Li-ion cylindrical cells in 5S2P matrix (18V/20V Max 4.0-5.0Ah)",
+            "Injection-molded ribbed ABS/PC twin-tier 18650 cell spacer holder rack",
+            "Spot-welded thick nickel-plated steel series/parallel interconnect bus strips",
+            "Epoxy-conformal-coated BMS protection PCB (MOSFET bank, voltage-tap traces, fuel-gauge LEDs)",
+            "NTC thermistor sensor epoxied between inner core cells & clear Nomex insulator paper",
+            "Security Torx T10/T15 battery pack case fasteners (4x)"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Dense gusseted honeycomb interior ribs across both PA66-GF30 clamshell halves, motor cradle saddles, ribbed 18650 cell holder rack",
+        "metal_midframe": "Two-piece die-cast aluminum gearbox barrel, forged steel hammer face-cams, stamped SUS304 belt hook, extruded Al ESC heatsink",
+        "fasteners_and_seals": "Reverse-thread M6 T20 chuck screw, Torx T10/T15 clamshell/battery screws (13x+), M4 gearbox tie-bolts, circlips, O-ring grease seals",
+        "pcb_or_gear_train": "Full 3-stage planetary gearbox (11 hardened gears + shift fork + clutch ball ring) + brushless 12-slot stator/fan rotor + potted ESC MOSFET board + 5S2P 18650 BMS",
+        "fpc_harness_linkages": "12AWG silicone 3-phase power leads, Hall-sensor multi-wire loom, spring-steel 2-speed shift fork wire, F/R reversing shuttle & trigger linkage"
+      },
+      "estimated_part_count": 68,
+      "source_origin": "engineering_teardown_synthesis_v4"
+    },
+    "folding_camera_drone": {
+      "category": "Folding 3-Axis Gimbal Camera Drone",
+      "aliases": [
+        "folding camera drone",
+        "folding 3-axis gimbal camera drone"
+      ],
+      "typical_envelope_mm": [
+        214,
+        91,
+        84
+      ],
+      "recommended_style": "surgical_pure_white",
+      "primary_axes": [
+        "+Z (propellers, top shell, GPS/GNSS deck & thermal heatsink)",
+        "-Z (bottom chassis, downward vision sensors & ESC board)",
+        "-Y (3-axis gimbal, camera optics & forward obstacle vision pods)",
+        "+Y (intelligent flight battery pack slide bay)",
+        "±X (4 folding articulated arms, brushless propulsion motors & antennas)"
+      ],
+      "strata": [
+        {
+          "layer_name": "propellers_and_quick_release_hubs",
+          "axis": "+Z",
+          "order": 1,
+          "parts": [
+            "Clockwise low-noise folding glass-filled nylon propeller blade pairs (2x, orange tipped)",
+            "Counter-clockwise low-noise folding propeller blade pairs (2x, matte gray)",
+            "Stainless steel quick-release blade pivot pins & wavy spring washers",
+            "Injection-molded rotor hub carrier plates with CW/CCW locking alignment markings",
+            "M1.6 Torx T6 micro-screws retaining hub blades (thread-lock blue patch)",
+            "Anodized aluminum propeller spinner trim caps"
+          ]
+        },
+        {
+          "layer_name": "folding_arms_and_propulsion_motors",
+          "axis": "±X",
+          "order": 2,
+          "parts": [
+            "Front left/right articulated hollow folding arms (PA66-GF30/PC composite, internal wire ducts)",
+            "Rear left/right lower-profile folding arms (carbon-reinforced composite)",
+            "Die-cast aluminum/steel helical folding hinge shafts & spring detent pivot collars",
+            "Integrated landing gear leg skids with embedded PCB dipole/diversity antennas",
+            "Four outrunner brushless propulsion motors (anodized slotted bells, curved N48 magnets)",
+            "High-fill copper-wound multi-pole motor stators & miniature ball bearings",
+            "Tri-wire braided silicone motor phase leads routed through hollow hinge channels",
+            "Arm-to-frame M2.0 Torx T6/T8 hardened stainless hinge bolts (8x)"
+          ]
+        },
+        {
+          "layer_name": "three_axis_gimbal_camera_module",
+          "axis": "-Y",
+          "order": 3,
+          "parts": [
+            "CNC anodized Al/Mg camera housing shell with twist-on removable ND/UV lens bezel",
+            "Multi-element miniature glass prime lens barrel (4/3 or 1/1.3 CMOS aperture group)",
+            "Stacked CMOS image sensor rigid-flex PCB with IR-cut glass filter & copper backing",
+            "Pitch-axis micro brushless gimbal motor (pancake stator/rotor bell) & magnetic encoder",
+            "CNC machined Mg-Al L-shaped pitch-to-roll fork arm bracket",
+            "Roll-axis micro brushless gimbal motor & rear machined counterweight housing",
+            "Machined Mg-Al roll-to-yaw curved gimbal arm shaft",
+            "Yaw-axis vertical brushless gimbal motor & aluminum upper mounting stem",
+            "Tiny T4/Phillips #000 black oxide gimbal assembly screws (12x)"
+          ]
+        },
+        {
+          "layer_name": "gimbal_vibration_damper_and_fpc",
+          "axis": "-Y",
+          "order": 4,
+          "parts": [
+            "Stamped Mg-Al floating gimbal vibration-isolation top plate",
+            "Four hollow-core Shore-30A black silicone rubber anti-jello damping balls",
+            "Ultra-thin serpentine amber Kapton gimbal PTZ signal & power FPC ribbon",
+            "Micro-coaxial shielded high-speed camera MIPI video transmission cable",
+            "Flexible EMI foil tape shielding over gimbal connector lock clip",
+            "Snap-fit matte PC protective rear gimbal arm cover plate"
+          ]
+        },
+        {
+          "layer_name": "top_shell_and_gnss_antenna_deck",
+          "axis": "+Z",
+          "order": 5,
+          "parts": [
+            "Aerodynamic injection-molded matte gray PC/ABS upper canopy shell (ribbed underside)",
+            "Integrated forward intake scoops & rear exhaust thermal louver slots",
+            "Ceramic patch GPS/GLONASS/Galileo active GNSS antenna module",
+            "Stamped copper-nickel RF shield tape & ground plane backing film under top deck",
+            "Front LED arm navigation lightpipes & rear status indicator lens",
+            "Perimeter snap latches & hidden recessed Torx T5/T6 top shell screws"
+          ]
+        },
+        {
+          "layer_name": "vision_obstacle_sensor_pods",
+          "axis": "-Y",
+          "order": 6,
+          "parts": [
+            "Forward binocular fisheye optical vision stereo camera pair (matched Al bracket)",
+            "Rearward binocular obstacle-sensing optical camera pair",
+            "Downward optical-flow stereo vision cameras & infrared ToF depth emitter/receiver",
+            "Protective curved optical acrylic sensor lenses (anti-scratch hard coat)",
+            "Dedicated vision co-processor mini ribbon FPC connectors",
+            "Rubberized lens bezel perimeter dust gaskets",
+            "Thermal silicone pad backing vision sensor bracket to main heatsink"
+          ]
+        },
+        {
+          "layer_name": "thermal_heatsink_fan_and_core_pcb",
+          "axis": "+Z",
+          "order": 7,
+          "parts": [
+            "Die-cast/CNC finned magnesium-aluminum full-deck primary heatsink cover",
+            "Miniature high-RPM centrifugal internal cooling fan & shroud duct",
+            "High-density 12-layer matte-green/black ENIG flight-controller mainboard PCB",
+            "Video/ISP SoC, flight MCU, eMMC/microSD slot & USB-C port with RF shields",
+            "Vibration-isolated dual-redundant IMU (gyro + accelerometer) daughterboard on foam pad",
+            "Barometric pressure altitude sensor with foam acoustic baffle",
+            "Phase-change thermal putty / silicone thermal gap pads (1.0mm–2.0mm)",
+            "Fine micro-coaxial RF jumpers connecting diversity antennas to video-link shield"
+          ]
+        },
+        {
+          "layer_name": "esc_board_and_magnesium_chassis",
+          "axis": "-Z",
+          "order": 8,
+          "parts": [
+            "High-current 4-in-1 brushless ESC power distribution PCB (2oz copper, SAC305)",
+            "24x power MOSFET array with large bulk low-ESR smoothing capacitors",
+            "Heavy molded gold-plated multi-pin battery terminal header block",
+            "Structural cast magnesium-alloy central core skeleton frame (ribbed torsion spine)",
+            "Integrated molded landing-arm pivot mounting gussets & threaded bosses",
+            "Internal thermal silicone pad transferring ESC MOSFET heat to core skeleton",
+            "Torx T6 structural core screws clamping ESC to skeleton (6x–8x)"
+          ]
+        },
+        {
+          "layer_name": "flight_battery_pack_and_bottom_plate",
+          "axis": "+Y",
+          "order": 9,
+          "parts": [
+            "Slide-in intelligent flight battery outer casing (matte PC/ABS, twin side squeeze latches)",
+            "4S1P high-voltage Li-Po pouch cell pack (15.4V 5000mAh / 2S 2453mAh Mini class)",
+            "Internal battery smart-BMS PCB (SOC LED bar, storage auto-discharge IC, NTC probe)",
+            "Injection-molded polycarbonate lower belly shell with downward sensor bezels",
+            "Bottom auxiliary LED landing spotlight module & Fresnel lens",
+            "Perforated cooling exhaust vent screen & serial barcode label"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Aerodynamic ribbed PC/ABS canopy underside, hollow composite folding arm webs, ribbed magnesium core skeleton",
+        "metal_midframe": "Cast magnesium-alloy central torsion skeleton, CNC Mg-Al 3-axis gimbal forks, finned die-cast heatsink deck",
+        "fasteners_and_seals": "M1.6-M2.0 Torx T4/T5/T6 black-oxide screws, wavy washers, Shore-30A damping balls, vision lens dust gaskets",
+        "pcb_or_gear_train": "12-layer FC mainboard + isolated IMU + 4-in-1 ESC MOSFET board + 7 brushless motors (4 propulsion + 3 gimbal) + stereo vision pods",
+        "fpc_harness_linkages": "Serpentine amber Kapton gimbal PTZ FPC, micro-coaxial MIPI video cable, diversity antenna coaxes, helical folding arm hinges"
+      },
+      "estimated_part_count": 63,
+      "source_origin": "engineering_teardown_synthesis_v4"
+    },
+    "cinema_prime_lens": {
+      "category": "Multi-Element Cinema / Mirrorless Prime Lens (50mm T1.5 class)",
+      "aliases": [
+        "cinema prime lens",
+        "multi-element cinema / mirrorless prime lens (50mm t1.5 class)"
+      ],
+      "typical_envelope_mm": [
+        95,
+        95,
+        118
+      ],
+      "recommended_style": "white_ghost_radial",
+      "primary_axes": [
+        "-Y (front bezel, 95mm matte box ring & front optical group)",
+        "+Y (rear optical group, iris box, flange shims & camera mount)",
+        "±X/±Z (radial 0.8 MOD gears, eccentric collimation collars & lock screws)"
+      ],
+      "strata": [
+        {
+          "layer_name": "front_bezel_and_matte_box_ring",
+          "axis": "-Y",
+          "order": 1,
+          "parts": [
+            "CNC anodized Al 6061 95mm clamp-on matte-box front outer diameter ring",
+            "Internal stepped anti-reflection micro-baffle grooves (ultra-matte black anodize)",
+            "Threaded 86mm front filter ring carrier (brass/aluminum fine-pitch thread)",
+            "Engraved focal-length/T-stop silk-screened cosmetic front name ring (yellow/white infill)",
+            "Snap-in rubberized front protective lens cap lip ring",
+            "Front radial M1.6/M2.0 recessed spanner retainer ring & set screws"
+          ]
+        },
+        {
+          "layer_name": "front_optical_group_cell",
+          "axis": "-Y",
+          "order": 2,
+          "parts": [
+            "Large front convex meniscus element (ED/lanthanum crown glass, green/magenta AR multicoat)",
+            "Edge-blackened second biconcave flint dispersion glass element",
+            "Machined matte-black anodized aluminum front lens carrier sub-cell",
+            "Optical-grade turned brass/aluminum inter-element spacer rings (2x)",
+            "Cemented front doublet optical group (precision optical balsam bond)",
+            "Threaded scalloped brass spanner retainer ring locking glass elements",
+            "Internal knife-edge stray-light aperture baffle disk",
+            "Front silicone weather-resistance perimeter O-ring seal"
+          ]
+        },
+        {
+          "layer_name": "outer_barrel_and_08mod_gear_rings",
+          "axis": "-Y",
+          "order": 3,
+          "parts": [
+            "CNC hard-anodized Al 6061-T6 outer fixed front sleeve barrel (laser-engraved witness marks)",
+            "CNC machined 270-degree throw focus ring with integrated 0.8 MOD (32-pitch) gear teeth",
+            "Luminous fluorescent dual-scale focus distance markings (feet & meters inlay)",
+            "De-clicked stepless aperture iris ring with integrated 0.8 MOD gear teeth",
+            "Outer fixed rear grip barrel sleeve (micro-ribbed anodized tactile band)",
+            "Brass radial sliding coupling key screws linking outer ring to inner helicoid (3x)",
+            "Stainless rotation end-stop pin bolts with damped POM bumper sleeves"
+          ]
+        },
+        {
+          "layer_name": "multi_start_brass_helicoid_core",
+          "axis": "-Y",
+          "order": 4,
+          "parts": [
+            "CNC precision-cut outer female multi-start aluminum helicoid ring (hard-anodized)",
+            "CNC precision-cut inner male multi-start brass helicoid barrel (self-lubricating match)",
+            "High-viscosity synthetic optical damping grease film in helical thread flanks",
+            "Dual precision-ground hardened steel straight-key guide bars (anti-rotation linear slide)",
+            "Slotted brass guide-rail mounting blocks with dowel alignment pins",
+            "Milled internal helical linear cam sleeve (internal floating-element compensation)",
+            "PTFE friction-control wear bands & retaining wave washer"
+          ]
+        },
+        {
+          "layer_name": "iris_aperture_box_and_blades",
+          "axis": "+Y",
+          "order": 5,
+          "parts": [
+            "CNC matte-black anodized aperture box housing cage (light-tight labyrinth rim)",
+            "Rotating curved cam-slot iris actuator ring with brass follower pin",
+            "Eleven precision-stamped spring-steel aperture blades (matte black carbon coating)",
+            "Two-pin riveted stainless pivot & guide studs on each aperture blade",
+            "Upper stationary pivot-hole blade carrier plate (blackened brass)",
+            "Stepless silky damping grease ring track / removable detent click ball & spring",
+            "Internal axial actuator linkage rod connecting outer iris ring to cam slot",
+            "Recessed M1.4 black-oxide chassis retention screws (6x)"
+          ]
+        },
+        {
+          "layer_name": "inner_floating_and_rear_optical_groups",
+          "axis": "+Y",
+          "order": 6,
+          "parts": [
+            "Middle positive triplet / cemented aspheric optical group (blackened ground edges)",
+            "Inner floating focus-compensation doublet element in brass/Al sub-barrel",
+            "Rear negative field-flattener convex/concave glass elements (2x)",
+            "Machined black-anodized stepped optical spacer tubes with internal threads",
+            "Rear threaded retaining ring with opposing spanner wrench slots",
+            "Fixed rectangular/oval rear stray-light flare baffle mask",
+            "Protective rear element recessed bevel collar"
+          ]
+        },
+        {
+          "layer_name": "eccentric_collars_and_weather_seals",
+          "axis": "±X",
+          "order": 7,
+          "parts": [
+            "Three radial eccentric optical-centering brass adjustment collars (120-deg spacing)",
+            "Hardened cone-point hex locking grub screws (M2.0, nylon patch thread lock)",
+            "Low-friction EPDM dust & moisture dynamic lip wipers between moving rings",
+            "Internal fine-weave flocking velvet light-absorption strips lining barrel bores",
+            "Precision witness-alignment scribe plates for factory reassembly",
+            "Internal brass tension spring ring preventing axial barrel play"
+          ]
+        },
+        {
+          "layer_name": "flange_shims_and_camera_mount",
+          "axis": "+Y",
+          "order": 8,
+          "parts": [
+            "Color-coded stainless/brass flange-focal-distance calibration shims (0.01mm–0.10mm stack)",
+            "Precision CNC stainless-steel (SUS304/316) PL or E-mount bayonet flange",
+            "Hardened index locking notch pin & orientation red alignment dot insert",
+            "Optional Cooke /i or electronic metadata pogo-pin gold contact block & tiny flex PCB",
+            "Perimeter rear-mount weather-sealing silicone gasket lip ring",
+            "High-tensile M2.5/M3.0 stainless flat-head mount retention screws (6x–8x)"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Anti-reflection knife-edge micro-baffle grooves, flocking strips, stepped light-trap rings",
+        "metal_midframe": "CNC Al 6061-T6 outer barrels, machined multi-start brass helicoid, black-anodized optical sub-cells, SUS316 mount flange",
+        "fasteners_and_seals": "Color-coded flange shims, eccentric brass collimation collars, M1.4-M3.0 black-oxide/stainless screws, dynamic EPDM lip wipers, silicone O-rings",
+        "pcb_or_gear_train": "0.8 MOD cine gear rings, 11-blade carbon-coated circular iris mechanism, multi-start helicoid & dual straight-key guide bars (plus optional /i metadata FPC)",
+        "fpc_harness_linkages": "Axial iris actuator linkage rod, helical floating-element cam follower, brass radial coupling keys, optional pogo-contact metadata flex"
+      },
+      "estimated_part_count": 55,
+      "source_origin": "engineering_teardown_synthesis_v4"
+    },
+    "robot_vacuum_lidar": {
+      "category": "LiDAR Autonomous Robot Vacuum Cleaner",
+      "aliases": [
+        "robot vacuum lidar",
+        "lidar autonomous robot vacuum cleaner"
+      ],
+      "typical_envelope_mm": [
+        350,
+        353,
+        96.5
+      ],
+      "recommended_style": "surgical_pure_white",
+      "primary_axes": [
+        "+Z (LDS LiDAR turret, top hinged lid, mainboard & internal deck)",
+        "-Z (bottom plate, cliff sensors, floating brush deck, drive wheels & mop)",
+        "-Y (spring-loaded front bumper, IR wall sensor & 3D obstacle bar)",
+        "+Y (dustbin, pleated HEPA filter, water tank & centrifugal suction blower)"
+      ],
+      "strata": [
+        {
+          "layer_name": "lds_lidar_turret_module",
+          "axis": "+Z",
+          "order": 1,
+          "parts": [
+            "Raised domed protective turret roof cap (textured PC/ABS with microswitch bumper spring)",
+            "Curved optical-clear IR bandpass ring window shielding laser path",
+            "Rotating precision-balanced optical scanner barrel (laser diode + collimating lens)",
+            "Photodiode receiver array with focused receiver mirror optics",
+            "Inductive wireless power & optical data slip-ring coil pair (contactless rotation)",
+            "Mini brushed/brushless belt-drive turret motor & molded rubber O-ring drive belt",
+            "Small LDS controller PCB (green ENIG, SAC305) & miniature deep-groove ball bearing",
+            "M2.0 Phillips turret mounting screws & rubber vibration grommets (4x)"
+          ]
+        },
+        {
+          "layer_name": "top_cover_bumper_and_button_ui",
+          "axis": "+Z",
+          "order": 2,
+          "parts": [
+            "Gloss/matte circular upper chassis lid deck (ribbed underside ABS)",
+            "Hinged flip-up dustbin service hatch with hidden torsion pin & magnetic latch",
+            "Control button trio fascia (Power/Dock/Spot, capacitive or tactile silicone domes)",
+            "Status LED translucent diffused lightpipe ring",
+            "Inner molded foam dust seal framing turret deck cutout",
+            "Upper speaker acoustic aperture grille & magnetic top-lid sensor tab",
+            "Perimeter recessed Phillips #1 structural screws under trim caps (6x)"
+          ]
+        },
+        {
+          "layer_name": "front_bumper_and_obstacle_sensors",
+          "axis": "-Y",
+          "order": 3,
+          "parts": [
+            "180-degree curved spring-loaded front impact bumper shell (matte PC/ABS)",
+            "Over-molded Shore-55A dark-gray TPE soft bumper collision skirt strip",
+            "Smoked IR-transparent polycarbonate forward sensor window bar",
+            "Dual-line structured-light laser / RGB AI obstacle-avoidance front camera module",
+            "Left/right mechanical spring-arm bumper impact microswitches (2x)",
+            "Side-facing IR wall-following proximity sensor PCB behind clear bezel",
+            "Front brass/stainless spring-loaded auto-dock charging contact strip pads (2x)"
+          ]
+        },
+        {
+          "layer_name": "dustbin_filter_and_water_tank",
+          "axis": "+Y",
+          "order": 4,
+          "parts": [
+            "Translucent smoky-gray PC clip-out dustbin cartridge with internal deflection baffles",
+            "Snap-hinged dustbin clean-out lid door & integrated fine nylon pre-filter mesh",
+            "Washable pleated E11/HEPA exhaust cartridge filter inside TPE perimeter seal frame",
+            "Magnetic Hall-effect dustbin-presence detection magnet slug",
+            "Removable slim rear electronic water reservoir tank (transparent PCTG/PP)",
+            "Micro-diaphragm peristaltic/piezo water pump & silicone nozzle distribution manifold",
+            "Spring-loaded tank seal check-valve silicone grommet & bottom refill plug"
+          ]
+        },
+        {
+          "layer_name": "centrifugal_blower_fan_and_duct",
+          "axis": "+Y",
+          "order": 5,
+          "parts": [
+            "Compact high-RPM brushless DC centrifugal suction blower fan (5000–10000 Pa class)",
+            "Glass-filled PA impeller & sealed die-cast/composite scroll volute casing",
+            "Acoustic EPDM molded isolation jacket wrapping fan housing",
+            "Curved internal exhaust air-duct plenum with open-cell acoustic damping foam",
+            "Silicone square bellows gasket sealing dustbin outlet to fan intake",
+            "PWM speed-control 4-wire silicone harness & JST-PH locking plug"
+          ]
+        },
+        {
+          "layer_name": "main_pcb_battery_and_wire_harness",
+          "axis": "+Z",
+          "order": 6,
+          "parts": [
+            "Arc-contoured 6-layer main motherboard PCB (green/blue ENIG, SAC305)",
+            "Quad-core ARM SLAM processor, Wi-Fi/BT RF shield can, IMU gyro IC & motor drivers",
+            "Clustered color-coded polarized JST locking headers around PCB perimeter",
+            "4S2P 18650 Li-ion cylindrical battery pack (14.4V 5200mAh, blue PVC wrap & BMS tab)",
+            "Molded battery bay retention strap bracket & vibration-isolation foam cushion",
+            "Audio voice-prompt compact rectangular speaker box (enclosed resonance chamber)",
+            "Color-coded routed internal wire harness secured in molded cable guide channels",
+            "M2.5 Phillips PCB mounting standoffs & brass ground clip (8x)"
+          ]
+        },
+        {
+          "layer_name": "mid_chassis_and_drive_wheel_modules",
+          "axis": "-Z",
+          "order": 7,
+          "parts": [
+            "Primary structural chassis tub (heavily ribbed glass-filled ABS/PP tub)",
+            "Left/right independent spring-suspended drive wheel module pods (2x)",
+            "Internal brushed DC motor + multi-stage planetary/worm gearboxes inside wheel pods",
+            "Hall-effect optical quadrature wheel odometer encoder disks & sensor PCBs",
+            "High-grip Shore-60A vulcanized rubber chevron-tread wheel tires (deep lugs)",
+            "Heavy-gauge coil suspension springs enabling 20mm threshold climbing travel",
+            "Front omnidirectional swivel caster wheel (two-tone hard POM/soft TPE roller & steel pin)"
+          ]
+        },
+        {
+          "layer_name": "floating_dual_roller_main_brush_deck",
+          "axis": "-Z",
+          "order": 8,
+          "parts": [
+            "Floating articulated dual-roller brush cage housing (hinged vertical float suspension)",
+            "Counter-rotating red & gray Shore-70A silicone rubber finned roller brushes (2x)",
+            "Quick-detach side end-bearings with anti-tangle hair-guide grooves",
+            "Quick-release snap-in stainless steel wire guard & suction lip squeegee blade",
+            "Brush-deck DC drive motor + dual spur/belt reduction gearbox with stall detection",
+            "Flexible corrugated EPDM accordion transition duct linking deck to dustbin",
+            "Recessed Phillips M3 retention screws clamping deck pod (5x)"
+          ]
+        },
+        {
+          "layer_name": "bottom_plate_side_brush_and_cliff_sensors",
+          "axis": "-Z",
+          "order": 9,
+          "parts": [
+            "Flat ribbed bottom armored service cover plate (matte dark gray ABS)",
+            "Six modular IR optical cliff sensors (TX LED + RX phototransistor behind clear lens)",
+            "Ultrasonic piezoelectric carpet-detection transducer module",
+            "Side-sweeping 3/5-arm elastomer bristle brush + M3 retention screw",
+            "Side-brush sealed micro DC worm-gear drive motor pod",
+            "Rear detachable sonic-vibrating microfiber mop pad plate & hook-and-loop backing",
+            "Perimeter captive bottom-plate Phillips #1 screws (10x–12x)"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Heavily ribbed structural chassis tub, molded internal wire routing channels, dustbin deflection baffles, ribbed bottom cover",
+        "metal_midframe": "Stainless steel spring-loaded dock contacts, brush guard wires, turret ball bearing, hardened steel caster axle",
+        "fasteners_and_seals": "Perimeter M2-M3 Phillips screws (20x+), EPDM fan jacket, corrugated suction bellows, silicone tank check-valve & HEPA frame seal",
+        "pcb_or_gear_train": "Arc SLAM mainboard with RF shields, LDS spinning optical engine, centrifugal blower fan, wheel planetary/worm gearboxes, brush gearbox",
+        "fpc_harness_linkages": "Color-coded polarized JST wire harnesses, optical/inductive contactless turret slip-ring, suspension spring wheel pods, floating brush deck"
+      },
+      "estimated_part_count": 64,
+      "source_origin": "engineering_teardown_synthesis_v4"
+    },
+    "sonic_electric_toothbrush": {
+      "category": "Sonic Magnetic-Levitation Electric Toothbrush",
+      "aliases": [
+        "sonic electric toothbrush",
+        "sonic magnetic-levitation electric toothbrush"
+      ],
+      "typical_envelope_mm": [
+        28,
+        31,
+        252
+      ],
+      "recommended_style": "white_ghost_radial",
+      "primary_axes": [
+        "+Z (replaceable brush head, metal actuator shaft & waterproof lip seal)",
+        "-Z (internal chassis spine, linear motor, Li-ion cell, inductive coil & base cap)",
+        "-Y (power/mode button membrane, LED icon mask & pressure-sensor indicator)"
+      ],
+      "strata": [
+        {
+          "layer_name": "replaceable_brush_head_assembly",
+          "axis": "+Z",
+          "order": 1,
+          "parts": [
+            "Tapered medical-grade PP/ABS brush head neck shell (ultrasonically welded seam)",
+            "Tufted contoured DuPont nylon 612 filament bristle clusters (reminder dye tips)",
+            "Stamped nickel-silver anchor staple strips retaining bristle tufts",
+            "Internal damped POM/stainless push-fit socket sleeve mating to D-flat shaft",
+            "Color-coded silicone identification ring at neck base (snap groove)",
+            "Optional integrated NFC usage-tracking RFID coil sticker tag inside base cavity"
+          ]
+        },
+        {
+          "layer_name": "shaft_boot_seal_and_bezel_collar",
+          "axis": "+Z",
+          "order": 2,
+          "parts": [
+            "Machined/brushed SUS304 stainless steel stepped upper trim bezel ring",
+            "Multi-ribbed dynamic flexing silicone/EPDM waterproof shaft-boot lip seal (IPX7)",
+            "Internal stainless steel retaining ferrule crimping boot against body neck",
+            "Top elastomer O-ring sealing bezel collar against outer shell recess",
+            "Anti-wear PTFE bushing guide sleeve surrounding exiting actuator shaft",
+            "Conical internal splash-deflector flange preventing toothpaste slurry ingress",
+            "D-flat precision-turned SUS316 output actuator shaft tip"
+          ]
+        },
+        {
+          "layer_name": "outer_handle_shell_and_ui_fascia",
+          "axis": "-Y",
+          "order": 3,
+          "parts": [
+            "Ergonomic cylindrical/oval outer housing tube (matte soft-touch coated ABS/PC)",
+            "Co-molded micro-textured TPE non-slip rear grip strip",
+            "Flush laser-etched mode/status micro-perforated faceplate mask",
+            "Tactile sealed silicone rubber power & intensity button membrane pad",
+            "Opaque-walled molded light-guide divider frame preventing LED bleed",
+            "Translucent frosted acrylic bottom glowing pressure-alert halo ring",
+            "Internal longitudinal alignment rails locking spine straight inside shell"
+          ]
+        },
+        {
+          "layer_name": "resonant_magnetic_linear_motor",
+          "axis": "+Z",
+          "order": 4,
+          "parts": [
+            "Forged/machined SUS316 central vibrating actuator shaft (keyed flat)",
+            "Stamped high-grade spring-steel resonant torsion leaf bars / flexures (250-260 Hz tuned)",
+            "Rigid cast-aluminum/zinc precision motor reaction block housing",
+            "Twin opposing sintered N52 neodymium bar permanent magnets bonded to shaft arm",
+            "Laminated silicon-steel E-core electromagnetic stator pole stack",
+            "Twin fine-gauge enameled copper split drive coils on molded nylon bobbins",
+            "Non-magnetic brass/stainless calibrated air-gap spacer shims (0.3mm precision)",
+            "Thread-locked M2.0/M2.5 Torx/Phillips stainless motor clamping screws (4x)"
+          ]
+        },
+        {
+          "layer_name": "control_pcb_hbridge_and_sensors",
+          "axis": "-Y",
+          "order": 5,
+          "parts": [
+            "Long narrow 2-layer/4-layer conformal-coated PCB (green ENIG, SAC305)",
+            "H-bridge discrete MOSFET/transistor inverter stage driving 260 Hz alternating coil pulse",
+            "Ultra-low-power ARM/MCU microcontroller IC (Quadpacer timer & mode logic)",
+            "Side-actuated tactile micro-switch domes & white/amber/red SMD status LEDs",
+            "Hall-effect / strain-gauge brushing pressure sensor (detects excess shaft deflection)",
+            "NFC reader coil antenna loop (for brush-head wear tracking)",
+            "Rigid tin-plated nickel bus pins connecting coil leads & battery terminals"
+          ]
+        },
+        {
+          "layer_name": "internal_skeleton_and_liion_cell",
+          "axis": "-Z",
+          "order": 6,
+          "parts": [
+            "Injection-molded ribbed PA66-GF30/PC internal chassis spine carrier sled",
+            "Side snap-tab retention hooks & axial foam bumper rings damping vibration",
+            "Single cylindrical 14500/18500 Li-ion rechargeable battery cell (3.7V 800-1000mAh)",
+            "Spot-welded nickel-plated steel battery tab leads with Kapton insulation wrap",
+            "NTC thermistor pad taped directly against battery cell skin",
+            "Molded battery cradle divider separating cell from PCB solder tails"
+          ]
+        },
+        {
+          "layer_name": "inductive_charge_coil_and_base_cap",
+          "axis": "-Z",
+          "order": 7,
+          "parts": [
+            "Secondary wireless inductive pickup coil (fine litz/enameled copper windings)",
+            "Cylindrical sintered Mn-Zn ferrite core rod centering charging field (~100 kHz)",
+            "Molded bobbin coil cup seated inside base of internal chassis spine",
+            "Radial Shore-60A silicone waterproof O-ring gasket sealing bottom end-cap",
+            "Snap-fit / ultrasonically sealed circular ABS bottom end-cap disk",
+            "Laser-etched regulatory specs, IPX7 icon & centered charging socket dimple",
+            "Micro-silicone perimeter foot bead (optional upright drainage notches)"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Ribbed PA66-GF30 internal chassis spine sled, internal shell alignment rails, opaque LED light-guide divider frame",
+        "metal_midframe": "SUS316 actuator shaft, stamped spring-steel resonant torsion leaf bars, cast Al/zinc motor reaction block, SUS304 upper bezel",
+        "fasteners_and_seals": "Multi-ribbed dynamic IPX7 silicone shaft boot, stainless retaining ferrule, radial base O-ring, thread-locked M2.0/M2.5 motor screws",
+        "pcb_or_gear_train": "Magnetic linear resonant actuator (N52 magnets + laminated E-core + copper coils tuned to 260 Hz) + H-bridge conformal-coated MCU PCB",
+        "fpc_harness_linkages": "Spot-welded nickel battery tabs, rigid coil-to-PCB pin headers, Kapton insulation wraps, pressure-deflection sensor linkage"
+      },
+      "estimated_part_count": 48,
+      "source_origin": "engineering_teardown_synthesis_v4"
+    },
+    "portable_power_station": {
+      "category": "High-Capacity LiFePO4 Portable Power Station (1000Wh class)",
+      "aliases": [
+        "portable power station",
+        "high-capacity lifepo4 portable power station (1000wh class)"
+      ],
+      "typical_envelope_mm": [
+        400,
+        211,
+        281
+      ],
+      "recommended_style": "warm_editorial_gradient",
+      "primary_axes": [
+        "+Z (integrated twin carry-handle top lid & upper HV electronics bay)",
+        "-Z (16S LiFePO4 prismatic cell stack, structural tub & rubber feet)",
+        "-Y (front AC/DC/USB-PD port fascia & color LCD status monitor)",
+        "+Y (rear AC/solar XT60 charging input bay & overload breakers)",
+        "±X (intake/exhaust perforated fan grilles & impact-ribbed side shells)"
+      ],
+      "strata": [
+        {
+          "layer_name": "top_lid_and_carry_handle_shell",
+          "axis": "+Z",
+          "order": 1,
+          "parts": [
+            "Heavy-wall flame-retardant UL94 V-0 PC/ABS molded top cover & twin carry handles",
+            "Internal molded longitudinal grip reinforcing ribs & hollow tube stiffening webs",
+            "Recessed top flat wireless-charging/tray pad with matte TPE anti-slip mat",
+            "Upper ambient lightbar diffuser strip / decorative bevel trim",
+            "Snap-fit fastener cover plugs concealing deep recessed bolt wells",
+            "M4/M5 Torx T20/T25 high-strength machine screws locking lid to frame (6x–8x)"
+          ]
+        },
+        {
+          "layer_name": "front_io_fascia_and_lcd_panel",
+          "axis": "-Y",
+          "order": 2,
+          "parts": [
+            "Molded matte dark-charcoal PC/ABS front bezel fascia with port legend silkscreen",
+            "High-contrast IPS/VA color LCD telemetry panel behind scratch-proof acrylic lens",
+            "Four to six NEMA 5-15R / Schuko AC output socket modules (brass contacts, safety shutters)",
+            "USB-C PD 100W/140W & USB-A QC3.0 port array soldered behind rectangular cutouts",
+            "12V regulated automotive cigarette-lighter socket & DC5521 barrel jacks with rubber flaps",
+            "Backlit tactile silicone power / AC-enable / DC-enable pushbuttons",
+            "LED utility bar light diffuser strip & aluminum reflector strip",
+            "Dedicated display/UI button driver daughterboard connected via flat ribbon cable"
+          ]
+        },
+        {
+          "layer_name": "rear_input_panel_and_side_grilles",
+          "axis": "±X",
+          "order": 3,
+          "parts": [
+            "Left/right ribbed impact-resistant UL94 V-0 PC/ABS side housing panels",
+            "Hex/slotted intake & exhaust ventilation louver grilles with fine dust screens",
+            "Rear hinged protective rubber/PC charging-port flap door",
+            "AC rapid-charge IEC C14/proprietary input socket & resettable thermal overload breaker",
+            "High-current XT60 solar PV / car-charge DC input connector block",
+            "Parallel expansion battery multi-pin heavy-duty connector housing",
+            "EPDM foam vibration & acoustic perimeter gaskets along side panel seams"
+          ]
+        },
+        {
+          "layer_name": "cooling_fans_and_air_baffle_ducts",
+          "axis": "±X",
+          "order": 4,
+          "parts": [
+            "Dual/quad high-static-pressure 80mm/92mm ball-bearing PWM axial cooling fans",
+            "Injection-molded ABS airflow tunnel baffle directing intake across heatsinks",
+            "Staggered extruded aluminum fin-stack heatsink shrouds creating sealed wind-tunnel",
+            "Foam sealing strips closing bypass air gaps between chassis & heatsink tops",
+            "Fan wire guards / stamped steel finger grilles",
+            "Thermistor feedback harness routing fan tach/PWM plugs to inverter board"
+          ]
+        },
+        {
+          "layer_name": "bidirectional_inverter_and_pfc_board",
+          "axis": "+Z",
+          "order": 5,
+          "parts": [
+            "Double-sided heavy-copper (2-3oz) conformal-coated bidirectional inverter & PFC PCB",
+            "High-frequency planar/ferrite-core switching power transformers (yellow Mylar tape)",
+            "Primary 400V DC bus high-voltage electrolytic capacitor bank (large radial cans, glued)",
+            "Arrays of TO-247/TO-220 IGBTs & SiC/MOSFETs bolted to massive extruded Al heatsinks",
+            "High-current toroidal PFC boost & pure-sine-wave output filter inductors (potted cores)",
+            "AC bypass/transfer relays (30A sealed box relays) & MOV surge arrestors",
+            "Clear polycarbonate HV dielectric creepage barrier shield sheets",
+            "Heavy ceramic cartridge AC fuses (spring-clip mounted) & current-sense shunts",
+            "Insulated M3/M4 screws with spring washers fastening TO-247 devices & PCB standoffs"
+          ]
+        },
+        {
+          "layer_name": "mppt_dcdc_usb_pd_daughterboard",
+          "axis": "-Y",
+          "order": 6,
+          "parts": [
+            "Dedicated MPPT solar buck/boost charge controller PCB (500W class, green ENIG)",
+            "Shielded SMD power inductors & synchronous MOSFET rectification stage",
+            "Isolated 48V-to-12V/5V DC-DC converter board powering car socket & USB hub",
+            "Multi-port GaN/high-density USB-C PD 3.1 controller sub-PCB with aluminum heat plate",
+            "Thermal silicone gap pads (2.0mm) bridging DC-DC inductors to metal bracket",
+            "Flat multi-pin FFC/JST signal ribbon cables linking front fascia & main inverter",
+            "Heavy crimped 10AWG-12AWG silicone DC interconnect cables with ring lugs"
+          ]
+        },
+        {
+          "layer_name": "bms_board_and_hv_busbar_harness",
+          "axis": "+Z",
+          "order": 7,
+          "parts": [
+            "Dedicated smart BMS master/slave PCB (51.2V 16S architecture, conformal coated)",
+            "High-current parallel back-to-back charge/discharge MOSFET bank on copper bar",
+            "Precision manganese-copper low-ohm current-sense shunt bar",
+            "Heavy insulated 6AWG/8AWG flexible silicone main B+/B- bus cables & XT90/ring lugs",
+            "17-pin voltage-balance tap wiring harness bundled in braided PET sleeve",
+            "4x–6x epoxy-potted NTC thermistors bonded directly onto cell tops/sides",
+            "Internal bolted high-current mega-fuse / pyrofuse carrier block",
+            "Stamped steel electronics shelf divider plate separating pack below from inverter above"
+          ]
+        },
+        {
+          "layer_name": "lifepo4_16s_prismatic_cell_stack",
+          "axis": "-Z",
+          "order": 8,
+          "parts": [
+            "Sixteen prismatic aluminum-cased LiFePO4 cells in 16S1P series (51.2V nominal, 1024-1056Wh)",
+            "Thin fiberglass epoxy (FR4/G10) dielectric insulator sheets sandwiched between every cell",
+            "Laser-welded / bolted flexible laminated copper/aluminum cell interconnect busbars",
+            "Top cell pressure-relief burst-vent protective dielectric strips",
+            "Heavy-gauge stamped steel compression strap bands & aluminum end-plates holding stack",
+            "Bottom & side Shore-45A shock-absorbing silicone foam vibration/drop pads",
+            "Precision molded ABS cell-terminal protective insulating snap cover",
+            "M6 flanged serrated hex lock-nuts securing bolted busbar studs (if bolted variant)"
+          ]
+        },
+        {
+          "layer_name": "structural_lower_tub_and_fasteners",
+          "axis": "-Z",
+          "order": 9,
+          "parts": [
+            "Heavy-wall internally ribbed UL94 V-0 PC/ABS lower drop-proof battery tub shell",
+            "Cross-braced honeycomb floor rib grid resisting 15-20kg static crush load",
+            "Internal galvanized steel chassis tie-bracket cage anchoring cell stack",
+            "Four wide shock-absorbing vulcanized rubber skid-resistant base feet",
+            "Recessed brass heat-set threaded inserts for structural enclosure bolts",
+            "Laser-engraved regulatory UL/CE/UN38.3 rating plate & serial barcode",
+            "Torx T20/T25 high-torque perimeter & base structural screws (12x–16x)"
+          ]
+        }
+      ],
+      "realism_features": {
+        "interior_ribs": "Honeycomb floor rib grid inside UL94 V-0 PC/ABS tub, carry-handle stiffening webs, molded airflow tunnel baffles",
+        "metal_midframe": "Stamped steel electronics shelf divider, steel compression bands/end-plates around 16S cell stack, extruded Al wind-tunnel heatsinks",
+        "fasteners_and_seals": "Torx T20/T25 structural bolts, M6 flanged serrated busbar nuts, FR4/G10 cell insulator sheets, polycarbonate HV creepage barriers, EPDM seam gaskets",
+        "pcb_or_gear_train": "Bidirectional 1800W inverter/PFC board (400V caps, planar transformers, IGBTs, relays), MPPT solar board, GaN USB-PD hub, 16S LiFePO4 smart BMS",
+        "fpc_harness_linkages": "6AWG/8AWG B+/B- silicone cables with ring lugs, 17-pin sleeved BMS balance loom, multi-pin FFC LCD ribbon, dual/quad PWM cooling fans"
+      },
+      "estimated_part_count": 66,
+      "source_origin": "engineering_teardown_synthesis_v4"
+    }
+  }
+}

@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20%E6%A0%87%E5%87%86%E5%BA%93-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20%E5%B7%B2%E5%AE%9E%E6%B5%8B-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v3.4.0](https://img.shields.io/badge/Release-v3.4.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v4.0.0](https://img.shields.io/badge/Release-v4.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v3.4.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
+[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v4.0.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,24 @@
 
 ---
 
-## 🔩 `v3.4.0` 全新进化：真实 3D ISO 内螺纹 × Torx 梅花精工微细节 × 反肥皂盒锐利雕塑造型 × 8 套 AgX 校准 `60-25-12-3` CMF 体系
+## 💥 `v4.0.0` 全新进化：大师级复杂产品爆炸图引擎 × 三大 AgX 影棚风格 × 24 类大众产品内部架构库
+
+基于 **IMA 设计竞赛知识库 25 份逐图核验的产品爆炸图**（识别并纠正 5 处标题错配）与 **10 类大众产品完整拆解 BOM 架构**，固化商业作品集级多层复杂爆炸图标准，确保任意产品拆解都具备强视觉冲击力与真实工程细节：
+- **24 类通用产品内部架构库与审计 CLI**（[`assets/universal_product_exploded_architectures.json`](product-ecad-mcad-studio/assets/universal_product_exploded_architectures.json) + [`references/universal-product-exploded-architectures.md`](product-ecad-mcad-studio/references/universal-product-exploded-architectures.md) + [`scripts/exploded_blueprint.py`](product-ecad-mcad-studio/scripts/exploded_blueprint.py) + **第 24 张经验卡** [`master-complex-exploded-views.md`](product-ecad-mcad-studio/assets/experience_cards/master-complex-exploded-views.md)，`311/350` tokens）：
+  - 强制复杂度门禁：**`≥ 6` 拆解分层**、**`≥ 42` 真实零件**、**`0` 可见裸方块**、**`show_trace_lines=False`**（25 张参考图无一使用杂乱虚线），强制包含五大真实结构特征（`interior_ribs`、`metal_midframe`、`fasteners_and_seals`、`pcb_or_gear_train`、`fpc_harness_linkages`）。
+- **高复杂度 `bmesh` 构件库与三大 AgX 影棚预设**（[`scripts/3d_scripts/complex_exploded_kit.py`](product-ecad-mcad-studio/scripts/3d_scripts/complex_exploded_kit.py) + 升级版 [`scripts/3d_scripts/exploded_view_engine.py`](product-ecad-mcad-studio/scripts/3d_scripts/exploded_view_engine.py)）：
+  - **`surgical_pure_white`**：Cycles `Is Camera Ray` 纯白 `#FFFFFF`（`Strength=32.0` 抗 AgX 压灰）、高对比 HDRI + 不可见黑旗吸光卡、紧密 38° 对角多米诺堆叠（`tight_editorial`）。
+  - **`warm_editorial_gradient`**：暖灰棕（`#9C8B7D`）→ 珍珠白（`#EFEAE5`）无缝对角渐变影棚、纵向分层 + 对称 `±X` 中空带筋曲面双壳剥离。
+  - **`white_ghost_radial`**：纯白 `#FFFFFF` + Cycles `is_shadow_catcher=True` 柔和接触阴影地板 + Fresnel 清漆透明幽灵外壳 + 四轮径向刹车盘/卡钳/轮胎/轮毂拆解。
+- **三套旗舰 Blender 5.3.1 Cycles 实测对比（`3 / 3 视觉质检 PASS`，历经 R1 → R4 严格复审）**：
+
+| `surgical_pure_white`：紧凑数码相机（`88` 网格 / `9` 层） | `warm_editorial_gradient`：无刷锂电钻（`117` 网格 / `8` 层） | `white_ghost_radial`：性能电动轿跑（`100` 网格 / `7` 层） |
+| :---: | :---: | :---: |
+| ![v4.0.0 紧凑数码相机纯白爆炸图](docs/images/v4_0/camera_surgical_white_exploded.png) | ![v4.0.0 无刷电钻暖渐变爆炸图](docs/images/v4_0/drill_warm_gradient_exploded.png) | ![v4.0.0 电动轿跑幽灵外壳爆炸图](docs/images/v4_0/ev_ghost_radial_exploded.png) |
+
+---
+
+## 🔩 同步包含 `v3.4.0`：真实 3D ISO 内螺纹 × Torx 梅花精工微细节 × 反肥皂盒锐利雕塑造型 × 8 套 AgX 校准 `60-25-12-3` CMF 体系
 
 针对“螺丝孔洞无内螺纹、小部件细节不足、整体造型偏圆润、配色集成度一般”的痛点，系统融合 **IMA 共享知识库 8 份获奖竞赛展板**、**ISO 261/262/68-1 / ISO 10664 / ISO 14581 / DIN 912 / DIN 76-1 标准**、**开源 3D 参数化模型库（`BOSL2`、`bd_warehouse`、`FreeCAD_FastenersWB`）**与 **Leica / Teenage Engineering / B&O / Sony / Braun / Nothing 设计语言**：
 - **真实 3D ISO 60° 内部母螺纹与 Torx T10 精密紧固件**（[`references/precision-micro-details-and-threaded-fasteners.md`](product-ecad-mcad-studio/references/precision-micro-details-and-threaded-fasteners.md) + [`scripts/3d_scripts/precision_detail_kit.py`](product-ecad-mcad-studio/scripts/3d_scripts/precision_detail_kit.py) + **第 22 张经验卡** [`precision-threads-fasteners-and-microdetails.md`](product-ecad-mcad-studio/assets/experience_cards/precision-threads-fasteners-and-microdetails.md)，`328/350` tokens）：
@@ -457,10 +474,10 @@ P6 可追溯成果交付        原生工程 + STEP + GLB；多视角外观 / �
 
 | 验证套件 | 实测结果 | 覆盖重点 |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **140 / 140 通过** | 开放标准 frontmatter（`v3.4.0`）、103 行 / 22.4 KB、28 份参考文档、25 份 JSON（含 `v3.4` CMF/ISO 螺纹/热熔螺母库、DFM/VDI、14 大机械机构、6 级反光率 PBR）、61 张内置精选图库、23 张 Cortico `≤350 token` 经验卡、10 个 `<350` 行 `model_sources` 模块、44 个脚本 `py_compile` 与 `--help` 退出码 `0` |
-| `python -B dev_tests/test_scripts.py` | **31 / 31 通过** | `v3.4.0` ISO 60° 内外螺纹/Torx T10 与 8 套 AgX CMF、`v3.3.0` DFM/VDI/O型圈/EMC CLI、`v3.2.0` 日式设计语法与分解图、`v3.1.0` 专利 CPC 寻源与 14 类机构、`v3.0.0` 机械运动学与 `exploded_view_engine.py`、`v2.1.0` 磨砂颗粒与 6 级反光率、`v2.0.0` 美学/苹果主机/五器物、`v1.6–1.7` 140W GaN Hub、KiCad/PartReel/ambientCG/Poly Haven/`sourcing_hub` 实网流水线 |
+| `python -B dev_tests/validate_skill.py` | **151 / 151 通过** | 开放标准 frontmatter（`v4.0.0`）、103 行 / 22.7 KB、29 份参考文档、26 份 JSON（含 24 类 v4.0 爆炸图架构库与 v3.4 CMF/ISO 螺纹库）、61 张精选图库、24 张 Cortico `≤350 token` 经验卡、10 个 `<350` 行 `model_sources` 模块、49 个脚本 `py_compile` 与 `--help` 退出码 `0` |
+| `python -B dev_tests/test_scripts.py` | **32 / 32 通过** | `v4.0.0` 24 类爆炸图库 / `exploded_blueprint.py` / `complex_exploded_kit.py` / `tight_editorial`、`v3.4.0` ISO 60° 内外螺纹与 Torx T10、`v3.3.0` DFM/VDI/O型圈/EMC CLI、`v3.2.0` 日式分解图、`v3.1.0` 专利 CPC 寻源、`v3.0.0` 机械运动学、`v2.1.0` 6 级反光率、`v2.0.0` 美学/五器物、KiCad/PartReel/ambientCG/Poly Haven/`sourcing_hub` 实网管线 |
 | GitHub Actions CI (`ubuntu-latest`) | **绿色通过** | 每次推送与 PR 自动执行全套校验 |
-| Blender 5.3.1 视觉 QA 实测 | **100% PASS（真实内螺纹 · 锐利切边 · 六向爆炸）** | `v3.4.0` 便携监听解码器 Field DAC（3/3 PASS：孔内真 3D 60° 母螺纹、Torx T10、Leica CMF 与六向爆炸）+ `v3.3.0` IP67 户外音箱（4/4 + 六向 PASS）+ `v3.2.0` 日式水壶/香薰灯（6/6 PASS）+ `v3.1.0` 棘轮/圆规（6/6 PASS）+ `v3.0.0` 自动铅笔/保温杯（6/6 PASS） |
+| Blender 5.3.1 视觉 QA 实测 | **100% PASS（三大风格 · 复杂分层）** | `v4.0.0` 三大商业风格爆炸图（3/3 PASS：相机纯白、电钻暖渐变、电动轿跑幽灵外壳四轮径向）+ `v3.4.0` Field DAC（3/3 PASS）+ `v3.3.0` IP67 音箱（4/4 + 六向 PASS）+ `v3.2.0` 水壶/香薰灯（6/6 PASS）+ `v3.1.0` 棘轮/圆规（6/6 PASS） |
 
 ---
 

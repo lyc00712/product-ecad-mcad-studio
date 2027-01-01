@@ -1,8 +1,21 @@
-# Validation & Verification Report: `product-ecad-mcad-studio` (v3.4.0)
+# Validation & Verification Report: `product-ecad-mcad-studio` (v4.0.0)
 
-- **Skill Package Path**: `product-ecad-mcad-studio/` (`v3.4.0` pure open-standard skill package; `103` lines / `22,428` B `SKILL.md`, `28` references, `23` `<=350`-token Cortico Experience Cards, `61` curated open-licensed gallery images, `25` JSON assets, `44` Python scripts)
+- **Skill Package Path**: `product-ecad-mcad-studio/` (`v4.0.0` pure open-standard skill package; `103` lines / `22,671` B `SKILL.md`, `29` references, `24` `<=350`-token Cortico Experience Cards, `61` curated open-licensed gallery images, `26` JSON assets, `49` Python scripts)
 - **Specification Target**: [Agent Skills Open Specification](https://agentskills.io/specification)
-- **Verification Environment**: Windows 11, Python 3.12, Pillow, Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `v1.2`–`v3.4` = all `pass`)
+- **Verification Environment**: Windows 11, Python 3.12, Pillow, Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `v1.2`–`v4.0` = all `pass`)
+
+## -12. `v4.0.0` Master Complex Exploded-View Engine, 3 AgX Studio Styles & 24-Category Product Architectures Summary
+
+- **3 Parallel Research Tracks**: Visually audited **25 exploded-view diagrams** in IMA KB `ima_kb_zDBfVmDg` (folder `产品爆炸图`, catching 5 mislabeled KB filenames; confirmed **0/25** use cluttered floating dashed trace lines) + compiled **10 full 6–9 strata mainstream product teardown architectures** (`laptop_ultrabook`, `anc_headphones`, `cyclone_hair_dryer_or_vacuum`, `semi_auto_espresso_machine`, `cordless_brushless_drill`, `folding_camera_drone`, `cinema_prime_lens`, `robot_vacuum_lidar`, `sonic_electric_toothbrush`, `portable_power_station`).
+- **Universal KB, Blueprint CLI, Reference Guide & 24th Card**: Added `assets/universal_product_exploded_architectures.json` (`24` archetypes, all `>=6` strata, `42–68` parts, `3` master styles), pure-stdlib `scripts/exploded_blueprint.py` (`list`, `lookup`, `plan`, `audit`), `references/universal-product-exploded-architectures.md`, Section 5 of `references/exploded-view-3d-modeling.md`, and 24th Experience Card `master-complex-exploded-views.md` (`311/350` tokens).
+- **High-Complexity `bmesh` Kit & Engine Upgrades**: Added `scripts/3d_scripts/complex_exploded_kit.py` (`--self-test` PASS: hollow ribbed C-channel clamshells, manifold stamped stainless midframes, translucent amber Kapton FPC ribbons, telescoping optical lens barrels, 5-layer LCD stack, Fresnel ghost outer shell, drilled radial wheel/brake assemblies) and upgraded `scripts/3d_scripts/exploded_view_engine.py` with `compression_mode="tight_editorial"` and `setup_master_exploded_stage(style="surgical_pure_white"|"warm_editorial_gradient"|"white_ghost_radial")` (`-1.1 EV` AgX High Contrast, `Is Camera Ray` pure `#FFFFFF` at `Strength=32.0`, smooth Window-space warm gradient, Cycles `Shadow Catcher`, invisible negative-fill cards).
+- **Triple Flagship Blender 5.3.1 Cycles Showcases (`docs/images/v4_0/`, `1600×1200` Cycles 64 spp, Visual QA R1 `0/3` → R2 `0/3` → R3 `1/3` → R4 **`3/3 PASS`**)**:
+  - `build_compact_camera_exploded_v40.py` (`surgical_pure_white`, `88` meshes, `9` strata, `0` bare boxes): **PASS R3** — spotless `#FFFFFF`, distinct neutral brushed-silver stamped midframes, emerald AR lens glass, dense green PCB, teal `Cyber-Power` pack, obsidian LCD, vivid amber Kapton FPCs + gold ZIF fingers.
+  - `build_pro_drill_exploded_v40.py` (`warm_editorial_gradient`, `117` meshes, `8` strata, `0` bare boxes): **PASS R4** — seamless warm taupe-to-pearl editorial gradient, hollow curved C-channel clamshells with interior ribs & screw bosses, dense 12-slot copper BLDC stator, planetary gearbox, teal 18650 array & emerald BMS PCB.
+  - `build_ev_chassis_ghost_exploded_v40.py` (`white_ghost_radial`, `100` meshes, `7` strata, `0` bare boxes): **PASS R4** — pure `#FFFFFF` + clear floor contact shadows, smooth Fresnel ghost coupe shell revealing royal-blue 4-seat cabin, arched cobalt roof, sleek ruby-red LED blade taillight, saturated cherry-red calipers/coilovers, drilled steel brake rotors with radial vent dots & 4-corner radial wheel/rim splits.
+- **Automated Suites (`v4.0.0`)**: `dev_tests/validate_skill.py` **151 / 151 PASS**; `dev_tests/test_scripts.py` **32 / 32 PASS** (including all 5 live network pipelines).
+
+---
 
 ## -11. `v3.4.0` Precision Internal Threads, Torx Micro-Details, Sculpted Chamfered Forms & Cohesive CMF Systems Summary
 

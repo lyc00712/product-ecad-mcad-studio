@@ -776,6 +776,50 @@ def test_textures_and_bridges(tmp: Path) -> List[Dict[str, Any]]:
         "cards": len(ec_idx.get("cards", [])),
     })
 
+    # v4.0.0 Master Complex Exploded-View Engine, 3 Studio Styles & 24 Universal Product Architectures
+    p_cek = run_script("3d_scripts/complex_exploded_kit.py", ["--self-test"])
+    d_cek = json.loads(p_cek.stdout) if p_cek.returncode == 0 and p_cek.stdout.strip() else {}
+    p_eb_list = run_script("exploded_blueprint.py", ["list"])
+    d_eb_list = json.loads(p_eb_list.stdout) if p_eb_list.returncode == 0 and p_eb_list.stdout.strip() else {}
+    p_eb_plan = run_script("exploded_blueprint.py", ["plan", "compact_digital_camera", "--style", "surgical_pure_white"])
+    d_eb_plan = json.loads(p_eb_plan.stdout) if p_eb_plan.returncode == 0 and p_eb_plan.stdout.strip() else {}
+    audit_sample = tmp / "v40_audit_sample.json"
+    audit_sample.write_text(json.dumps({
+        "strata_count": 8,
+        "part_count": 62,
+        "overlap_count": 0,
+        "visible_bare_box_count": 0,
+        "style": "surgical_pure_white",
+        "realism_features": ["interior_ribs", "metal_midframe", "fasteners_and_seals", "pcb_or_gear_train", "fpc_harness_linkages"],
+    }), encoding="utf-8")
+    p_eb_aud = run_script("exploded_blueprint.py", ["audit", str(audit_sample)])
+    d_eb_aud = json.loads(p_eb_aud.stdout) if p_eb_aud.returncode == 0 and p_eb_aud.stdout.strip() else {}
+    sys.path.insert(0, str(SKILL_DIR / "scripts" / "3d_scripts"))
+    import exploded_view_engine as _eve
+    tight = _eve.compute_collision_free_offsets([
+        {"id": "core", "group": "g0", "axis": [0, 0, 0], "order": 0, "center_mm": [0, 0, 0], "span_mm": 10},
+        {"id": "p1", "group": "g0", "axis": [0, 1, 0], "order": 1, "center_mm": [0, 6, 0], "span_mm": 4},
+        {"id": "p2", "group": "g1", "axis": [0, 1, 0], "order": 2, "center_mm": [0, 12, 0], "span_mm": 4},
+    ], intra_gap_mm=10.0, inter_group_multiplier=2.1, compression_mode="tight_editorial")
+    v40_card = SKILL_DIR / "assets" / "experience_cards" / "master-complex-exploded-views.md"
+    cases.append({
+        "test": "v40_master_exploded_engine_and_24_architectures",
+        "passed": (
+            p_cek.returncode == 0
+            and d_cek.get("ok") is True
+            and d_eb_list.get("total_archetypes") == 24
+            and set(d_eb_list.get("master_styles") or []) == {"surgical_pure_white", "warm_editorial_gradient", "white_ghost_radial"}
+            and d_eb_plan.get("compression_mode") == "tight_editorial"
+            and d_eb_aud.get("ok") is True
+            and tight["ok"] is True
+            and tight["summary"]["compression_mode"] == "tight_editorial"
+            and tight["summary"]["intra_gap_mm"] <= 6.0
+            and v40_card.is_file()
+        ),
+        "archetypes": d_eb_list.get("total_archetypes"),
+        "tight_gap_mm": tight["summary"]["intra_gap_mm"],
+    })
+
     return cases
 
 

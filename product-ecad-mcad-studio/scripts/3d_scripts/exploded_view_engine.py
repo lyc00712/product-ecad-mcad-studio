@@ -38,8 +38,14 @@ def compute_collision_free_offsets(
     parts_spec: List[Dict[str, Any]],
     intra_gap_mm: float = 8.0,
     inter_group_multiplier: float = 2.1,
+    compression_mode: str = "standard",
 ) -> Dict[str, Any]:
     """Deterministically compute hierarchical, collision-free multi-axis 3D explosion offsets.
+
+    compression_mode:
+      - 'standard'       : Classic v3.0 spacing using caller's intra_gap_mm & inter_group_multiplier.
+      - 'tight_editorial': Portfolio domino-nesting compression matching flagship Sony/Maxi-Cosi teardowns
+                           (tighter intra gaps & crisp 1.45-1.65x group rhythm, still guaranteed 0 overlap).
 
     Each item in `parts_spec`:
       - id: str (unique part or sub-assembly identifier)
@@ -51,6 +57,10 @@ def compute_collision_free_offsets(
       - gap_scale: optional float (default 1.0; use 0.55-0.70 for tiny O-rings, pins, grommets, springs)
       - anchor_seat_mm: optional [sx, sy, sz] (exact mating seat point for ISO dashed trace line)
     """
+    if compression_mode == "tight_editorial":
+        intra_gap_mm = min(float(intra_gap_mm), max(3.5, float(intra_gap_mm) * 0.58))
+        inter_group_multiplier = min(float(inter_group_multiplier), 1.55)
+
     anchors = [p for p in parts_spec if float(p.get("order", 0.0)) <= 0.0]
     by_axis: Dict[Tuple[int, int, int], List[Dict[str, Any]]] = {}
     axis_vecs: Dict[Tuple[int, int, int], Tuple[float, float, float]] = {}
@@ -143,6 +153,7 @@ def compute_collision_free_offsets(
             "overlap_count": overlap_count,
             "intra_gap_mm": intra_gap_mm,
             "inter_group_multiplier": inter_group_multiplier,
+            "compression_mode": compression_mode,
         },
         "offsets": offsets,
     }
@@ -560,6 +571,230 @@ def setup_japanese_studio_stage(
                 fobj.visible_camera = False
             if hasattr(fobj, "visible_shadow"):
                 fobj.visible_shadow = False
+
+
+def setup_master_exploded_stage(
+    scene,
+    style: str = "surgical_pure_white",
+    center_m: Sequence[float] = (0.0, 0.0, 0.05),
+    span_m: float = 0.35,
+    hdri_path: Optional[Path] = None,
+    exposure: Optional[float] = None,
+    floor_z_override: Optional[float] = None,
+) -> None:
+    """Configure one of the 3 Master Commercial Exploded-View Studio Styles (v4.0.0):
+
+      - 'surgical_pure_white'    : Camera sees pure #FFFFFF (AgX-calibrated Light Path emission);
+                                   glossy/diffuse rays receive high-contrast HDRI + shaped softboxes.
+      - 'warm_editorial_gradient': Diagonal warm taupe-gray (#9E9388) to pearl-white (#EFECE9) cyclorama
+                                   backdrop + sculptural key/rim softboxes (Maxi-Cosi editorial look).
+      - 'white_ghost_radial'     : Pure #FFFFFF camera ray background + Cycles Shadow Catcher floor
+                                   casting soft realistic contact shadows beneath floating assemblies.
+    """
+    bpy, bmesh, _, Vector = _require_bpy()
+    import export_scene
+
+    st = str(style).strip().lower()
+    if st not in ("surgical_pure_white", "warm_editorial_gradient", "white_ghost_radial"):
+        raise ValueError(f"Unknown master exploded style '{style}'")
+
+    old_rig = bpy.data.collections.get("99_Studio_Rig")
+    if old_rig is not None:
+        for obj in list(old_rig.objects):
+            bpy.data.objects.remove(obj, do_unlink=True)
+        bpy.data.collections.remove(old_rig)
+
+    col = bpy.data.collections.new("99_Studio_Rig")
+    scene.collection.children.link(col)
+
+    cx, cy, cz = float(center_m[0]), float(center_m[1]), float(center_m[2])
+    s = max(0.18, float(span_m))
+
+    for view_name in ("AgX", "Filmic", "Standard"):
+        try:
+            scene.view_settings.view_transform = view_name
+            break
+        except TypeError:
+            continue
+    for look_name in ("AgX - High Contrast", "AgX - Medium High Contrast", "AgX - Base Contrast", "None"):
+        try:
+            scene.view_settings.look = look_name
+            break
+        except TypeError:
+            continue
+    if exposure is None:
+        exposure = -1.05 if st == "warm_editorial_gradient" else -1.15
+    scene.view_settings.exposure = float(exposure)
+
+    if hasattr(scene, "cycles"):
+        scene.cycles.max_bounces = 8
+        scene.cycles.diffuse_bounces = 4
+        scene.cycles.glossy_bounces = 6
+        scene.cycles.transmission_bounces = 8
+        scene.cycles.transparent_max_bounces = 14
+
+    # Controlled dark-contrasty HDRI / studio illumination so metals have rich dark-to-bright ribbons!
+    export_scene.setup_world_studio_hdri(
+        scene,
+        hdri_path=hdri_path,
+        strength=0.18 if hdri_path else 0.24,
+        rotation_z_deg=42.0,
+        rotation_x_deg=18.0,
+    )
+
+    # Pure #FFFFFF Camera-Ray override for surgical_pure_white & white_ghost_radial
+    if st in ("surgical_pure_white", "white_ghost_radial"):
+        world = scene.world
+        world.use_nodes = True
+        nt = world.node_tree
+        out = next((n for n in nt.nodes if n.type == "OUTPUT_WORLD"), None)
+        if out is not None and out.inputs["Surface"].is_linked:
+            src_sock = out.inputs["Surface"].links[0].from_socket
+            lp = nt.nodes.new("ShaderNodeLightPath")
+            bg_white = nt.nodes.new("ShaderNodeBackground")
+            bg_white.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+            # High linear emission beats AgX highlight roll-off even at -1.2 EV -> exact #FFFFFF (254-255)!
+            bg_white.inputs["Strength"].default_value = 32.0
+            mix_s = nt.nodes.new("ShaderNodeMixShader")
+            nt.links.new(lp.outputs["Is Camera Ray"], mix_s.inputs["Fac"])
+            nt.links.new(src_sock, mix_s.inputs[1])
+            nt.links.new(bg_white.outputs["Background"], mix_s.inputs[2])
+            nt.links.new(mix_s.outputs["Shader"], out.inputs["Surface"])
+
+    if st == "warm_editorial_gradient":
+        # Place huge vertical backdrop perpendicular to camera direction via World shader gradient (never clipped/angled!)
+        world = scene.world
+        world.use_nodes = True
+        nt = world.node_tree
+        out = next((n for n in nt.nodes if n.type == "OUTPUT_WORLD"), None)
+        if out is not None and out.inputs["Surface"].is_linked:
+            src_sock = out.inputs["Surface"].links[0].from_socket
+            lp = nt.nodes.new("ShaderNodeLightPath")
+            tc = nt.nodes.new("ShaderNodeTexCoord")
+            sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+            nt.links.new(tc.outputs["Window"], sep.inputs["Vector"])
+            # Window coords: (0,0) bottom-left .. (1,1) top-right!
+            # Upper-left warm taupe #9C8B7D -> bottom-center/right luminous pearl #EFEAE5
+            m_x = nt.nodes.new("ShaderNodeMath")
+            m_x.operation = "MULTIPLY"
+            m_x.inputs[1].default_value = 0.45
+            m_y = nt.nodes.new("ShaderNodeMath")
+            m_y.operation = "SUBTRACT"
+            m_y.inputs[0].default_value = 1.0
+            m_add = nt.nodes.new("ShaderNodeMath")
+            m_add.operation = "ADD"
+            nt.links.new(sep.outputs["X"], m_x.inputs[0])
+            nt.links.new(sep.outputs["Y"], m_y.inputs[1])
+            nt.links.new(m_x.outputs["Value"], m_add.inputs[0])
+            nt.links.new(m_y.outputs["Value"], m_add.inputs[1])
+            map_r = nt.nodes.new("ShaderNodeMapRange")
+            map_r.interpolation_type = "SMOOTHSTEP"
+            map_r.inputs["From Min"].default_value = 0.0
+            map_r.inputs["From Max"].default_value = 1.48
+            ramp = nt.nodes.new("ShaderNodeValToRGB")
+            ramp.color_ramp.interpolation = "EASE"
+            ramp.color_ramp.elements[0].position = 0.0
+            ramp.color_ramp.elements[0].color = (0.24, 0.19, 0.15, 1.0)     # Smooth warm taupe upper-left
+            e_mid = ramp.color_ramp.elements.new(0.52)
+            e_mid.color = (0.50, 0.44, 0.39, 1.0)                           # Warm stone mid
+            ramp.color_ramp.elements[2].position = 1.0
+            ramp.color_ramp.elements[2].color = (0.94, 0.91, 0.88, 1.0)     # Pearl alabaster bottom
+            nt.links.new(m_add.outputs["Value"], map_r.inputs["Value"])
+            nt.links.new(map_r.outputs["Result"], ramp.inputs["Fac"])
+            bg_grad = nt.nodes.new("ShaderNodeBackground")
+            bg_grad.inputs["Strength"].default_value = 2.65
+            nt.links.new(ramp.outputs["Color"], bg_grad.inputs["Color"])
+            mix_s = nt.nodes.new("ShaderNodeMixShader")
+            nt.links.new(lp.outputs["Is Camera Ray"], mix_s.inputs["Fac"])
+            nt.links.new(src_sock, mix_s.inputs[1])
+            nt.links.new(bg_grad.outputs["Background"], mix_s.inputs[2])
+            nt.links.new(mix_s.outputs["Shader"], out.inputs["Surface"])
+
+    if st == "white_ghost_radial":
+        # Cycles Shadow Catcher floor plane beneath lowest assembly point
+        floor_z = float(floor_z_override) if floor_z_override is not None else (cz - s * 0.42)
+        bm_f = bmesh.new()
+        ret = bmesh.ops.create_grid(bm_f, x_segments=1, y_segments=1, size=s * 5.0)
+        bmesh.ops.translate(bm_f, vec=(cx, cy, floor_z), verts=ret["verts"])
+        fmesh = bpy.data.meshes.new("Shadow_Catcher_Mesh")
+        bm_f.to_mesh(fmesh)
+        bm_f.free()
+        sc_obj = bpy.data.objects.new("Master_Shadow_Catcher", fmesh)
+        col.objects.link(sc_obj)
+        sc_obj.is_shadow_catcher = True
+        sc_mat = bpy.data.materials.new("Mat_Shadow_Catcher")
+        sc_mat.use_nodes = True
+        bsdf = next(n for n in sc_mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        bsdf.inputs["Base Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+        bsdf.inputs["Roughness"].default_value = 0.92
+        sc_obj.data.materials.append(sc_mat)
+
+    def _add_rect(name: str, offset_mul: Tuple[float, float, float], sx_m: float, sy_m: float, energy: float, color: Tuple[float, float, float], spread_deg: float = 68.0):
+        ld = bpy.data.lights.new(name=f"{name}_Data", type="AREA")
+        ld.shape = "RECTANGLE"
+        ld.size = sx_m * s
+        ld.size_y = sy_m * s
+        ld.energy = energy * (s * s) * 20.0
+        ld.color = color
+        if hasattr(ld, "spread"):
+            ld.spread = math.radians(spread_deg)
+        lo = bpy.data.objects.new(name, ld)
+        col.objects.link(lo)
+        lo.location = (cx + offset_mul[0] * s, cy + offset_mul[1] * s, cz + offset_mul[2] * s)
+        lo.rotation_euler = (Vector((cx, cy, cz)) - lo.location).to_track_quat("-Z", "Y").to_euler()
+        return lo
+
+    # Crisp high-contrast studio shaping lights calibrated for -1.1 EV AgX High Contrast (NO blowout!)
+    def _add_rect_scaled(name: str, offset_mul: Tuple[float, float, float], sx_m: float, sy_m: float, energy: float, color: Tuple[float, float, float], spread_deg: float = 62.0):
+        ld = bpy.data.lights.new(name=f"{name}_Data", type="AREA")
+        ld.shape = "RECTANGLE"
+        ld.size = sx_m * s
+        ld.size_y = sy_m * s
+        ld.energy = energy * (s * s) * 10.5
+        ld.color = color
+        if hasattr(ld, "spread"):
+            ld.spread = math.radians(spread_deg)
+        lo = bpy.data.objects.new(name, ld)
+        col.objects.link(lo)
+        lo.location = (cx + offset_mul[0] * s, cy + offset_mul[1] * s, cz + offset_mul[2] * s)
+        lo.rotation_euler = (Vector((cx, cy, cz)) - lo.location).to_track_quat("-Z", "Y").to_euler()
+        return lo
+
+    if st == "warm_editorial_gradient":
+        _add_rect_scaled("Master_Key_Left",   (-2.05, -1.55, 1.35), 1.15, 2.25, 6.8, (1.00, 0.96, 0.90), spread_deg=54.0)
+        _add_rect_scaled("Master_Fill_Right", (2.25, -1.15, 0.55),  1.80, 1.60, 1.8, (0.88, 0.93, 1.00), spread_deg=86.0)
+        _add_rect_scaled("Master_Rim_Top",    (0.45, 1.55, 1.65),   2.20, 0.58, 7.2, (0.98, 0.96, 0.92), spread_deg=44.0)
+    elif st == "white_ghost_radial":
+        # Strong crisp overhead-right key produces unmistakable rich neutral-gray contact shadows on Shadow Catcher!
+        _add_rect_scaled("Master_Key_OverheadRight", (1.20, -1.35, 2.15), 0.95, 1.05, 8.6, (1.00, 0.99, 0.97), spread_deg=42.0)
+        _add_rect_scaled("Master_Fill_Left",         (-2.15, -1.50, 0.90), 2.00, 1.60, 2.4, (0.92, 0.95, 1.00), spread_deg=84.0)
+        _add_rect_scaled("Master_Rim_Back",          (-0.45, 1.75, 1.45),  2.40, 0.65, 6.2, (0.95, 0.97, 1.00), spread_deg=50.0)
+    else:
+        _add_rect_scaled("Master_Key_FrontRight", (1.70, -1.75, 1.45), 1.10, 1.65, 7.4, (1.00, 0.99, 0.97), spread_deg=52.0)
+        _add_rect_scaled("Master_Fill_Left",      (-2.10, -1.35, 0.85), 1.90, 1.60, 2.2, (0.92, 0.96, 1.00), spread_deg=84.0)
+        _add_rect_scaled("Master_Rim_Back",       (-0.45, 1.75, 1.50), 2.30, 0.68, 6.4, (0.95, 0.97, 1.00), spread_deg=48.0)
+
+    # Invisible black negative-fill bounce cards give metals & brushed silver razor dark-to-bright specular ribbons!
+    nf_mat = bpy.data.materials.new("Mat_Master_NegFill")
+    nf_mat.use_nodes = True
+    nbsdf = next(n for n in nf_mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    nbsdf.inputs["Base Color"].default_value = (0.01, 0.01, 0.012, 1.0)
+    nbsdf.inputs["Roughness"].default_value = 0.98
+    for nf_name, off_m in (("Master_NegFill_A", (-1.65, 0.65, 0.25)), ("Master_NegFill_B", (1.85, 0.95, -0.10))):
+        bm_nf = bmesh.new()
+        ret = bmesh.ops.create_grid(bm_nf, x_segments=1, y_segments=1, size=0.5)
+        bmesh.ops.scale(bm_nf, vec=(1.4 * s, 1.9 * s, 1.0), verts=ret["verts"])
+        nfm = bpy.data.meshes.new(f"{nf_name}_Mesh")
+        bm_nf.to_mesh(nfm)
+        bm_nf.free()
+        nfo = bpy.data.objects.new(nf_name, nfm)
+        col.objects.link(nfo)
+        nfo.data.materials.append(nf_mat)
+        nfo.location = (cx + off_m[0] * s, cy + off_m[1] * s, cz + off_m[2] * s)
+        nfo.rotation_euler = (Vector((cx, cy, cz)) - nfo.location).to_track_quat("-Z", "Y").to_euler()
+        for attr in ("visible_camera", "visible_shadow", "visible_diffuse"):
+            if hasattr(nfo, attr):
+                setattr(nfo, attr, False)
 
 
 # ---------------------------------------------------------------------------
