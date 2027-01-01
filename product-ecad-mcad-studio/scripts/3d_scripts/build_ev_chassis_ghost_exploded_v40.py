@@ -27,6 +27,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import complex_exploded_kit as cek  # noqa: E402
+import class_a_surfacing_kit as cask  # noqa: E402
 import exploded_view_engine as eve  # noqa: E402
 import photoreal_lookdev_kit as plk  # noqa: E402
 
@@ -202,9 +203,9 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
     mats = {
         "ghost":      plk.make_automotive_ghost_shell("Mat_EV41_MirrorGhost"),
         "glass":      plk.make_automotive_windshield_glass("Mat_EV41_Windshield"),
-        "seat_blue":  plk.make_imperfect_polymer("Mat_EV41_SeatBlue", (0.003, 0.014, 0.145), rough=0.54, spec=0.22, grain_scale=460.0, bump_strength=0.10, ao_dist_m=0.12),
-        "dark_core":  plk.make_imperfect_polymer("Mat_EV41_DarkCore", (0.014, 0.016, 0.020), rough=0.46, spec=0.28, bump_strength=0.14, ao_dist_m=0.14),
-        "cast_dark":  plk.make_imperfect_metal("Mat_EV41_CastDark", (0.11, 0.12, 0.14), rough=0.34, anisotropic=0.45, ao_dist_m=0.12),
+        "seat_blue":  plk.make_imperfect_polymer("Mat_EV41_SeatBlue", (0.008, 0.036, 0.245), rough=0.52, spec=0.24, grain_scale=460.0, bump_strength=0.10, ao_dist_m=0.10),
+        "dark_core":  plk.make_imperfect_polymer("Mat_EV41_DarkCore", (0.055, 0.062, 0.072), rough=0.40, spec=0.30, bump_strength=0.12, ao_dist_m=0.12),
+        "cast_dark":  plk.make_imperfect_metal("Mat_EV41_CastDark", (0.24, 0.26, 0.30), rough=0.30, anisotropic=0.45, ao_dist_m=0.12),
         "sunroof_tint": plk.make_imperfect_polymer("Mat_EV41_Sunroof", (0.005, 0.008, 0.015), rough=0.04, spec=0.65, coat=1.0, bump_strength=0.005),
         "chassis":    plk.make_imperfect_metal("Mat_EV41_AluChassis", (0.38, 0.40, 0.44), rough=0.28, anisotropic=0.55, ao_dist_m=0.16),
         "hv_orange":  plk.make_imperfect_polymer("Mat_EV41_HV", (0.50, 0.072, 0.004), rough=0.30, spec=0.38, ao_dist_m=0.08),
@@ -224,48 +225,8 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
 
     parts: List[Any] = []
 
-    # 1. Class-A Mirror-Chrome Ghost Coupe Shell WITH 4 carved wheel arches!
-    bm = bmesh.new()
-    stations = [
-        (-2120.0, 710.0, 185.0, 520.0),
-        (-1680.0, 880.0, 165.0, 740.0),
-        (-1020.0, 915.0, 160.0, 860.0),
-        (-420.0,  925.0, 160.0, 1180.0),
-        (380.0,   920.0, 160.0, 1270.0),
-        (1140.0,  905.0, 170.0, 1160.0),
-        (1690.0,  870.0, 200.0, 930.0),
-        (2060.0,  750.0, 245.0, 810.0),
-    ]
-    rings = []
-    for yp, hw, z_lo, z_hi in stations:
-        zm = z_lo + (z_hi - z_lo) * 0.48
-        wt = hw * 0.77
-        rings.append([
-            bm.verts.new((-hw * MM, yp * MM, z_lo * MM)),
-            bm.verts.new((-hw * 1.04 * MM, yp * MM, zm * MM)),
-            bm.verts.new((-wt * MM, yp * MM, z_hi * MM)),
-            bm.verts.new((wt * MM, yp * MM, z_hi * MM)),
-            bm.verts.new((hw * 1.04 * MM, yp * MM, zm * MM)),
-            bm.verts.new((hw * MM, yp * MM, z_lo * MM)),
-        ])
-    for i in range(len(rings) - 1):
-        for k in range(len(rings[i]) - 1):
-            bm.faces.new((rings[i][k], rings[i][k + 1], rings[i + 1][k + 1], rings[i + 1][k]))
-    shell = cek._finish_obj("Ghost_Coupe_Shell", bm, None, col, mats["ghost"], smooth=True)
-    sub = shell.modifiers.new("Subsurf", type="SUBSURF")
-    sub.levels = 2
-    sub.render_levels = 2
-    # Apply Subsurf then carve 4 true circular wheel-arch cutouts!
-    deps = bpy.context.evaluated_depsgraph_get()
-    shell.data = bpy.data.meshes.new_from_object(shell.evaluated_get(deps))
-    shell.modifiers.remove(sub)
-    cbm_arch = bmesh.new()
-    for sx in (-860.0, 860.0):
-        for sy in (-1380.0, 1360.0):
-            cek._add_cyl_bm(cbm_arch, sx, sy, 360.0, 390.0, 390.0, 420.0, segs=36, axis="X")
-    _boolean_cut(shell, cbm_arch, col, "WheelArch_Cuts")
-    if hasattr(shell, "visible_shadow"):
-        shell.visible_shadow = False
+    # 1. Class-A 15-Station Mirror-Chrome Ghost Fastback Coupe Shell (carved wheel arches + side windows & A/B/C pillars!)
+    shell = cask.make_class_a_sedan_ghost_body("Ghost_Coupe_Shell", col, mats["ghost"])
     parts.append(shell)
 
     # Clean arched quad-grid cobalt roof canopy + thin curved tinted windshield (5 mm laminated glass)
@@ -335,20 +296,8 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
     for sx in (-660.0, 660.0):
         parts.append(_box(f"EV_HV_Rail_{sx:+.0f}", sx, 120.0, 315.0, 38.0, 2100.0, 32.0, col, mats["hv_orange"], bevel_mm=5.0))
 
-    # Front powertrain: subframe, ribbed motor block, dark cast inverter, strut braces, brake booster & hoses
-    parts.append(_box("Front_Subframe", 0.0, -1380.0, 295.0, 1120.0, 880.0, 120.0, col, mats["dark_core"], bevel_mm=14.0))
-    parts.append(_cyl("Front_Motor", 0.0, -1380.0, 420.0, 195.0, 195.0, 580.0, col, mats["dark_core"], axis="X", segs=32))
-    parts.append(_box("Front_Inverter", 0.0, -1310.0, 615.0, 600.0, 400.0, 105.0, col, mats["cast_dark"], bevel_mm=14.0))
-    for fi in range(8):
-        parts.append(_box(f"Inv_Fin_{fi}", -235.0 + fi * 67.0, -1310.0, 678.0, 20.0, 355.0, 24.0, col, mats["cast_dark"]))
-    parts.append(_box("Front_PlenumCover", 0.0, -1310.0, 704.0, 420.0, 240.0, 28.0, col, mats["dark_core"], bevel_mm=8.0))
-    parts.append(_cyl("Brake_Booster", -410.0, -1040.0, 540.0, 130.0, 130.0, 96.0, col, mats["dark_core"], axis="Y", segs=24))
-    for sx in (-1.0, 1.0):
-        parts.append(_box(f"Strut_Brace_{sx:+.0f}", sx * 390.0, -1240.0, 695.0, 540.0, 42.0, 28.0, col, mats["cast_dark"], bevel_mm=6.0))
-        parts.append(_cyl(f"Engine_Hose_{sx:+.0f}", sx * 340.0, -1560.0, 480.0, 26.0, 26.0, 480.0, col, mats["dark_core"], axis="Y", segs=16))
-        parts.append(_cyl(f"Engine_HV_{sx:+.0f}", sx * 260.0, -1120.0, 560.0, 16.0, 16.0, 380.0, col, mats["hv_orange"], axis="Y", segs=14))
-    for ri in range(4):
-        parts.append(_cyl(f"Intake_Runner_{ri}", -165.0 + ri * 110.0, -1580.0, 560.0, 38.0, 38.0, 340.0, col, mats["dark_core"], axis="Y", segs=20))
+    # Front powertrain: Ref-3 dense dark mechanical engine bay!
+    parts.extend(cask.make_dense_automotive_engine_bay(col, mats))
     parts.append(_box("Rear_DriveUnit", 0.0, 1360.0, 370.0, 740.0, 440.0, 280.0, col, mats["dark_core"], bevel_mm=18.0))
 
     # Front radiator shroud w/ louvered core & dual 9-blade fans + sculpted dark splitter & cobalt lip
@@ -368,18 +317,22 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
             cek._add_box_bm(bm_bl, 0.0, 0.0, 0.0, 106.0, 12.0, 28.0, rot_mat=rm)
             bmesh.ops.translate(bm_bl, vec=((sx + math.cos(ang) * 98.0) * MM, (rad_y - 52.0) * MM, (440.0 + math.sin(ang) * 98.0) * MM), verts=bm_bl.verts)
             parts.append(cek._finish_obj(f"Rad_Blade_{sx:+.0f}_{b}", bm_bl, None, col, mats["chassis"], smooth=False))
-    parts.append(_box("Front_Splitter", 0.0, -2180.0, 195.0, 1560.0, 320.0, 42.0, col, mats["dark_core"], bevel_mm=14.0))
-    parts.append(_box("Front_Grille_Surround", 0.0, -2210.0, 320.0, 1340.0, 110.0, 150.0, col, mats["cast_dark"], bevel_mm=24.0))
-    parts.append(_box("Front_Lip_Cobalt", 0.0, -2255.0, 218.0, 1480.0, 190.0, 36.0, col, mats["blue_roof"], bevel_mm=14.0))
-    parts.append(_box("Rear_TailBar", 0.0, 2030.0, 745.0, 1340.0, 44.0, 34.0, col, tail_mat, bevel_mm=14.0))
+    parts.append(_box("Front_Splitter", 0.0, -2180.0, 195.0, 1560.0, 320.0, 42.0, col, mats["dark_core"], bevel_mm=18.0))
+    parts.append(_box("Front_Grille_Surround", 0.0, -2210.0, 320.0, 1340.0, 110.0, 150.0, col, mats["cast_dark"], bevel_mm=28.0))
+    parts.append(_box("Front_Lip_Cobalt", 0.0, -2255.0, 218.0, 1460.0, 180.0, 36.0, col, mats["blue_roof"], bevel_mm=16.0))
+    parts.append(_box("Rear_TailBar", 0.0, 2045.0, 765.0, 1380.0, 56.0, 48.0, col, tail_mat, bevel_mm=18.0))
+    for sx in (-590.0, 590.0):
+        parts.append(_box(f"Rear_TailLens_{sx:+.0f}", sx, 2060.0, 780.0, 280.0, 62.0, 78.0, col, tail_mat, bevel_mm=22.0))
 
-    # 3. Sculpted Deep Royal-Cobalt Cabin + Dashboard + Steering Wheel
-    parts.append(_box("Dash_Cowl", 0.0, -680.0, 840.0, 1320.0, 320.0, 230.0, col, mats["dark_core"], bevel_mm=32.0))
+    # 3. Sculpted Deep Royal-Cobalt 5-Seat Cabin + Dashboard + Wipers + Steering Wheel + Center Console
+    parts.append(_box("Dash_Cowl", 0.0, -680.0, 840.0, 1320.0, 320.0, 230.0, col, mats["dark_core"], bevel_mm=38.0))
+    parts.append(_box("Center_Console", 0.0, -120.0, 520.0, 230.0, 1080.0, 260.0, col, mats["dark_core"], bevel_mm=30.0))
+    for wx_off in (-260.0, 180.0):
+        parts.append(_box(f"Wiper_{wx_off:+.0f}", wx_off, -990.0, 978.0, 440.0, 22.0, 14.0, col, mats["dark_core"], bevel_mm=4.0))
     parts.append(_cyl("Steering_Wheel", -340.0, -520.0, 900.0, 165.0, 165.0, 36.0, col, mats["dark_core"], axis="Y", segs=32))
-    parts.extend(_build_sport_seat("Seat_FL", -355.0, -140.0, 420.0, col, mats["seat_blue"], mats["dark_core"], mats["alloy"]))
-    parts.extend(_build_sport_seat("Seat_FR", 355.0, -140.0, 420.0, col, mats["seat_blue"], mats["dark_core"], mats["alloy"]))
-    parts.extend(_build_sport_seat("Seat_RL", -345.0, 760.0, 440.0, col, mats["seat_blue"], mats["dark_core"], mats["alloy"]))
-    parts.extend(_build_sport_seat("Seat_RR", 345.0, 760.0, 440.0, col, mats["seat_blue"], mats["dark_core"], mats["alloy"]))
+    parts.extend(cask.make_sculpted_bucket_seat("Seat_FL", -355.0, -140.0, 420.0, col, mats["seat_blue"], mats["dark_core"], mats["alloy"]))
+    parts.extend(cask.make_sculpted_bucket_seat("Seat_FR", 355.0, -140.0, 420.0, col, mats["seat_blue"], mats["dark_core"], mats["alloy"]))
+    parts.extend(cask.make_sculpted_rear_bench("Seat_RearBench", 740.0, 440.0, col, mats["seat_blue"], mats["dark_core"], mats["alloy"]))
 
     # 4. 4-Corner Radial Rounded-Sidewall Tires, 10-Spoke Concave Alloy Rims, Drilled Rotors & Coilovers
     for label, wx, wy, wz, ssign in [("FL", -860.0, -1380.0, 360.0, -1.0), ("FR", 860.0, -1380.0, 360.0, 1.0), ("RL", -860.0, 1360.0, 360.0, -1.0), ("RR", 860.0, 1360.0, 360.0, 1.0)]:
@@ -397,7 +350,7 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
     span_m = max(max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs))
 
     plk.setup_keyshot_pin_lighting_stage(
-        scene, style="white_ghost_radial", center_m=center_m, span_m=span_m, exposure=-0.80, floor_z_override=min(zs) - 0.002,
+        scene, style="white_ghost_radial", center_m=center_m, span_m=span_m, exposure=-0.80, floor_z_override=min(zs) - 0.012,
     )
 
     loc, tgt = eve.compute_camera_fit_for_objects(

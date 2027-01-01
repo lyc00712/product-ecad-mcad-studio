@@ -52,8 +52,8 @@ KEYSHOT_PRESETS: Dict[str, Dict[str, Any]] = {
     },
     "white_ghost_radial": {
         "reflection_base_rgb": [0.014, 0.017, 0.022],
-        "camera_white_strength": 14.0,
-        "exposure": -0.85,
+        "camera_white_strength": 10.0,
+        "exposure": -0.80,
         "agx_look": "AgX - High Contrast",
         "keep_inter_part_shadows": True,
         "shadow_catcher": True,
@@ -416,34 +416,42 @@ def make_automotive_ghost_shell(name: str = "Mat_Auto_Mirror_Ghost"):
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
 
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
     lw = nt.nodes.new("ShaderNodeLayerWeight")
-    lw.inputs["Blend"].default_value = 0.42
+    lw.inputs["Blend"].default_value = 0.36
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.0
-    ramp.color_ramp.elements[0].color = (0.04, 0.04, 0.04, 1.0)
-    e1 = ramp.color_ramp.elements.new(0.34)
-    e1.color = (0.55, 0.55, 0.55, 1.0)
-    ramp.color_ramp.elements[2].position = 0.62
-    ramp.color_ramp.elements[2].color = (0.98, 0.98, 0.98, 1.0)
+    ramp.color_ramp.elements[0].position = 0.08
+    ramp.color_ramp.elements[0].color = (0.02, 0.02, 0.02, 1.0)
+    e1 = ramp.color_ramp.elements.new(0.42)
+    e1.color = (0.44, 0.44, 0.44, 1.0)
+    ramp.color_ramp.elements[2].position = 0.72
+    ramp.color_ramp.elements[2].color = (0.94, 0.94, 0.94, 1.0)
     nt.links.new(lw.outputs["Facing"], ramp.inputs["Fac"])
 
     transp = nt.nodes.new("ShaderNodeBsdfTransparent")
-    transp.inputs["Color"].default_value = (0.995, 0.995, 1.0, 1.0)
+    transp.inputs["Color"].default_value = (0.996, 0.997, 1.0, 1.0)
 
+    # Ref-3 luminous silver-graphite polycarbonate X-ray edges (NOT ink-black absorption!)
     chrome = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    chrome.inputs["Base Color"].default_value = (0.008, 0.012, 0.022, 1.0)
-    chrome.inputs["Metallic"].default_value = 0.72
-    chrome.inputs["Roughness"].default_value = 0.04
+    chrome.inputs["Base Color"].default_value = (0.36, 0.40, 0.48, 1.0)
+    chrome.inputs["Metallic"].default_value = 0.62
+    chrome.inputs["Roughness"].default_value = 0.07
     if "Coat Weight" in chrome.inputs:
         chrome.inputs["Coat Weight"].default_value = 1.0
-        chrome.inputs["Coat Roughness"].default_value = 0.01
+        chrome.inputs["Coat Roughness"].default_value = 0.02
     if "Specular Tint" in chrome.inputs:
-        chrome.inputs["Specular Tint"].default_value = (0.68, 0.78, 0.95, 1.0)
+        chrome.inputs["Specular Tint"].default_value = (0.94, 0.96, 1.0, 1.0)
+
+    # Mix front-face Fresnel ghost vs clean transparent backfaces (kills double-wall blackening!)
+    mix_front = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(ramp.outputs["Color"], mix_front.inputs["Fac"])
+    nt.links.new(transp.outputs["BSDF"], mix_front.inputs[1])
+    nt.links.new(chrome.outputs["BSDF"], mix_front.inputs[2])
 
     mix_s = nt.nodes.new("ShaderNodeMixShader")
-    nt.links.new(ramp.outputs["Color"], mix_s.inputs["Fac"])
-    nt.links.new(transp.outputs["BSDF"], mix_s.inputs[1])
-    nt.links.new(chrome.outputs["BSDF"], mix_s.inputs[2])
+    nt.links.new(geom.outputs["Backfacing"], mix_s.inputs["Fac"])
+    nt.links.new(mix_front.outputs["Shader"], mix_s.inputs[1])
+    nt.links.new(transp.outputs["BSDF"], mix_s.inputs[2])
     nt.links.new(mix_s.outputs["Shader"], out.inputs["Surface"])
     return mat
 
@@ -508,7 +516,7 @@ def setup_keyshot_pin_lighting_stage(
 
     bg_refl = nt.nodes.new("ShaderNodeBackground")
     bg_refl.inputs["Color"].default_value = (*cfg["reflection_base_rgb"], 1.0)
-    bg_refl.inputs["Strength"].default_value = 0.85
+    bg_refl.inputs["Strength"].default_value = 1.15 if st == "white_ghost_radial" else 0.85
 
     if st == "warm_editorial_gradient":
         tc = nt.nodes.new("ShaderNodeTexCoord")
@@ -550,7 +558,18 @@ def setup_keyshot_pin_lighting_stage(
 
     mix_w = nt.nodes.new("ShaderNodeMixShader")
     nt.links.new(lp.outputs["Is Camera Ray"], mix_w.inputs["Fac"])
-    nt.links.new(bg_refl.outputs["Background"], mix_w.inputs[1])
+    if st == "white_ghost_radial":
+        # Separate diffuse ambient (0.08 -> crisp dark floor shadows!) from glossy chrome reflections (0.85)
+        bg_diff = nt.nodes.new("ShaderNodeBackground")
+        bg_diff.inputs["Color"].default_value = (*cfg["reflection_base_rgb"], 1.0)
+        bg_diff.inputs["Strength"].default_value = 0.08
+        mix_d = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(lp.outputs["Is Diffuse Ray"], mix_d.inputs["Fac"])
+        nt.links.new(bg_refl.outputs["Background"], mix_d.inputs[1])
+        nt.links.new(bg_diff.outputs["Background"], mix_d.inputs[2])
+        nt.links.new(mix_d.outputs["Shader"], mix_w.inputs[1])
+    else:
+        nt.links.new(bg_refl.outputs["Background"], mix_w.inputs[1])
     nt.links.new(bg_cam.outputs["Background"], mix_w.inputs[2])
     nt.links.new(mix_w.outputs["Shader"], out.inputs["Surface"])
 
@@ -575,24 +594,24 @@ def setup_keyshot_pin_lighting_stage(
 
     # High-contrast narrow white pin strips tuned per style
     if st == "white_ghost_radial":
-        _add_pin_strip("KS_KeyStrip_Main",    (1.35, -1.55, 1.45), 0.56, 2.00, 7.5,  (1.00, 0.99, 0.97), spread_deg=42.0)
-        fill_lo = _add_pin_strip("KS_FillStrip_Soft",   (-2.05, -1.45, 0.85), 1.40, 1.55, 0.45, (0.90, 0.94, 1.00), spread_deg=72.0)
+        _add_pin_strip("KS_KeyStrip_Main",    (1.45, -1.55, 1.35), 0.54, 1.90, 4.5,  (1.00, 0.99, 0.97), spread_deg=40.0)
+        fill_lo = _add_pin_strip("KS_FillStrip_Soft",   (-2.05, -1.45, 0.85), 1.40, 1.55, 0.28, (0.90, 0.94, 1.00), spread_deg=72.0)
         if hasattr(fill_lo, "visible_diffuse"):
             fill_lo.visible_diffuse = True
-        rim_lo = _add_pin_strip("KS_RimStrip_Back",    (-0.55, 1.60, 1.30),  2.30, 0.36, 10.5, (0.98, 0.99, 1.00), spread_deg=40.0)
+        rim_lo = _add_pin_strip("KS_RimStrip_Back",    (-0.55, 1.60, 1.30),  2.30, 0.36, 11.0, (0.98, 0.99, 1.00), spread_deg=40.0)
         if hasattr(rim_lo, "visible_diffuse"):
             rim_lo.visible_diffuse = False
-        ov_lo = _add_pin_strip("KS_Overhead_Ribbon",  (0.10, -0.20, 2.30),  1.70, 0.38, 2.6,  (1.00, 1.00, 1.00), spread_deg=50.0)
+        ov_lo = _add_pin_strip("KS_Overhead_Ribbon",  (0.10, -0.20, 2.30),  1.70, 0.38, 2.8,  (1.00, 1.00, 1.00), spread_deg=50.0)
         if hasattr(ov_lo, "visible_diffuse"):
             ov_lo.visible_diffuse = False
-        # Directional SUN light carves crisp neutral-gray contact shadows under all 4 wheels & chassis!
+        # Dominant directional SUN key (>85% floor diffuse!) produces unmistakable Ref-3 contact shadows!
         sun_d = bpy.data.lights.new(name="KS_Shadow_Sun_Data", type="SUN")
-        sun_d.energy = 4.2
+        sun_d.energy = 6.5
         sun_d.color = (1.0, 0.99, 0.98)
-        sun_d.angle = math.radians(9.0)
+        sun_d.angle = math.radians(8.0)
         sun_o = bpy.data.objects.new("KS_Shadow_Sun", sun_d)
         col.objects.link(sun_o)
-        sun_o.location = (cx + 0.55 * s, cy - 0.55 * s, cz + 2.2 * s)
+        sun_o.location = (cx + 0.45 * s, cy - 0.42 * s, cz + 2.35 * s)
         sun_o.rotation_euler = (Vector((cx, cy, cz)) - sun_o.location).to_track_quat("-Z", "Y").to_euler()
     elif st == "warm_editorial_gradient":
         _add_pin_strip("KS_KeyStrip_Main",    (1.45, -1.65, 1.35), 0.68, 2.35, 12.2, (1.00, 0.98, 0.94), spread_deg=50.0)

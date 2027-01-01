@@ -1,8 +1,20 @@
-# Validation & Verification Report: `product-ecad-mcad-studio` (v4.1.0)
+# Validation & Verification Report: `product-ecad-mcad-studio` (v4.2.0)
 
-- **Skill Package Path**: `product-ecad-mcad-studio/` (`v4.1.0` pure open-standard skill package; `103` lines / `22,817` B `SKILL.md`, `30` references, `25` `<=350`-token Cortico Experience Cards, `61` curated open-licensed gallery images, `26` JSON assets, `50` Python scripts)
+- **Skill Package Path**: `product-ecad-mcad-studio/` (`v4.2.0` pure open-standard skill package; `103` lines / `<24 KB` `SKILL.md`, `30` references, `25` `<=350`-token Cortico Experience Cards, `61` curated open-licensed gallery images, `26` JSON assets, `51` Python scripts)
 - **Specification Target**: [Agent Skills Open Specification](https://agentskills.io/specification)
-- **Verification Environment**: Windows 11, Python 3.12, Pillow, Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `v1.2`–`v4.1` = all `pass`)
+- **Verification Environment**: Windows 11, Python 3.12, Pillow, Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `v1.2`–`v4.2` = all `pass`)
+
+## -14. `v4.2.0` Class-A Real-Product Exteriors, Die-Cut Stamped Cages, 5-Seat Ghost Coupe & Grounded Studio Shadows Summary
+
+- **New Reusable Surfacing Kit**: Added `scripts/3d_scripts/class_a_surfacing_kit.py` (`--self-test` PASS) providing `make_wrap_around_camera_shell`, `make_asymmetric_stamped_cage` (with `_ensure_min_sep` disjoint cutter filter + safe rollback booleans + post-boolean folded 90° tabs), `make_sculpted_drill_clamshell` (unified barrel→neck→grip→boot loft + `Solidify + Subsurf L2`), `make_class_a_sedan_ghost_body` (15-station fastback coupe w/ wheel arches + carved front/rear side windows yielding genuine A/B/C pillars), `make_sculpted_bucket_seat` & `make_sculpted_rear_bench` (3-across rear bench + chrome headrest posts), and `make_dense_automotive_engine_bay` (6 swept intake runners, pulleys, valve covers, coolant hoses, strut brace, HV conduits).
+- **Luminous Ghost Shell & Grounded Shadows**: Upgraded `scripts/3d_scripts/photoreal_lookdev_kit.py` with `Backfacing` transparent backface culling (eliminates ink-black double-wall absorption) and `Is Diffuse Ray` world ambient isolation (`0.08` diffuse / `1.15` glossy) paired with directional `SUN` (`energy=6.5, angle=8°`). Updated `references/photoreal-exploded-lookdev-and-imperfections.md` (Sections 5–6).
+- **Visual QA Progression (`docs/images/v4_2/`, `1280×960` optimized from `1600×1200` Cycles `96 spp`)**:
+  - `camera_surgical_white_exploded.png` (`116` meshes, `9` strata, **`~8.6/10`**): solid wrap-around pill shell with upright non-occluded `KAIRO` / `Optik-Tessar` / `OT*` / `Cyber-Shot` UV graphics, flush top deck, horizontal `330V 150uF` cap + Kapton tail, 3 solid asymmetric die-cut brushed stainless cages w/ folded tabs, backed rear mode dial.
+  - `drill_warm_gradient_exploded.png` (`158` meshes, `8` strata, **`~8.4/10`**): seamless barrel→neck→grip→boot alabaster clamshells (no duplicate handles, tucked barrel louvers), dark inner motor cradles, 3-jaw chuck, tightly interlocked battery stack w/ 4 vertical steel guide pins.
+  - `ev_ghost_radial_exploded.png` (`196` meshes, `7` strata, **`~8.5/10`**): luminous clear-glass/silver-graphite ghost shell w/ carved A/B/C pillars, vivid royal-blue 5-seat cabin (sport buckets + 3-across rear bench), readable dark mechanical engine bay, ruby taillights, and crisp Ref-3 ground shadows on pure `#FFFFFF`.
+- **Automated Suites (`v4.2.0`)**: `dev_tests/validate_skill.py` **155 / 155 PASS**; `dev_tests/test_scripts.py` **34 / 34 PASS** (all 5 live network pipelines green).
+
+---
 
 ## -13. `v4.1.0` Photoreal KeyShot Pin-Lighting, 4-Layer Surface Imperfections & Class-A CAD Rebuilds Summary
 

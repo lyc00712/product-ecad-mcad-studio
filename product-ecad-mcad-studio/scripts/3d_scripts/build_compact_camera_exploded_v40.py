@@ -31,6 +31,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import complex_exploded_kit as cek  # noqa: E402
+import class_a_surfacing_kit as cask  # noqa: E402
 import exploded_view_engine as eve  # noqa: E402
 import photoreal_lookdev_kit as plk  # noqa: E402
 import precision_detail_kit as pdk  # noqa: E402
@@ -245,7 +246,7 @@ def build_scene(out_dir: Path, tex_dir: Optional[Path], samples: int, do_render:
     # 4-Layer Imperfection Materials (ZERO sterile flat plastic!)
     mats = {
         "silver_al":    plk.make_imperfect_metal("Mat_Cam41_SilverAl", (0.68, 0.70, 0.73), rough=0.23, anisotropic=0.60, brush_scale=(1.0, 72.0, 1.0)),
-        "sus304":       plk.make_imperfect_metal("Mat_Cam41_SUS304", (0.80, 0.82, 0.85), rough=0.22, anisotropic=0.44, brush_scale=(65.0, 1.0, 65.0), metallic=0.94),
+        "sus304":       plk.make_imperfect_metal("Mat_Cam41_SUS304", (0.82, 0.83, 0.85), rough=0.28, anisotropic=0.40, brush_scale=(65.0, 1.0, 65.0), metallic=0.86, specular_tint=(0.94, 0.95, 0.97, 1.0)),
         "dark_steel":   plk.make_imperfect_metal("Mat_Cam41_DarkSteel", (0.36, 0.38, 0.42), rough=0.26, anisotropic=0.48),
         "champagne":    plk.make_imperfect_metal("Mat_Cam41_Champagne", (0.58, 0.49, 0.37), rough=0.20, anisotropic=0.55, specular_tint=(0.95, 0.88, 0.74, 1.0)),
         "black_pa":     plk.make_imperfect_polymer("Mat_Cam41_BlackPA", (0.018, 0.020, 0.024), rough=0.48, spec=0.28, bump_strength=0.14),
@@ -282,7 +283,7 @@ def build_scene(out_dir: Path, tex_dir: Optional[Path], samples: int, do_render:
     mats["faceplate_gfx"] = plk.make_imperfect_image_mat("Mat_Cam41_FPGfx", t_fp, metallic=0.48, rough=0.28) if t_fp else mats["silver_al"]
     mats["lens_ring_gfx"] = plk.make_imperfect_image_mat("Mat_Cam41_LRGfx", t_lr, metallic=0.65, rough=0.22) if t_lr else mats["champagne"]
     mats["kapton"] = plk.make_photoreal_kapton_fpc("Mat_Cam41_Kapton", trace_img_path=t_kf)
-    mats["cap_gfx"] = plk.make_imperfect_image_mat("Mat_Cam41_CapGfx", t_cp, metallic=0.08, rough=0.22, coat=0.60) if t_cp else mats["black_pa"]
+    mats["cap_gfx"] = plk.make_imperfect_image_mat("Mat_Cam41_CapGfx", t_cp, metallic=0.04, rough=0.34, coat=0.40) if t_cp else mats["black_pa"]
     mats["batt_gfx"] = plk.make_imperfect_image_mat("Mat_Cam41_BattGfx", t_bt, metallic=0.22, rough=0.30) if t_bt else mats["teal_batt"]
     mats["pcb_top"] = plk.make_imperfect_image_mat("Mat_Cam41_PCBTop", t_pcb, metallic=0.08, rough=0.38, coat=0.18) if t_pcb else mats["pcb_green"]
 
@@ -337,35 +338,28 @@ def build_scene(out_dir: Path, tex_dir: Optional[Path], samples: int, do_render:
     parts.append(cek._finish_obj("Lens_05_ActuatorHousing", bm_lh, None, col, mats["black_pa"], smooth=True, edge_split_deg=36.0))
     parts.append(_cyl("Lens_05_StepperMotor", lx + 22.0, ly + 18.0, lz + 8.0, 3.8, 3.8, 13.0, col, mats["champagne"], axis="Z", segs=24))
 
-    # --- STRATA 1: Compound-Curved Brushed Silver Front Shell (wrapping lens smoothly!) ---
+    # --- STRATA 1: Continuous Wrap-Around Pill-Curved Brushed Silver Shell (direct planar UV, NO floating card!) ---
     fp_y = -18.0
-    bm_fp = bmesh.new()
-    cek._add_box_bm(bm_fp, -5.0, fp_y, 0.0, 74.0, 9.2, 52.0)
-    bmesh.ops.bevel(bm_fp, geom=list(bm_fp.edges), offset=3.2 * MM, segments=5, affect="EDGES", clamp_overlap=True)
-    cek._add_cyl_bm(bm_fp, lx, fp_y, lz, 27.6, 27.6, 9.2, segs=64, axis="Y")
-    fp_obj = cek._finish_obj("Faceplate_Shell", bm_fp, None, col, mats["silver_al"], smooth=True, edge_split_deg=36.0)
-    cbm = bmesh.new()
-    cek._add_cyl_bm(cbm, lx, fp_y, lz, 21.0, 21.0, 18.0, segs=56, axis="Y")
-    cek._add_box_bm(cbm, -8.0, fp_y, 17.5, 16.5, 15.0, 7.2)
-    cek._add_box_bm(cbm, 14.0, fp_y, 19.5, 7.2, 15.0, 6.0)
-    _boolean_cut(fp_obj, cbm, col, "FP_Openings")
-    parts.append(fp_obj)
-    # Chrome lens surround lip + non-occluded left 2K graphic plate + flash/VF glass + shutter
-    bm_lc2 = bmesh.new()
-    cek._add_hollow_ring_bm(bm_lc2, lx, fp_y - 4.8, lz, 21.0, 24.4, 1.4, segs=64, axis="Y")
-    parts.append(cek._finish_obj("Faceplate_LensCollar", bm_lc2, None, col, mats["champagne"], smooth=True))
-    parts.append(_add_uv_plane("Faceplate_Badge_2K", -22.5, fp_y - 4.75, -0.5, 36.0, 41.0, col, mats["faceplate_gfx"], facing="-Y"))
-    parts.append(_box("Flash_Fresnel", -8.0, fp_y - 3.8, 17.5, 14.4, 1.0, 5.8, col, mats["diffuser"], bevel_mm=0.25))
-    parts.append(_box("VF_Glass", 14.0, fp_y - 3.6, 19.5, 6.6, 1.4, 5.2, col, mats["ar_glass"], bevel_mm=0.25))
-    parts.append(_cyl("Shutter_Button", -16.0, fp_y + 0.5, 25.4, 5.2, 5.2, 3.0, col, mats["sus304"], axis="Z", segs=32))
-    parts.append(_cyl("Shutter_Collar", -16.0, fp_y + 0.5, 24.2, 6.8, 6.8, 1.4, col, mats["champagne"], axis="Z", segs=32))
+    parts.extend(cask.make_wrap_around_camera_shell(
+        "Faceplate_WrapShell", cy_mm=fp_y, width_mm=92.0, height_mm=52.0, depth_mm=12.5,
+        lens_x_mm=lx, lens_z_mm=lz, lens_r_mm=20.8, col=col,
+        mat_body=mats["silver_al"], mat_front_uv=mats["faceplate_gfx"],
+        mat_collar=mats["champagne"], mat_chrome=mats["sus304"],
+        mat_diffuser=mats["diffuser"], mat_ar_glass=mats["ar_glass"],
+    ))
 
-    # --- STRATA 2: 2K Printed Black `330V 120uF` Xenon Flash Capacitor ---
-    cap_y = 9.0
-    parts.append(_cyl("Flash_Cap_Body", -25.0, cap_y, 3.0, 8.8, 8.8, 35.0, col, mats["cap_gfx"], axis="Z", segs=40))
-    parts.append(_cyl("Flash_Cap_Vent", -25.0, cap_y, 20.8, 7.8, 7.8, 0.8, col, mats["sus304"], axis="Z", segs=32))
-    parts.append(_cyl("Flash_Cap_LegA", -28.2, cap_y, -17.0, 0.85, 0.85, 5.6, col, mats["gold_enig"], axis="Z", segs=12))
-    parts.append(_cyl("Flash_Cap_LegB", -21.8, cap_y, -17.0, 0.85, 0.85, 5.6, col, mats["gold_enig"], axis="Z", segs=12))
+    # --- STRATA 2: HORIZONTAL 2K Printed Black `330V 150uF` Xenon Flash Capacitor (Ref-2 tucked top-left!) ---
+    cap_y = 6.0
+    cap_obj = _cyl("Flash_Cap_Body", -22.0, cap_y, 13.5, 8.2, 8.2, 34.0, col, mats["cap_gfx"], axis="X", segs=40)
+    cap_obj.rotation_euler[0] = math.radians(-115.0)
+    parts.append(cap_obj)
+    parts.append(_cyl("Flash_Cap_Vent", -39.2, cap_y, 13.5, 7.2, 7.2, 0.8, col, mats["sus304"], axis="X", segs=32))
+    parts.append(_cyl("Flash_Cap_LegA", -3.8, cap_y - 2.6, 11.2, 0.85, 0.85, 4.8, col, mats["gold_enig"], axis="X", segs=12))
+    parts.append(_cyl("Flash_Cap_LegB", -3.8, cap_y + 2.6, 11.2, 0.85, 0.85, 4.8, col, mats["gold_enig"], axis="X", segs=12))
+    parts.append(_add_uv_fpc_ribbon(
+        "Kapton_FlashTail", [(-33.0, cap_y, 20.5), (-35.5, cap_y + 4.0, 29.0), (-32.0, cap_y + 9.0, 34.5)],
+        width_mm=4.6, thickness_mm=0.22, col=col, mat=mats["kapton"], normal_hint=(1, 0, 0),
+    ))
 
     # --- STRATA 3: Edge-to-Edge 80+ Component High-Density Green Mainboard PCB ---
     pcb_y = 28.0
@@ -401,22 +395,35 @@ def build_scene(out_dir: Path, tex_dir: Optional[Path], samples: int, do_render:
     for k in range(5):
         parts.append(_cyl(f"PCB_MiniCap_{k}", -33.2, pcb_y - 2.6, -13.0 + k * 6.5, 2.2, 2.2, 3.6, col, mats["sus304"], axis="Y", segs=20))
 
-    # --- STRATA 4: Laser-Cut Asymmetric Punched SUS304 Midframe #1 (exact disjoint cutters — NO # grid!) ---
+    # --- STRATA 4: Asymmetric Die-Cut Stamped SUS304 Cage #1 (Ref-2 Japanese stepped profile!) ---
     mf1_y = 54.0
-    parts.append(_add_punched_plate(
-        "Midframe_LaserCut_01", -3.0, mf1_y, 2.0, 74.0, 48.0, 0.75,
-        holes_xyr=[(-31, 18, 2.2), (-31, -18, 2.2), (31, 18, 2.2), (31, -18, 2.2), (-18, 17, 1.6), (-4, 17, 1.8), (18, 17, 2.4), (24, -14, 3.2), (-16, -16, 2.6), (2, -16, 1.9), (30, 0, 2.0), (-30, 0, 2.0)],
-        rect_cuts=[(-14.0, 2.0, 24.0, 22.0), (14.0, 6.0, 16.0, 14.0)],
-        flange_depth=5.4, col=col, mat=mats["sus304"],
+    mf1_outline = [
+        (-36.0, -22.0), (-8.0, -22.0), (-4.0, -18.0), (14.0, -18.0), (18.0, -22.0), (35.0, -22.0),
+        (37.0, -10.0), (31.0, -6.0), (31.0, 8.0), (37.0, 12.0), (35.0, 23.0),
+        (16.0, 23.0), (12.0, 19.0), (-12.0, 19.0), (-16.0, 24.0), (-34.0, 24.0),
+        (-37.0, 14.0), (-37.0, -14.0),
+    ]
+    parts.extend(cask.make_asymmetric_stamped_cage(
+        "Midframe_LaserCut_01", -3.0, mf1_y, 2.0, mf1_outline, thickness_mm=0.80,
+        holes_xyr=[(-29, 17, 2.1), (-29, -16, 2.1), (28, 17, 2.1), (28, -16, 2.0), (-18, 15, 1.5), (16, 15, 2.0), (22, -11, 2.8), (-16, -14, 2.4), (2, -13, 1.8), (24, 1, 1.9), (-30, 2, 1.8)],
+        rect_cuts=[(-14.0, 2.0, 22.0, 20.0), (11.5, 4.0, 14.0, 13.0)],
+        bent_tabs=[(-24.0, 23.6, 14.0, 5.2, 0.85), (24.0, 22.6, 11.0, 4.8, 0.85), (-36.6, 0.0, 0.85, 5.4, 22.0), (4.0, -18.0, 22.0, 4.6, 0.85)],
+        col=col, mat=mats["sus304"],
     ))
 
-    # --- STRATA 5: Secondary Asymmetric Punched LCD Carrier + 5-Layer Obsidian LCD Stack ---
+    # --- STRATA 5: Asymmetric Die-Cut LCD Carrier Cage #2 + 5-Layer Obsidian LCD Stack ---
     mf2_y = 78.0
-    parts.append(_add_punched_plate(
-        "Midframe_LCDCarrier_02", -2.0, mf2_y, 1.0, 70.0, 46.0, 0.65,
-        holes_xyr=[(-29, 17, 2.0), (29, 17, 2.0), (-29, -17, 2.0), (29, -17, 2.0), (28, 4, 2.2), (28, -6, 1.8)],
-        rect_cuts=[(-6.0, 0.0, 42.0, 32.0)],
-        flange_depth=4.0, col=col, mat=mats["sus304"],
+    mf2_outline = [
+        (-34.0, -21.0), (-10.0, -21.0), (-6.0, -24.0), (12.0, -24.0), (16.0, -21.0), (33.0, -21.0),
+        (35.0, -12.0), (35.0, 12.0), (30.0, 21.0), (18.0, 21.0), (14.0, 17.5),
+        (-16.0, 17.5), (-20.0, 22.0), (-33.0, 22.0), (-35.0, 14.0), (-35.0, -12.0),
+    ]
+    parts.extend(cask.make_asymmetric_stamped_cage(
+        "Midframe_LCDCarrier_02", -2.0, mf2_y, 1.0, mf2_outline, thickness_mm=0.70,
+        holes_xyr=[(-29, 16, 1.9), (26, -15, 1.9), (-29, -15, 1.9), (27, 8, 2.0), (27, -4, 1.7), (-30, 0, 1.6)],
+        rect_cuts=[(-6.0, -1.0, 38.0, 28.0)],
+        bent_tabs=[(-26.0, 21.6, 10.0, 4.2, 0.75), (24.0, 20.6, 9.0, 4.0, 0.75), (3.0, -23.6, 16.0, 4.2, 0.75)],
+        col=col, mat=mats["sus304"],
     ))
     for label, dy, th, mat in [("LCD_Bezel", 7.0, 0.7, mats["dark_steel"]), ("LCD_Diffuser", 13.0, 0.45, mats["diffuser"]), ("LCD_Prism", 18.0, 0.40, mats["prism"]), ("LCD_Glass", 24.0, 2.1, mats["obsidian_lcd"])]:
         parts.append(_box(label, 0.0, mf2_y + dy, 1.0, 56.0, th, 40.0, col, mat, bevel_mm=0.25))
@@ -441,14 +448,21 @@ def build_scene(out_dir: Path, tex_dir: Optional[Path], samples: int, do_render:
     for k in range(3):
         parts.append(_box(f"Battery_GoldTab_{k}", 12.6, batt_y, 8.6 + k * 3.4, 1.2, 2.4, 1.8, col, mats["gold_enig"]))
 
-    # --- STRATA 8: Asymmetric Rear Punched SUS304 Control Plate + Mode Dial + Rear Kapton ---
+    # --- STRATA 8: Asymmetric Die-Cut Rear SUS304 Control Bracket + Mode Dial + Rear Kapton ---
     rear_y = 148.0
-    parts.append(_add_punched_plate(
-        "Rear_Control_Plate", 8.0, rear_y, 10.0, 56.0, 44.0, 0.85,
-        holes_xyr=[(-20, 14, 2.0), (-12, 14, 2.4), (-2, 14, 1.8), (12, 12, 2.6), (20, 12, 2.0), (-18, -12, 2.2), (0, -12, 3.0), (18, -12, 2.2), (20, 0, 2.0), (-6, 2, 1.8)],
-        rect_cuts=[(-16.0, 2.0, 11.0, 14.0), (12.0, -2.0, 10.0, 12.0)],
-        flange_depth=3.8, col=col, mat=mats["sus304"],
+    rear_outline = [
+        (-28.0, -21.0), (-8.0, -21.0), (-4.0, -16.0), (16.0, -16.0), (22.0, -22.0), (28.0, -20.0),
+        (28.0, 10.0), (22.0, 16.0), (18.0, 22.0), (-8.0, 22.0), (-14.0, 18.0),
+        (-28.0, 18.0), (-28.0, 4.0), (-22.0, 0.0), (-22.0, -8.0), (-28.0, -12.0),
+    ]
+    parts.extend(cask.make_asymmetric_stamped_cage(
+        "Rear_Control_Plate", 8.0, rear_y, 10.0, rear_outline, thickness_mm=0.85,
+        holes_xyr=[(-19, 12, 2.0), (-10, 13, 2.2), (0, 15, 1.8), (11, 13, 2.5), (19, 10, 1.9), (-16, -13, 2.1), (0, -10, 2.6), (17, -12, 2.0), (20, 0, 1.9)],
+        rect_cuts=[(-12.0, 1.0, 11.0, 13.0), (11.0, -2.0, 10.0, 11.0)],
+        bent_tabs=[(4.0, 21.6, 16.0, 4.2, 0.85), (27.6, -5.0, 0.85, 4.0, 16.0)],
+        col=col, mat=mats["sus304"],
     ))
+    parts.append(_box("Mode_Dial_Bracket", 10.0, rear_y + 0.6, 31.8, 18.0, 4.2, 3.2, col, mats["sus304"], bevel_mm=0.4))
     parts.append(pdk.add_precision_knurled_dial(
         "Mode_Dial", (10.0, rear_y + 0.8, 34.8), radius_mm=9.8, height_mm=5.2,
         parent=None, col=col, mat_metal=mats["black_pa"], mat_inlay=mats["sus304"], mat_accent=mats["red_enamel"],

@@ -29,6 +29,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import complex_exploded_kit as cek  # noqa: E402
+import class_a_surfacing_kit as cask  # noqa: E402
 import exploded_view_engine as eve  # noqa: E402
 import photoreal_lookdev_kit as plk  # noqa: E402
 import precision_detail_kit as pdk  # noqa: E402
@@ -219,8 +220,8 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
     parts.append(_cyl("Chuck_Bore", 0.0, -171.2, sz, 8.2, 8.2, 10.5, col, mats["black_oxide"], axis="Y", segs=28))
     for k in range(3):
         a = 2.0 * math.pi * k / 3.0
-        rm = Matrix.Rotation(a, 3, "Y") @ Matrix.Rotation(0.36, 3, "X")
-        parts.append(_box(f"Chuck_Jaw_{k}", math.cos(a) * 4.4, -168.5, sz + math.sin(a) * 4.4, 2.8, 14.0, 4.2, col, mats["steel"], bevel_mm=0.4, rot_mat=rm))
+        rm = Matrix.Rotation(a, 3, "Y") @ Matrix.Rotation(0.32, 3, "X")
+        parts.append(_box(f"Chuck_Jaw_{k}", math.cos(a) * 4.2, -172.2, sz + math.sin(a) * 4.2, 3.0, 14.5, 4.4, col, mats["steel"], bevel_mm=0.4, rot_mat=rm))
 
     parts.append(eve.add_diamond_knurled_cylinder(
         "Torque_Collar", (0.0, -104.0, sz), r_inner_mm=21.5, r_peak_mm=23.2, height_mm=18.0,
@@ -259,11 +260,33 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
         a = 2.0 * math.pi * v / 8.0
         parts.append(_box(f"Rear_Vent_{v}", math.cos(a) * 15.5, 54.0, sz + math.sin(a) * 15.5, 2.0, 3.6, 7.2, col, mats["charcoal_pa"]))
 
-    # --- STRATA 2 (Flanking ±X): TRUE Lofted Compound-Curved Hollow Clamshells ---
-    parts.extend(_loft_organic_clamshell("Clamshell_Charcoal_L", -64.0, 1.0, col, mats["charcoal_pa"], mats["tpe_grip"], sz=sz))
-    parts.extend(_loft_organic_clamshell("Clamshell_Charcoal_R", 64.0, -1.0, col, mats["charcoal_pa"], mats["tpe_grip"], sz=sz))
-    parts.extend(_loft_organic_clamshell("OuterFairing_Alabaster_L", -104.0, 1.0, col, mats["alabaster"], mats["tpe_grip"], sz=sz))
-    parts.extend(_loft_organic_clamshell("OuterFairing_Alabaster_R", 104.0, -1.0, col, mats["alabaster"], mats["tpe_grip"], sz=sz))
+    # --- STRATA 2 (Flanking ±X): ONE Unified Alabaster/TPE Clamshell Pair + Dark Inner Motor Half-Cradles ---
+    parts.extend(cask.make_sculpted_drill_clamshell("OuterShell_Alabaster_L", -86.0, 1.0, col, mats["alabaster"], mats["tpe_grip"], barrel_z=sz))
+    parts.extend(cask.make_sculpted_drill_clamshell("OuterShell_Alabaster_R",  86.0, -1.0, col, mats["alabaster"], mats["tpe_grip"], barrel_z=sz))
+    # Contoured charcoal inner structural motor half-cradles (NOT duplicate pistol grips!)
+    for tag, sx, sgn in (("InnerCradle_L", -46.0, 1.0), ("InnerCradle_R", 46.0, -1.0)):
+        bm_ic = bmesh.new()
+        ny_c, na_c = 10, 14
+        rows = []
+        for iy in range(ny_c + 1):
+            v = iy / ny_c
+            yp = -38.0 + v * 76.0
+            r = 25.0 - 2.0 * ((v - 0.5) * 2.0) ** 2
+            rows.append([
+                bm_ic.verts.new(((sx + math.cos(a) * r * 0.62) * MM, yp * MM, (sz + math.sin(a) * r) * MM))
+                for a in [((math.pi * 0.5 + math.pi * ia / na_c) if sgn > 0 else (-math.pi * 0.5 + math.pi * ia / na_c)) for ia in range(na_c + 1)]
+            ])
+        for iy in range(ny_c):
+            for ia in range(na_c):
+                bm_ic.faces.new((rows[iy][ia], rows[iy + 1][ia], rows[iy + 1][ia + 1], rows[iy][ia + 1]))
+        ic_obj = cek._finish_obj(tag, bm_ic, None, col, mats["charcoal_pa"], smooth=True)
+        ic_obj.modifiers.new("Solidify", type="SOLIDIFY").thickness = 0.0024
+        parts.append(ic_obj)
+        # Molded internal gusset rings
+        bm_ir = bmesh.new()
+        for ry in (-22.0, 0.0, 22.0):
+            cek._add_box_bm(bm_ir, sx - sgn * 8.0, ry, sz, 4.0, 1.3, 38.0)
+        parts.append(cek._finish_obj(f"{tag}_Ribs", bm_ir, None, col, mats["charcoal_pa"], smooth=False))
 
     # --- STRATA 3 (Core Mid): Sculpted Steel-Blue Cradle + Ergonomic Trigger + Finned Heatsink + Copper Leads ---
     parts.append(_box("Chassis_BlueCradle", 0.0, 2.0, 42.0, 50.0, 68.0, 13.0, col, mats["steel_blue"], bevel_mm=5.0))
@@ -280,46 +303,53 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
     for sx in (-10.0, 10.0):
         parts.append(_cyl(f"PowerBus_Copper_{sx:+.0f}", sx, -12.0, -4.0, 1.9, 1.9, 19.0, col, mats["copper"], axis="Z", segs=16))
 
-    # --- STRATA 4-7 (-Z): Dock Rail, 32-SMD BMS PCB, 5 Dark Slate-Teal 18650 Cells & Ribbed Cradle ---
-    parts.append(_box("BatteryDock_Frame", 0.0, 0.0, -52.0, 74.0, 108.0, 14.0, col, mats["charcoal_pa"], bevel_mm=3.6))
-    for sx in (-30.0, 30.0):
-        parts.append(_box(f"Dock_Rail_{sx:+.0f}", sx, 0.0, -44.0, 6.0, 96.0, 5.5, col, mats["steel"], bevel_mm=0.8))
-    for sx in (-36.5, 36.5):
-        parts.append(_box(f"Dock_Bumper_{sx:+.0f}", sx, 0.0, -52.0, 4.5, 42.0, 9.5, col, mats["tpe_grip"], bevel_mm=1.4))
+    # --- STRATA 4-7 (-Z): Tightly Interlocked Contoured Slide-On Battery Dock, BMS PCB, 5 18650 Cells & Sculpted Boot ---
+    bm_dk = bmesh.new()
+    cek._add_box_bm(bm_dk, 0.0, 0.0, -46.0, 72.0, 106.0, 13.0)
+    bmesh.ops.bevel(bm_dk, geom=list(bm_dk.edges), offset=6.5 * MM, segments=4, affect="EDGES", clamp_overlap=True)
+    parts.append(cek._finish_obj("BatteryDock_Frame", bm_dk, None, col, mats["charcoal_pa"], smooth=True))
+    for sx in (-29.0, 29.0):
+        parts.append(_box(f"Dock_Rail_{sx:+.0f}", sx, 0.0, -38.5, 5.5, 92.0, 5.2, col, mats["steel"], bevel_mm=1.2))
+    for sx in (-35.5, 35.5):
+        parts.append(_box(f"Dock_Bumper_{sx:+.0f}", sx, 0.0, -46.0, 4.8, 52.0, 9.2, col, mats["tpe_grip"], bevel_mm=2.0))
     for i in range(4):
-        parts.append(_box(f"Dock_Term_{i}", -15.0 + i * 10.0, -24.0, -61.0, 1.8, 12.0, 8.0, col, mats["brass"]))
+        parts.append(_box(f"Dock_Term_{i}", -15.0 + i * 10.0, -24.0, -54.5, 1.8, 12.0, 8.0, col, mats["brass"]))
 
-    parts.append(_box("BMS_PCB", 0.0, 0.0, -84.0, 68.0, 96.0, 2.2, col, mats["pcb_green"], bevel_mm=0.4))
+    parts.append(_box("BMS_PCB", 0.0, 0.0, -74.0, 66.0, 94.0, 2.2, col, mats["pcb_green"], bevel_mm=2.2))
     for k in range(28):
-        parts.append(_box(f"BMS_SMD_{k:02d}", -26.0 + (k % 7) * 8.6, -32.0 + (k // 7) * 21.0, -81.6, 4.2, 4.2, 2.2, col, mats["charcoal_pa"] if k % 3 != 0 else mats["brass"]))
+        parts.append(_box(f"BMS_SMD_{k:02d}", -26.0 + (k % 7) * 8.6, -32.0 + (k // 7) * 21.0, -71.6, 4.2, 4.2, 2.2, col, mats["charcoal_pa"] if k % 3 != 0 else mats["brass"]))
     parts.append(cek.add_kapton_fpc_ribbon(
-        "BMS_Kapton", [(-20.0, 20.0, -83.0), (-26.0, 38.0, -90.0), (-22.0, 44.0, -102.0)],
+        "BMS_Kapton", [(-20.0, 20.0, -73.0), (-26.0, 38.0, -80.0), (-22.0, 44.0, -90.0)],
         width_mm=7.4, thickness_mm=0.28, col=col, mat=mats["kapton"], normal_hint=(0, 1, 0),
     ))
 
     for i in range(5):
         cy_c = -40.0 + i * 20.0
-        parts.append(_cyl(f"Cell_18650_{i}", 0.0, cy_c, -118.0, 9.2, 9.2, 65.0, col, mats["cell_slate"], axis="X", segs=28))
+        parts.append(_cyl(f"Cell_18650_{i}", 0.0, cy_c, -104.0, 9.2, 9.2, 65.0, col, mats["cell_slate"], axis="X", segs=28))
         # Positive metallic button cap + dark end crimp ring per 18650 cell!
-        parts.append(_cyl(f"Cell_Cap_{i}", 32.8, cy_c, -118.0, 4.6, 4.6, 1.6, col, mats["nickel"], axis="X", segs=18))
-        parts.append(_cyl(f"Cell_Crimp_{i}", -31.8, cy_c, -118.0, 9.3, 9.3, 2.2, col, mats["charcoal_pa"], axis="X", segs=24))
+        parts.append(_cyl(f"Cell_Cap_{i}", 32.8, cy_c, -104.0, 4.6, 4.6, 1.6, col, mats["nickel"], axis="X", segs=18))
+        parts.append(_cyl(f"Cell_Crimp_{i}", -31.8, cy_c, -104.0, 9.3, 9.3, 2.2, col, mats["charcoal_pa"], axis="X", segs=24))
     for sx in (-33.2, 33.2):
-        parts.append(_box(f"Cell_Nickel_{sx:+.0f}", sx, 0.0, -118.0, 0.9, 88.0, 12.0, col, mats["nickel"]))
+        parts.append(_box(f"Cell_Nickel_{sx:+.0f}", sx, 0.0, -104.0, 0.9, 88.0, 12.0, col, mats["nickel"]))
 
     bm_bt = bmesh.new()
-    cek._add_box_bm(bm_bt, 0.0, 0.0, -162.0, 74.0, 108.0, 22.0)
-    bmesh.ops.bevel(bm_bt, geom=list(bm_bt.edges), offset=3.6 * MM, segments=3, affect="EDGES", clamp_overlap=True)
+    cek._add_box_bm(bm_bt, 0.0, 0.0, -142.0, 72.0, 104.0, 21.0)
+    bmesh.ops.bevel(bm_bt, geom=list(bm_bt.edges), offset=8.5 * MM, segments=5, affect="EDGES", clamp_overlap=True)
     for ry in (-36.0, -18.0, 0.0, 18.0, 36.0):
-        cek._add_box_bm(bm_bt, 0.0, ry, -149.0, 68.0, 1.5, 8.0)
-    parts.append(cek._finish_obj("Battery_LowerShell", bm_bt, None, col, mats["charcoal_pa"], smooth=True, edge_split_deg=35.0))
-    parts.append(_box("Battery_Latch", 0.0, -58.0, -158.0, 34.0, 10.0, 12.0, col, mats["steel_blue"], bevel_mm=1.8))
-    for sx in (-37.2, 37.2):
-        parts.append(_box(f"Battery_SideGrip_{sx:+.0f}", sx, 2.0, -162.0, 3.6, 70.0, 11.5, col, mats["tpe_grip"], bevel_mm=1.2))
-    for sx, sy in ((-34.0, -51.0), (34.0, -51.0), (-34.0, 51.0), (34.0, 51.0)):
-        parts.append(_box(f"Battery_Bumper_{sx:+.0f}_{sy:+.0f}", sx, sy, -162.0, 9.0, 9.0, 20.0, col, mats["tpe_grip"], bevel_mm=2.2))
-    parts.append(_box("Battery_LED_Bezel", 0.0, -54.5, -166.5, 22.0, 3.2, 5.0, col, mats["black_oxide"], bevel_mm=0.6))
+        cek._add_box_bm(bm_bt, 0.0, ry, -129.5, 60.0, 1.5, 7.5)
+    parts.append(cek._finish_obj("Battery_LowerShell", bm_bt, None, col, mats["charcoal_pa"], smooth=True))
+    parts.append(_box("Battery_Latch", 0.0, -54.5, -138.0, 32.0, 9.5, 11.0, col, mats["steel_blue"], bevel_mm=3.0))
+    for sx in (-35.8, 35.8):
+        parts.append(_box(f"Battery_SideGrip_{sx:+.0f}", sx, 2.0, -142.0, 4.0, 66.0, 10.5, col, mats["tpe_grip"], bevel_mm=2.0))
+    for sx, sy in ((-32.0, -47.0), (32.0, -47.0), (-32.0, 47.0), (32.0, 47.0)):
+        parts.append(_box(f"Battery_Bumper_{sx:+.0f}_{sy:+.0f}", sx, sy, -142.0, 9.5, 9.5, 18.0, col, mats["tpe_grip"], bevel_mm=3.4))
+    parts.append(_box("Battery_LED_Bezel", 0.0, -52.5, -146.5, 22.0, 3.2, 5.0, col, mats["black_oxide"], bevel_mm=0.6))
     for li in range(3):
-        parts.append(_box(f"Battery_LED_{li}", -6.0 + li * 6.0, -55.8, -166.5, 4.0, 1.2, 2.4, col, mats["steel_blue"], bevel_mm=0.3))
+        parts.append(_box(f"Battery_LED_{li}", -6.0 + li * 6.0, -53.8, -146.5, 4.0, 1.2, 2.4, col, mats["steel_blue"], bevel_mm=0.3))
+    # 4 vertical steel guide pins binding the lower battery stack visually (Ref-1 mechanical interlock!)
+    for px in (-29.5, 29.5):
+        for py in (-42.0, 42.0):
+            parts.append(_cyl(f"Batt_GuidePin_{px:+.0f}_{py:+.0f}", px, py, -92.0, 1.25, 1.25, 76.0, col, mats["steel"], axis="Z", segs=12))
 
     for sx in (-86.0, 86.0):
         for sy, sz_s in ((-28.0, sz + 20.0), (34.0, sz + 20.0), (24.0, sz - 34.0)):

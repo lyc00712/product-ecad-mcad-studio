@@ -835,6 +835,23 @@ def test_textures_and_bridges(tmp: Path) -> List[Dict[str, Any]]:
         "presets": d_plk.get("presets"),
     })
 
+    # v4.2.0 Class-A Real-Product Surfacing Kit & Grounded Studio Shadows
+    p_cask = run_script("3d_scripts/class_a_surfacing_kit.py", ["--self-test"])
+    d_cask = json.loads(p_cask.stdout) if p_cask.returncode == 0 and p_cask.stdout.strip() else {}
+    plk_src = (SKILL_DIR / "scripts" / "3d_scripts" / "photoreal_lookdev_kit.py").read_text(encoding="utf-8")
+    cases.append({
+        "test": "v42_class_a_surfacing_kit_and_grounded_shadows",
+        "passed": (
+            p_cask.returncode == 0
+            and d_cask.get("ok") is True
+            and "def make_automotive_windshield_glass" in plk_src
+            and "Is Diffuse Ray" in plk_src
+            and "Backfacing" in plk_src
+        ),
+        "camera_outline_pts": d_cask.get("camera_outline_pts"),
+        "disjoint_filter_skipped": d_cask.get("disjoint_filter_skipped"),
+    })
+
     return cases
 
 

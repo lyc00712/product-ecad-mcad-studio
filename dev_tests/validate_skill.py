@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate product-ecad-mcad-studio (v4.1.0) against the Agent Skills Open Specification."""
+"""Validate product-ecad-mcad-studio (v4.2.0) against the Agent Skills Open Specification."""
 
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ def run_validation() -> int:
 
     desc = str(fm.get("description", ""))
     record("description_length_valid", 1 <= len(desc) <= 1024, f"len={len(desc)} (limit 1..1024)")
-    record("version_4_1_0", str((fm.get("metadata") or {}).get("version")) == "4.1.0", f"metadata={fm.get('metadata')}")
+    record("version_4_2_0", str((fm.get("metadata") or {}).get("version")) == "4.2.0", f"metadata={fm.get('metadata')}")
 
     # 3. Check 30 reference files present
     refs = sorted((SKILL_DIR / "references").glob("*.md"))
