@@ -30,6 +30,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import complex_exploded_kit as cek  # noqa: E402
 import class_a_surfacing_kit as cask  # noqa: E402
+import industrial_cad_kit as ick  # noqa: E402
 import exploded_view_engine as eve  # noqa: E402
 import photoreal_lookdev_kit as plk  # noqa: E402
 import precision_detail_kit as pdk  # noqa: E402
@@ -209,6 +210,10 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
         "nickel":       plk.make_imperfect_metal("Mat_Dr41_Nickel", (0.76, 0.78, 0.80), rough=0.20, anisotropic=0.44),
         "alu_hs":       plk.make_imperfect_metal("Mat_Dr41_AluHS", (0.58, 0.60, 0.64), rough=0.25, anisotropic=0.54),
         "kapton":       plk.make_photoreal_kapton_fpc("Mat_Dr41_Kapton"),
+        "wire_red":     plk.make_imperfect_polymer("Mat_Dr50_WireRed", (0.42, 0.015, 0.012), rough=0.36, spec=0.36),
+        "wire_blk":     plk.make_imperfect_polymer("Mat_Dr50_WireBlk", (0.025, 0.028, 0.032), rough=0.40, spec=0.32),
+        "wire_yel":     plk.make_imperfect_polymer("Mat_Dr50_WireYel", (0.58, 0.36, 0.018), rough=0.36, spec=0.36),
+        "jst_white":    plk.make_imperfect_polymer("Mat_Dr50_JSTWhite", (0.64, 0.62, 0.58), rough=0.40, spec=0.32),
     }
 
     parts: List[Any] = []
@@ -242,9 +247,30 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
         _spur_gear_bm(bm_p, math.cos(a) * 12.2, -52.0, sz + math.sin(a) * 12.2, 4.6, 6.4, 13.0, teeth=11, bore_r=2.0, axis="Y")
         parts.append(cek._finish_obj(f"Planetary_Planet_{k}", bm_p, None, col, mats["steel"], smooth=False))
     parts.append(_cyl("Planetary_Carrier", 0.0, -39.0, sz, 18.5, 18.5, 4.2, col, mats["steel"], axis="Y", segs=36))
+    # Die-cast aluminum gearbox nose housing w/ 4 bolt ears + clutch cam detent balls + front 608ZZ ball bearing!
+    bm_gb = bmesh.new()
+    cek._add_hollow_ring_bm(bm_gb, 0.0, -68.0, sz, 19.2, 24.0, 9.0, segs=44, axis="Y")
+    for k in range(4):
+        ea = math.pi * 0.25 + math.pi * 0.5 * k
+        cek._add_box_bm(bm_gb, math.cos(ea) * 25.0, -68.0, sz + math.sin(ea) * 25.0, 6.2, 9.0, 6.2)
+    parts.append(cek._finish_obj("Gearbox_DieCastHousing", bm_gb, None, col, mats["alu_hs"], smooth=True, edge_split_deg=35.0))
+    for k in range(6):
+        da = 2.0 * math.pi * k / 6.0
+        bm_db = bmesh.new()
+        ret = bmesh.ops.create_uvsphere(bm_db, u_segments=12, v_segments=8, radius=2.1 * MM)
+        bmesh.ops.translate(bm_db, vec=((math.cos(da) * 18.5) * MM, -73.0 * MM, (sz + math.sin(da) * 18.5) * MM), verts=ret["verts"])
+        parts.append(cek._finish_obj(f"Clutch_DetentBall_{k}", bm_db, None, col, mats["nickel"], smooth=True))
+    parts.extend(ick.add_deep_groove_ball_bearing(
+        "Bearing_Front_608ZZ", (0.0, -31.5, sz), r_in_mm=6.2, r_out_mm=15.0, width_mm=6.8,
+        balls=8, axis="Y", col=col, mat_race=mats["steel"], mat_ball=mats["nickel"], mat_cage=mats["brass"],
+    ))
 
-    # --- STRATA 1 (Core): 12-Slot Dense Copper BLDC Stator + Rotor + 11-Blade Fan + Vented Rear Cap ---
-    parts.append(_cyl("BLDC_StatorCore", 0.0, -4.0, sz, 20.5, 20.5, 24.0, col, mats["black_oxide"], axis="Y", segs=36))
+    # --- STRATA 1 (Core): 12-Layer Laminated Silicon-Steel BLDC Stator + Copper Coils + Hall PCB + Rear Bearing ---
+    bm_lam = bmesh.new()
+    for li in range(12):
+        ly_l = -14.0 + li * 1.9
+        cek._add_hollow_ring_bm(bm_lam, 0.0, ly_l, sz, 11.8, 20.6, 1.0, segs=36, axis="Y")
+    parts.append(cek._finish_obj("BLDC_StatorLaminations", bm_lam, None, col, mats["black_oxide"], smooth=True, edge_split_deg=35.0))
     for k in range(12):
         a = 2.0 * math.pi * k / 12.0
         parts.append(_cyl(f"BLDC_Coil_{k:02d}", math.cos(a) * 16.2, -4.0, sz + math.sin(a) * 16.2, 3.8, 3.8, 28.0, col, mats["copper"], axis="Y", segs=18))
@@ -255,14 +281,21 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
         a = 2.0 * math.pi * k / 11.0
         rm = Matrix.Rotation(a, 3, "Y") @ Matrix.Rotation(0.45, 3, "Z")
         parts.append(_box(f"BLDC_FanBlade_{k}", math.cos(a) * 17.5, 22.0, sz + math.sin(a) * 17.5, 10.5, 5.2, 1.4, col, mats["charcoal_pa"], rot_mat=rm))
+    bm_hall = bmesh.new()
+    cek._add_hollow_ring_bm(bm_hall, 0.0, 13.5, sz, 9.5, 19.8, 1.6, segs=32, axis="Y")
+    parts.append(cek._finish_obj("BLDC_HallRingPCB", bm_hall, None, col, mats["pcb_green"], smooth=False))
+    parts.extend(ick.add_deep_groove_ball_bearing(
+        "Bearing_Rear_608ZZ", (0.0, 34.5, sz), r_in_mm=5.4, r_out_mm=13.5, width_mm=6.2,
+        balls=8, axis="Y", col=col, mat_race=mats["steel"], mat_ball=mats["nickel"], mat_cage=mats["brass"],
+    ))
     parts.append(_cyl("Rear_EndCap", 0.0, 48.0, sz, 23.0, 19.6, 13.5, col, mats["alabaster"], axis="Y", segs=40))
     for v in range(8):
         a = 2.0 * math.pi * v / 8.0
         parts.append(_box(f"Rear_Vent_{v}", math.cos(a) * 15.5, 54.0, sz + math.sin(a) * 15.5, 2.0, 3.6, 7.2, col, mats["charcoal_pa"]))
 
-    # --- STRATA 2 (Flanking ±X): ONE Unified Alabaster/TPE Clamshell Pair + Dark Inner Motor Half-Cradles ---
-    parts.extend(cask.make_sculpted_drill_clamshell("OuterShell_Alabaster_L", -86.0, 1.0, col, mats["alabaster"], mats["tpe_grip"], barrel_z=sz))
-    parts.extend(cask.make_sculpted_drill_clamshell("OuterShell_Alabaster_R",  86.0, -1.0, col, mats["alabaster"], mats["tpe_grip"], barrel_z=sz))
+    # --- STRATA 2 (Flanking ±X): Industrial Faceted Clamshell Pair + Dark Inner Motor Half-Cradles ---
+    parts.extend(ick.add_industrial_drill_shell("OuterShell_Alabaster_L", -86.0, 1.0, col, mats["alabaster"], mats["tpe_grip"], mats["charcoal_pa"], mats["steel"], barrel_z=sz))
+    parts.extend(ick.add_industrial_drill_shell("OuterShell_Alabaster_R",  86.0, -1.0, col, mats["alabaster"], mats["tpe_grip"], mats["charcoal_pa"], mats["steel"], barrel_z=sz))
     # Contoured charcoal inner structural motor half-cradles (NOT duplicate pistol grips!)
     for tag, sx, sgn in (("InnerCradle_L", -46.0, 1.0), ("InnerCradle_R", 46.0, -1.0)):
         bm_ic = bmesh.new()
@@ -300,8 +333,18 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
     for i in range(6):
         parts.append(_box(f"MOSFET_Fin_{i}", -18.0 + i * 7.2, 8.0, -12.0, 2.2, 48.0, 9.5, col, mats["alu_hs"]))
     parts.append(_box("PowerBus_Block", 0.0, -12.0, -16.0, 32.0, 12.0, 9.0, col, mats["charcoal_pa"], bevel_mm=1.2))
-    for sx in (-10.0, 10.0):
-        parts.append(_cyl(f"PowerBus_Copper_{sx:+.0f}", sx, -12.0, -4.0, 1.9, 1.9, 19.0, col, mats["copper"], axis="Z", segs=16))
+    # Swept multi-strand 3-phase wire harness + JST connectors & shrink boot (replaces straight copper sticks!)
+    parts.extend(ick.add_swept_wire_harness(
+        "Drill_WireHarness",
+        wire_specs=[
+            ("red", [(-10.0, -12.0, -14.0), (-14.0, -6.0, 6.0), (-10.0, 4.0, 32.0)], 1.65),
+            ("blk", [(0.0, -12.0, -14.0), (0.0, -5.0, 8.0), (0.0, 6.0, 32.0)], 1.65),
+            ("yel", [(10.0, -12.0, -14.0), (14.0, -6.0, 6.0), (10.0, 4.0, 32.0)], 1.55),
+        ],
+        jst_start_mm=(0.0, -12.0, -15.5), jst_end_mm=(0.0, 4.0, 34.0),
+        col=col, mats_by_color={"red": mats["wire_red"], "blk": mats["wire_blk"], "yel": mats["wire_yel"]},
+        mat_housing=mats["jst_white"], mat_boot=mats["tpe_grip"],
+    ))
 
     # --- STRATA 4-7 (-Z): Tightly Interlocked Contoured Slide-On Battery Dock, BMS PCB, 5 18650 Cells & Sculpted Boot ---
     bm_dk = bmesh.new()
@@ -323,14 +366,12 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
         width_mm=7.4, thickness_mm=0.28, col=col, mat=mats["kapton"], normal_hint=(0, 1, 0),
     ))
 
-    for i in range(5):
-        cy_c = -40.0 + i * 20.0
-        parts.append(_cyl(f"Cell_18650_{i}", 0.0, cy_c, -104.0, 9.2, 9.2, 65.0, col, mats["cell_slate"], axis="X", segs=28))
-        # Positive metallic button cap + dark end crimp ring per 18650 cell!
-        parts.append(_cyl(f"Cell_Cap_{i}", 32.8, cy_c, -104.0, 4.6, 4.6, 1.6, col, mats["nickel"], axis="X", segs=18))
-        parts.append(_cyl(f"Cell_Crimp_{i}", -31.8, cy_c, -104.0, 9.3, 9.3, 2.2, col, mats["charcoal_pa"], axis="X", segs=24))
-    for sx in (-33.2, 33.2):
-        parts.append(_box(f"Cell_Nickel_{sx:+.0f}", sx, 0.0, -104.0, 0.9, 88.0, 12.0, col, mats["nickel"]))
+    # Real Makita/DeWalt molded 5-cell holder cradle + H-shaped spot-welded nickel busbars + Kapton insulator!
+    parts.extend(ick.add_molded_5cell_battery_cradle(
+        "Pack5S", cz_mm=-104.0, col=col,
+        mat_holder=mats["charcoal_pa"], mat_cell=mats["cell_slate"],
+        mat_nickel=mats["nickel"], mat_dark=mats["black_oxide"], mat_kapton=mats["kapton"],
+    ))
 
     bm_bt = bmesh.new()
     cek._add_box_bm(bm_bt, 0.0, 0.0, -142.0, 72.0, 104.0, 21.0)
@@ -346,10 +387,12 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
     parts.append(_box("Battery_LED_Bezel", 0.0, -52.5, -146.5, 22.0, 3.2, 5.0, col, mats["black_oxide"], bevel_mm=0.6))
     for li in range(3):
         parts.append(_box(f"Battery_LED_{li}", -6.0 + li * 6.0, -53.8, -146.5, 4.0, 1.2, 2.4, col, mats["steel_blue"], bevel_mm=0.3))
-    # 4 vertical steel guide pins binding the lower battery stack visually (Ref-1 mechanical interlock!)
-    for px in (-29.5, 29.5):
-        for py in (-42.0, 42.0):
-            parts.append(_cyl(f"Batt_GuidePin_{px:+.0f}_{py:+.0f}", px, py, -92.0, 1.25, 1.25, 76.0, col, mats["steel"], axis="Z", segs=12))
+    # Coaxial Torx T10 screws along lower battery bosses (replaces long skewers!)
+    parts.extend(ick.add_coaxial_fastener_array(
+        "Batt_TorxT10",
+        [(-28.0, -41.0, -158.0), (28.0, -41.0, -158.0), (-28.0, 41.0, -158.0), (28.0, 41.0, -158.0)],
+        radius_mm=2.2, shank_mm=7.5, axis="Z", col=col, mat_screw=mats["steel"], mat_cavity=mats["black_oxide"],
+    ))
 
     for sx in (-86.0, 86.0):
         for sy, sz_s in ((-28.0, sz + 20.0), (34.0, sz + 20.0), (24.0, sz - 34.0)):
@@ -388,10 +431,10 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     render_path = out_dir / "drill_warm_gradient_exploded.png"
     summary = {
-        "showcase": "pro_drill_v41_photoreal",
+        "showcase": "pro_drill_v50_industrial",
         "style": "warm_editorial_gradient",
         "mesh_count": sum(1 for o in parts if o.type == "MESH"),
-        "strata_count": 8,
+        "strata_count": 10,
         "visible_bare_box_count": 0,
         "inter_part_shadows": True,
         "render_path": str(render_path),

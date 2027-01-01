@@ -1,8 +1,19 @@
-# Validation & Verification Report: `product-ecad-mcad-studio` (v4.2.0)
+# Validation & Verification Report: `product-ecad-mcad-studio` (v5.0.0)
 
-- **Skill Package Path**: `product-ecad-mcad-studio/` (`v4.2.0` pure open-standard skill package; `103` lines / `<24 KB` `SKILL.md`, `30` references, `25` `<=350`-token Cortico Experience Cards, `61` curated open-licensed gallery images, `26` JSON assets, `51` Python scripts)
+- **Skill Package Path**: `product-ecad-mcad-studio/` (`v5.0.0` pure open-standard skill package; `103` lines / `22,929` B `SKILL.md`, `31` references, `26` `<=350`-token Cortico Experience Cards, `61` curated open-licensed gallery images, `26` JSON assets, `52` Python scripts)
 - **Specification Target**: [Agent Skills Open Specification](https://agentskills.io/specification)
-- **Verification Environment**: Windows 11, Python 3.12, Pillow, Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `v1.2`–`v4.2` = all `pass`)
+- **Verification Environment**: Windows 11, Python 3.12, Pillow, Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `v1.2`–`v5.0` = all `pass`)
+
+## -15. `v5.0.0` Industrial-Grade OEM Disassembly Architecture & 7 Mandatory Realism Layers Summary
+
+- **New Reusable OEM CAD Kit**: Added `scripts/3d_scripts/industrial_cad_kit.py` (`--self-test` PASS), `references/industrial-grade-disassembly-standards.md`, and 26th Cortico Experience Card `assets/experience_cards/industrial-grade-exploded-cad.md` (`292/350` tokens). Implements 7 mandatory realism layers: `608ZZ` deep-groove ball bearings / 7-blade iris / 12-layer laminated BLDC stators, `0.48–0.55 mm` 3D deep-drawn U-channel stamped stainless cages w/ embossed dimple rings, coaxial Torx/Phillips micro-screw arrays w/ split washers, swept colored Catmull-Rom wire harnesses + JST plugs + flex SMDs, iridescent CMOS sensor module w/ 24 gold pads + full-width curved aero bumper/LED projector headlamps/DRL blades/steering rack/OEM cockpit/dual-disc 20-vane ventilated Brembo brakes, faceted industrial drill clamshells w/ flush 7-band TPE grip + molded 5-cell battery cradle + H-shaped nickel tabs, and `Backfacing` ghost shells + `Is Diffuse Ray` SUN ground shadows.
+- **Visual QA Sign-Off (`docs/images/v5_0/`, `1280×960` optimized from `1600×1200` Cycles `96 spp`)**:
+  - `camera_surgical_white_exploded.png` (`141` meshes, `10` strata, **`~9.0/10`**): thin 3D deep-drawn U-channel stainless cages, coaxial M1.4 screws, 7-blade iris, CMOS sensor, Kapton FPCs w/ SMDs, unobstructed `KAIRO` / `Optik-Tessar` / `OT*` / `Cyber-Shot` shell, rear-shoulder tucked mode dial.
+  - `drill_warm_gradient_exploded.png` (`185` meshes, `10` strata, **`~8.7/10`**): clean sculpted alabaster clamshells (zero spikes/overhangs), die-cast gearbox nose w/ detent balls, twin `608ZZ` bearings, 12-layer stator + copper coils + Hall PCB, curved 3-strand harness, molded 5-cell battery cradle + H-nickel tabs + flat Kapton sheet, coaxial Torx T10 screws.
+  - `ev_ghost_radial_exploded.png` (`243` meshes, `9` strata, **`~8.8/10`**): curved U-wrap aero bumper + twin LED projector headlamps, radiator w/ hoses, dense engine bay + steering rack/boots/tie rods, OEM cockpit (3-spoke wheel, multi-tier dash, touchscreen, vents, shifter), vivid royal-blue 5-seat cabin, flush panoramic sunroof, dual-disc 20-vane ventilated Brembo brakes, hub emblems & crisp Ref-3 ground shadows.
+- **Automated Suites (`v5.0.0`)**: `dev_tests/validate_skill.py` **157 / 157 PASS**; `dev_tests/test_scripts.py` **35 / 35 PASS** (all 5 live network pipelines green).
+
+---
 
 ## -14. `v4.2.0` Class-A Real-Product Exteriors, Die-Cut Stamped Cages, 5-Seat Ghost Coupe & Grounded Studio Shadows Summary
 

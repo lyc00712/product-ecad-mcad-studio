@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20Verified-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v4.2.0](https://img.shields.io/badge/Release-v4.2.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v5.0.0](https://img.shields.io/badge/Release-v5.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v4.2.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
+**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v5.0.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,25 @@ AI coding agents are increasingly used for hardware product concepts, BOM select
 
 ---
 
-## 🏆 New in `v4.2.0` — Class-A Real-Product Exteriors, Die-Cut Stamped Cages, 5-Seat Ghost Coupe & Grounded Studio Shadows
+## 🏭 New in `v5.0.0` — True Industrial-Grade OEM Disassembly Architecture (7 Mandatory Realism Layers)
+
+Upgrades all three flagship exploded-view benchmarks from clean CG mockups to **OEM industrial-grade mechanical teardowns** (**mean visual quality lifted `v4.1-R1 3.4` → `v4.1-R6 7.8` → `v4.2 8.5` → `v5.0 ~8.8/10`**):
+- **Industrial-Grade OEM Disassembly Kit** ([`scripts/3d_scripts/industrial_cad_kit.py`](product-ecad-mcad-studio/scripts/3d_scripts/industrial_cad_kit.py) + [`references/industrial-grade-disassembly-standards.md`](product-ecad-mcad-studio/references/industrial-grade-disassembly-standards.md) + **26th Experience Card** [`industrial-grade-exploded-cad.md`](product-ecad-mcad-studio/assets/experience_cards/industrial-grade-exploded-cad.md), `292/350` tokens):
+  1. **Bearings & Kinematics**: `608ZZ` deep-groove ball bearings (races, chrome steel balls, brass cage), 7-blade iris aperture rings, clutch detent balls, and 12-layer laminated silicon-steel BLDC stator stacks.
+  2. **3D Deep-Drawn Sheet Metal**: Authentic `0.48–0.55 mm` stamped stainless chassis cages with continuous bent perimeter U-channel flange walls (`2.0–2.4 mm`), embossed dimple rings, and post-boolean folded 90° tabs.
+  3. **Coaxial Fastener Arrays**: Torx/Phillips micro-screws with recessed drive cavities, threaded shanks, and split washers along exact boss axes.
+  4. **Swept Multi-Strand Harnesses & Flex SMDs**: Colored Catmull-Rom insulated wire bundles, shrink boots, white JST plugs, and tiny SMD passives soldered onto amber Kapton FPC ribbons.
+  5. **Domain Optical & Automotive Sub-Assemblies**: Iridescent CMOS silicon sensor on LCC ceramic carrier w/ 24 gold wire-bond pads; full-width curved U-wrap sapphire aero bumper fascia + twin LED projector headlamps + DRL blades + radiator end-tanks/hoses + aluminum steering rack/corrugated boots/tie rods + OEM multi-tier cockpit dashboard/touchscreen/3-spoke wheel/shifter + dual-disc 20-vane cross-drilled ventilated Brembo brakes.
+  6. **Crisp Industrial Exteriors & Molded Cell Holders**: Faceted power-tool clamshells w/ flush 7-band TPE grip, 5 recessed screw rings, flush louvers, trigger-guard arch, boot belt clip & real Makita-style molded 5-cell cylindrical holder w/ H-shaped nickel busbars & flat amber Kapton insulator.
+  7. **Grounded KeyShot Lookdev**: `Backfacing`-culled luminous silver-graphite ghost shells + `Is Diffuse Ray` world ambient isolation + directional `SUN` contact shadows on pure `#FFFFFF`.
+
+| `surgical_pure_white`: Compact Camera (`141` meshes, `10` strata, `~9.0/10`) | `warm_editorial_gradient`: Pro Drill (`185` meshes, `10` strata, `~8.7/10`) | `white_ghost_radial`: EV Coupe (`243` meshes, `9` strata, `~8.8/10`) |
+| :---: | :---: | :---: |
+| ![v5.0.0 Compact Camera Pure White Exploded](docs/images/v5_0/camera_surgical_white_exploded.png) | ![v5.0.0 Pro Drill Warm Gradient Exploded](docs/images/v5_0/drill_warm_gradient_exploded.png) | ![v5.0.0 EV Coupe Ghost Radial Exploded](docs/images/v5_0/ev_ghost_radial_exploded.png) |
+
+---
+
+## 🏆 Also Included Since `v4.2.0` — Class-A Real-Product Exteriors, Die-Cut Stamped Cages, 5-Seat Ghost Coupe & Grounded Studio Shadows
 
 Pushes exterior realism and disassembly layout tightly toward real physical hardware and all 3 reference teardowns (mean visual fidelity lifted **`v4.1-R1 3.4` → `v4.1-R6 7.8` → `v4.2 ~8.5/10`**):
 - **Reusable Class-A Real-Product Surfacing Kit** ([`scripts/3d_scripts/class_a_surfacing_kit.py`](product-ecad-mcad-studio/scripts/3d_scripts/class_a_surfacing_kit.py), `--self-test` PASS):
@@ -507,10 +525,10 @@ Every script under `product-ecad-mcad-studio/scripts/` supports `--help` and run
 
 | Verification Suite | Status | Coverage |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **155 / 155 PASS** | Open-Spec frontmatter (`v4.2.0`), 103 lines / `<24 KB`, 30 references, 26 JSON schemas/KBs (incl. 24-category v4.0 exploded architectures & v3.4 CMF systems), 61 curated gallery images (`<512 KB`), 25 Cortico `<=350`-token Experience Cards, 10 `<350`-line `model_sources` modules, all 51 scripts `py_compile` & `--help` exit `0` |
-| `python -B dev_tests/test_scripts.py` | **34 / 34 PASS** | `v4.2.0` `class_a_surfacing_kit.py` & grounded shadow/Backfacing ghost shell, `v4.1.0` KeyShot pin-lighting & 4-layer imperfection kit (`photoreal_lookdev_kit.py`), `v4.0.0` 24-category exploded KB / `exploded_blueprint.py` / `complex_exploded_kit.py` / `tight_editorial`, `v3.4.0` ISO 60° internal/external threads & Torx T10, `v3.3.0` DFM/VDI/O-ring/EMC CLI, `v3.2.0` Japanese *Bunkaizu*, `v3.1.0` patent CPC sourcing, `v3.0.0` kinematics, `v2.1.0` 6-tier reflectance, `v2.0.0` aesthetics/vessels, live KiCad/PartReel/ambientCG/Poly Haven/`sourcing_hub` |
+| `python -B dev_tests/validate_skill.py` | **157 / 157 PASS** | Open-Spec frontmatter (`v5.0.0`), 103 lines / 22.9 KB, 31 references, 26 JSON schemas/KBs (incl. 24-category exploded architectures & v3.4 CMF systems), 61 curated gallery images (`<512 KB`), 26 Cortico `<=350`-token Experience Cards, 10 `<350`-line `model_sources` modules, all 52 scripts `py_compile` & `--help` exit `0` |
+| `python -B dev_tests/test_scripts.py` | **35 / 35 PASS** | `v5.0.0` `industrial_cad_kit.py` & 7 realism layers, `v4.2.0` `class_a_surfacing_kit.py` & grounded shadow/Backfacing ghost shell, `v4.1.0` KeyShot pin-lighting & 4-layer imperfection kit (`photoreal_lookdev_kit.py`), `v4.0.0` 24-category exploded KB / `exploded_blueprint.py` / `complex_exploded_kit.py` / `tight_editorial`, `v3.4.0` ISO 60° internal/external threads & Torx T10, `v3.3.0` DFM/VDI/O-ring/EMC CLI, `v3.2.0` Japanese *Bunkaizu*, `v3.1.0` patent CPC sourcing, `v3.0.0` kinematics, `v2.1.0` 6-tier reflectance, `v2.0.0` aesthetics/vessels, live KiCad/PartReel/ambientCG/Poly Haven/`sourcing_hub` |
 | GitHub Actions CI (`ubuntu-latest`) | **Passing** | Automatically verifies every push & pull request |
-| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v4.2.0` Real-Product Class-A Exploded Views (`v4.1-R1 3.4` → `v4.1-R6 7.8` → `v4.2 ~8.5/10`: Camera `116` meshes, Drill `158` meshes, EV Coupe `196` meshes; `96 spp`) + `v4.1.0` / `v4.0.0` baselines + `v3.4.0` Field DAC (3/3 PASS) + `v3.3.0` IP67 Speaker (4/4 + 6-axis PASS) + `v3.2.0` kettle & diffuser (6/6 PASS) + `v3.1.0` ratchet & compass (6/6 PASS) |
+| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v5.0.0` Industrial-Grade OEM Exploded Views (`v4.1-R1 3.4` → `v4.1-R6 7.8` → `v4.2 8.5` → `v5.0 ~8.8/10`: Camera `141` meshes / `10` strata, Drill `185` meshes / `10` strata, EV Coupe `243` meshes / `9` strata; `96 spp`) + `v4.2`/`v4.1`/`v4.0` baselines + `v3.4.0` Field DAC (3/3 PASS) + `v3.3.0` IP67 Speaker (4/4 + 6-axis PASS) + `v3.2.0` kettle & diffuser (6/6 PASS) + `v3.1.0` ratchet & compass (6/6 PASS) |
 
 ---
 

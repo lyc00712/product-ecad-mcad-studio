@@ -28,6 +28,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import complex_exploded_kit as cek  # noqa: E402
 import class_a_surfacing_kit as cask  # noqa: E402
+import industrial_cad_kit as ick  # noqa: E402
 import exploded_view_engine as eve  # noqa: E402
 import photoreal_lookdev_kit as plk  # noqa: E402
 
@@ -87,19 +88,8 @@ def _build_curved_tire_and_10spoke_wheel(prefix: str, hx, hy, hz, ssign: float, 
     r_rim = 224.0
     tw = 248.0
 
-    # 1. Drilled gunmetal brake rotor + crimson caliper (cleanly separated at +185 mm!)
-    rx = hx + ssign * 215.0
-    bm_r = bmesh.new()
-    cek._add_hollow_ring_bm(bm_r, rx, hy, hz, 74.0, 186.0, 22.0, segs=56, axis="X")
-    cek._add_hollow_ring_bm(bm_r, rx, hy, hz, 36.0, 78.0, 42.0, segs=28, axis="X")
-    out.append(cek._finish_obj(f"{prefix}_Rotor", bm_r, None, col, mats["rotor"], smooth=True, edge_split_deg=35.0))
-    bm_dh = bmesh.new()
-    for d in range(12):
-        da = 2.0 * math.pi * d / 12.0
-        for rr in (110.0, 150.0):
-            cek._add_cyl_bm(bm_dh, rx, hy + math.cos(da) * rr, hz + math.sin(da) * rr, 9.0, 9.0, 26.0, segs=10, axis="X")
-    out.append(cek._finish_obj(f"{prefix}_RotorHoles", bm_dh, None, col, mats["dark_core"], smooth=False))
-    out.append(_box(f"{prefix}_Caliper", rx + ssign * 16.0, hy - 134.0, hz + 64.0, 56.0, 88.0, 150.0, col, mats["crimson"], bevel_mm=14.0))
+    # 1. Dual-disc ventilated cross-drilled brake rotor w/ 20 radial cooling vanes + Brembo caliper
+    out.extend(ick.add_ventilated_brake_assembly(prefix, hx, hy, hz, ssign, col, mats))
 
     # 2. Curved-sidewall automotive tire (bulging rounded profile + rain channels!)
     tx = hx + ssign * 560.0
@@ -162,6 +152,7 @@ def _build_curved_tire_and_10spoke_wheel(prefix: str, hx, hy, hz, ssign: float, 
         la = 2.0 * math.pi * k / 5.0
         cek._add_cyl_bm(bm_lug, wx + ssign * 51.0, hy + math.cos(la) * 34.0, hz + math.sin(la) * 34.0, 7.5, 7.5, 16.0, segs=6, axis="X")
     out.append(cek._finish_obj(f"{prefix}_LugNuts", bm_lug, None, col, mats["dark_core"], smooth=False))
+    out.append(_cyl(f"{prefix}_CenterEmblem", wx + ssign * 52.0, hy, hz, 24.0, 24.0, 10.0, col, mats["blue_roof"], axis="X", segs=20))
     return out
 
 
@@ -222,6 +213,12 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
     if "Emission Color" in tbsdf.inputs:
         tbsdf.inputs["Emission Color"].default_value = (0.48, 0.008, 0.008, 1.0)
         tbsdf.inputs["Emission Strength"].default_value = 0.85
+    drl_mat = plk.make_imperfect_polymer("Mat_EV50_DRL", (0.94, 0.96, 1.0), rough=0.08, spec=0.60, coat=1.0)
+    dbsdf = next(n for n in drl_mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    if "Emission Color" in dbsdf.inputs:
+        dbsdf.inputs["Emission Color"].default_value = (0.94, 0.97, 1.0, 1.0)
+        dbsdf.inputs["Emission Strength"].default_value = 4.8
+    mats["drl_white"] = drl_mat
 
     parts: List[Any] = []
 
@@ -254,7 +251,7 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
             u = -0.56 + (ix / sr_nx) * 1.12
             xp = u * (620.0 - 45.0 * v * v)
             yp = -420.0 + v * 1500.0
-            zp = 1666.0 + 78.0 * math.sin(v * math.pi) - 44.0 * u * u
+            zp = 1657.5 + 78.0 * math.sin(v * math.pi) - 44.0 * u * u
             row.append(bm_sr.verts.new((xp * MM, yp * MM, zp * MM)))
         sr_v.append(row)
     for iy in range(sr_ny):
@@ -262,7 +259,7 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
             bm_sr.faces.new((sr_v[iy][ix], sr_v[iy][ix + 1], sr_v[iy + 1][ix + 1], sr_v[iy + 1][ix]))
     bmesh.ops.recalc_face_normals(bm_sr, faces=bm_sr.faces)
     sr_obj = cek._finish_obj("Roof_SunroofGlass", bm_sr, None, col, mats["sunroof_tint"], smooth=True)
-    sr_obj.modifiers.new("Solidify", type="SOLIDIFY").thickness = 0.010
+    sr_obj.modifiers.new("Solidify", type="SOLIDIFY").thickness = 0.005
     parts.append(sr_obj)
     for sx in (-525.0, 525.0):
         parts.append(_box(f"Roof_Rail_{sx:+.0f}", sx, 280.0, 1672.0, 26.0, 1120.0, 18.0, col, mats["dark_core"], bevel_mm=5.0))
@@ -288,6 +285,9 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
         parts.append(_box(f"Mirror_{sx:+.0f}", sx * 945.0, -420.0, 960.0, 185.0, 118.0, 92.0, col, mats["cast_dark"], bevel_mm=24.0))
         parts.append(_box(f"Mirror_Stem_{sx:+.0f}", sx * 855.0, -420.0, 920.0, 85.0, 46.0, 34.0, col, mats["dark_core"], bevel_mm=8.0))
         parts.append(_box(f"Rocker_Sill_{sx:+.0f}", sx * 895.0, 0.0, 175.0, 96.0, 2060.0, 88.0, col, mats["blue_roof"], bevel_mm=18.0))
+        parts.append(_box(f"Belt_Trim_{sx:+.0f}", sx * 920.0, 180.0, 920.0, 18.0, 1820.0, 20.0, col, mats["alloy"], bevel_mm=5.0))
+        for hy_d in (-180.0, 560.0):
+            parts.append(_box(f"DoorHandle_{sx:+.0f}_{hy_d:+.0f}", sx * 930.0, hy_d, 850.0, 24.0, 155.0, 32.0, col, mats["alloy"], bevel_mm=8.0))
 
     # 2. Hyper-Dense Dark Mechanical Engine Bay & Skateboard Battery Chassis
     parts.append(_box("EV_Floorpan", 0.0, 120.0, 210.0, 1520.0, 2650.0, 92.0, col, mats["chassis"], bevel_mm=18.0))
@@ -302,7 +302,7 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
 
     # Front radiator shroud w/ louvered core & dual 9-blade fans + sculpted dark splitter & cobalt lip
     rad_y = -2560.0
-    parts.append(_box("Rad_Frame", 0.0, rad_y, 440.0, 900.0, 90.0, 520.0, col, mats["dark_core"], bevel_mm=18.0))
+    parts.append(_box("Rad_Frame", 0.0, rad_y, 440.0, 900.0, 68.0, 520.0, col, mats["dark_core"], bevel_mm=16.0))
     for i in range(9):
         parts.append(_box(f"Rad_Louver_{i}", 0.0, rad_y - 44.0, 220.0 + i * 54.0, 820.0, 12.0, 14.0, col, mats["chassis"]))
     for sx in (-215.0, 215.0):
@@ -317,19 +317,19 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
             cek._add_box_bm(bm_bl, 0.0, 0.0, 0.0, 106.0, 12.0, 28.0, rot_mat=rm)
             bmesh.ops.translate(bm_bl, vec=((sx + math.cos(ang) * 98.0) * MM, (rad_y - 52.0) * MM, (440.0 + math.sin(ang) * 98.0) * MM), verts=bm_bl.verts)
             parts.append(cek._finish_obj(f"Rad_Blade_{sx:+.0f}_{b}", bm_bl, None, col, mats["chassis"], smooth=False))
-    parts.append(_box("Front_Splitter", 0.0, -2180.0, 195.0, 1560.0, 320.0, 42.0, col, mats["dark_core"], bevel_mm=18.0))
-    parts.append(_box("Front_Grille_Surround", 0.0, -2210.0, 320.0, 1340.0, 110.0, 150.0, col, mats["cast_dark"], bevel_mm=28.0))
-    parts.append(_box("Front_Lip_Cobalt", 0.0, -2255.0, 218.0, 1460.0, 180.0, 36.0, col, mats["blue_roof"], bevel_mm=16.0))
+    # Curved wrap-around aero front bumper, LED projector headlamps, radiator end-tanks/hoses & steering rack!
+    parts.extend(ick.add_automotive_front_bumper_headlamps_and_steering(col, mats))
+    parts.append(_box("Rear_Diffuser", 0.0, 2080.0, 265.0, 1340.0, 160.0, 96.0, col, mats["dark_core"], bevel_mm=22.0))
+    for df_x in (-420.0, -210.0, 0.0, 210.0, 420.0):
+        parts.append(_box(f"Diffuser_Fin_{df_x:+.0f}", df_x, 2120.0, 248.0, 22.0, 90.0, 72.0, col, mats["cast_dark"], bevel_mm=4.0))
     parts.append(_box("Rear_TailBar", 0.0, 2045.0, 765.0, 1380.0, 56.0, 48.0, col, tail_mat, bevel_mm=18.0))
     for sx in (-590.0, 590.0):
         parts.append(_box(f"Rear_TailLens_{sx:+.0f}", sx, 2060.0, 780.0, 280.0, 62.0, 78.0, col, tail_mat, bevel_mm=22.0))
 
-    # 3. Sculpted Deep Royal-Cobalt 5-Seat Cabin + Dashboard + Wipers + Steering Wheel + Center Console
-    parts.append(_box("Dash_Cowl", 0.0, -680.0, 840.0, 1320.0, 320.0, 230.0, col, mats["dark_core"], bevel_mm=38.0))
-    parts.append(_box("Center_Console", 0.0, -120.0, 520.0, 230.0, 1080.0, 260.0, col, mats["dark_core"], bevel_mm=30.0))
+    # 3. OEM Multi-Tier Cockpit Dashboard, Binnacle, Touchscreen, Vents, 3-Spoke Wheel & 5-Seat Royal-Blue Cabin
+    parts.extend(ick.add_automotive_oem_cockpit(col, mats))
     for wx_off in (-260.0, 180.0):
         parts.append(_box(f"Wiper_{wx_off:+.0f}", wx_off, -990.0, 978.0, 440.0, 22.0, 14.0, col, mats["dark_core"], bevel_mm=4.0))
-    parts.append(_cyl("Steering_Wheel", -340.0, -520.0, 900.0, 165.0, 165.0, 36.0, col, mats["dark_core"], axis="Y", segs=32))
     parts.extend(cask.make_sculpted_bucket_seat("Seat_FL", -355.0, -140.0, 420.0, col, mats["seat_blue"], mats["dark_core"], mats["alloy"]))
     parts.extend(cask.make_sculpted_bucket_seat("Seat_FR", 355.0, -140.0, 420.0, col, mats["seat_blue"], mats["dark_core"], mats["alloy"]))
     parts.extend(cask.make_sculpted_rear_bench("Seat_RearBench", 740.0, 440.0, col, mats["seat_blue"], mats["dark_core"], mats["alloy"]))
@@ -369,10 +369,10 @@ def build_scene(out_dir: Path, samples: int, do_render: bool) -> Dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     render_path = out_dir / "ev_ghost_radial_exploded.png"
     summary = {
-        "showcase": "ev_chassis_ghost_v41_photoreal",
+        "showcase": "ev_chassis_ghost_v50_industrial",
         "style": "white_ghost_radial",
         "mesh_count": sum(1 for o in parts if o.type == "MESH"),
-        "strata_count": 7,
+        "strata_count": 9,
         "visible_bare_box_count": 0,
         "inter_part_shadows": True,
         "render_path": str(render_path),

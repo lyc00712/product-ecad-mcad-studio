@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20%E6%A0%87%E5%87%86%E5%BA%93-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20%E5%B7%B2%E5%AE%9E%E6%B5%8B-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v4.2.0](https://img.shields.io/badge/Release-v4.2.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v5.0.0](https://img.shields.io/badge/Release-v5.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v4.2.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
+[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v5.0.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,25 @@
 
 ---
 
-## 🏆 `v4.2.0` 全新进化：实物级 Class-A 外壳造型 × 异形冲压不锈钢笼架 × 五座幽灵轿跑 × 纯白接触阴影
+## 🏭 `v5.0.0` 全新进化：工业级 OEM 产品拆解架构（7 大强制写实工程层）
+
+将三套旗舰爆炸图从“高质量概念 CG”进一步推进到 **OEM 工业级拆解标准**（**视觉均值跃升：`v4.1-R1 3.4` → `v4.1-R6 7.8` → `v4.2 8.5` → `v5.0 ~8.8/10`**）：
+- **工业级 OEM 拆解工具包**（[`scripts/3d_scripts/industrial_cad_kit.py`](product-ecad-mcad-studio/scripts/3d_scripts/industrial_cad_kit.py) + [`references/industrial-grade-disassembly-standards.md`](product-ecad-mcad-studio/references/industrial-grade-disassembly-standards.md) + **第 26 张经验卡** [`industrial-grade-exploded-cad.md`](product-ecad-mcad-studio/assets/experience_cards/industrial-grade-exploded-cad.md)，`292/350` tokens）：
+  1. **滚动轴承与精密运动件**：`608ZZ` 深沟球轴承（内外圈、镀铬钢球、黄铜保持架）、7 叶片光圈快门环、离合钢球凸轮及 12 层硅钢叠片 BLDC 定子。
+  2. **真 3D 拉伸 U 型翻边冲压钣金**：严格保持 `0.48–0.55 mm` 真实薄钣金厚度，配连续弯折外周 U 槽翻边（`2.0–2.4 mm`）、压筋环与 90° 折弯耳片。
+  3. **同轴紧固件阵列**：沿装配轴心精准排布带内槽与弹簧垫圈的 M1.4 / Torx T10 螺钉阵列。
+  4. **扫掠多芯线束与柔性排线贴片**：彩色 Catmull-Rom 绝缘多芯线束、热缩管套、白色 JST 插头，并在琥珀色 Kapton 排线上焊装微型 SMD 元件。
+  5. **光学与整车专属总成**：LCC 陶瓷底座 + 24 颗金线焊盘虹彩 CMOS 传感器；全宽曲面 U 型宝石蓝前包围 + 双 LED 透镜大灯/DRL 灯刃 + 水箱端盖与水管 + 铝制转向机/波纹防尘套/拉杆 + OEM 多层仪表台/双表盘/悬浮屏/三辐方向盘/换挡台 + 双盘 20 筋通风打孔 Brembo 刹车。
+  6. **工业级外壳与注塑电池支架**：内收 7 条防滑纹 TPE 与 5 个沉头螺孔的电动工具双壳、扳机护弓与腰带钩；牧田风注塑 5 节圆柱电芯支架、H 型点焊镍带与平贴琥珀 Kapton 绝缘膜。
+  7. **纯白地面接触阴影与透亮鬼影壳**：`Backfacing` 背面透明剔除 + `Is Diffuse Ray` 隔离环境漫反射 + 定向 `SUN` 主光压出锐利自然接触阴影。
+
+| `surgical_pure_white`：紧凑数码相机（`141` 网格 / `10` 层 / `~9.0/10`） | `warm_editorial_gradient`：无刷锂电钻（`185` 网格 / `10` 层 / `~8.7/10`） | `white_ghost_radial`：性能电动轿跑（`243` 网格 / `9` 层 / `~8.8/10`） |
+| :---: | :---: | :---: |
+| ![v5.0.0 紧凑数码相机纯白爆炸图](docs/images/v5_0/camera_surgical_white_exploded.png) | ![v5.0.0 无刷电钻暖渐变爆炸图](docs/images/v5_0/drill_warm_gradient_exploded.png) | ![v5.0.0 电动轿跑幽灵外壳爆炸图](docs/images/v5_0/ev_ghost_radial_exploded.png) |
+
+---
+
+## 🏆 同步包含 `v4.2.0`：实物级 Class-A 外壳造型 × 异形冲压不锈钢笼架 × 五座幽灵轿跑 × 纯白接触阴影
 
 针对“外观接近真实实物、拆解结构与参考图高度一致”的核心要求完成结构级重构（**视觉均值由 `v4.1-R1 3.4` → `v4.1-R6 7.8` → `v4.2 ~8.5/10`**）：
 - **可复用 Class-A 实物曲面建模工具包**（[`scripts/3d_scripts/class_a_surfacing_kit.py`](product-ecad-mcad-studio/scripts/3d_scripts/class_a_surfacing_kit.py)，自测 PASS）：
@@ -507,10 +525,10 @@ P6 可追溯成果交付        原生工程 + STEP + GLB；多视角外观 / �
 
 | 验证套件 | 实测结果 | 覆盖重点 |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **155 / 155 通过** | 开放标准 frontmatter（`v4.2.0`）、103 行 / `<24 KB`、30 份参考文档、26 份 JSON（含 24 类 v4.0 爆炸图架构库与 v3.4 CMF/ISO 螺纹库）、61 张精选图库、25 张 Cortico `≤350 token` 经验卡、10 个 `<350` 行 `model_sources` 模块、51 个脚本 `py_compile` 与 `--help` 退出码 `0` |
-| `python -B dev_tests/test_scripts.py` | **34 / 34 通过** | `v4.2.0` `class_a_surfacing_kit.py` 与透亮鬼影壳/地面阴影、`v4.1.0` KeyShot 针式布光与四层瑕疵工具包（`photoreal_lookdev_kit.py`）、`v4.0.0` 24 类爆炸图库 / `exploded_blueprint.py` / `complex_exploded_kit.py` / `tight_editorial`、`v3.4.0` ISO 60° 内外螺纹与 Torx T10、`v3.3.0` DFM/VDI/O型圈/EMC CLI、`v3.2.0` 日式分解图、`v3.1.0` 专利 CPC 寻源、`v3.0.0` 机械运动学、`v2.1.0` 6 级反光率、`v2.0.0` 美学/五器物、KiCad/PartReel/ambientCG/Poly Haven/`sourcing_hub` 实网管线 |
+| `python -B dev_tests/validate_skill.py` | **157 / 157 通过** | 开放标准 frontmatter（`v5.0.0`）、103 行 / 22.9 KB、31 份参考文档、26 份 JSON（含 24 类爆炸图架构库与 v3.4 CMF/ISO 螺纹库）、61 张精选图库、26 张 Cortico `≤350 token` 经验卡、10 个 `<350` 行 `model_sources` 模块、52 个脚本 `py_compile` 与 `--help` 退出码 `0` |
+| `python -B dev_tests/test_scripts.py` | **35 / 35 通过** | `v5.0.0` `industrial_cad_kit.py` 与 7 大写实工程层、`v4.2.0` `class_a_surfacing_kit.py` 与透亮鬼影壳/地面阴影、`v4.1.0` KeyShot 针式布光与四层瑕疵工具包（`photoreal_lookdev_kit.py`）、`v4.0.0` 24 类爆炸图库 / `exploded_blueprint.py` / `complex_exploded_kit.py` / `tight_editorial`、`v3.4.0` ISO 60° 内外螺纹与 Torx T10、`v3.3.0` DFM/VDI/O型圈/EMC CLI、`v3.2.0` 日式分解图、`v3.1.0` 专利 CPC 寻源、`v3.0.0` 机械运动学、`v2.1.0` 6 级反光率、`v2.0.0` 美学/五器物、KiCad/PartReel/ambientCG/Poly Haven/`sourcing_hub` 实网管线 |
 | GitHub Actions CI (`ubuntu-latest`) | **绿色通过** | 每次推送与 PR 自动执行全套校验 |
-| Blender 5.3.1 视觉 QA 实测 | **100% PASS（实物级 · 高还原拆解）** | `v4.2.0` 实物级三大风格爆炸图（`v4.1-R1 3.4` → `v4.1-R6 7.8` → `v4.2 ~8.5/10`：相机 `116` 网格、电钻 `158` 网格、电动轿跑 `196` 网格，`96 spp`）+ `v4.1.0` / `v4.0.0` 基线 + `v3.4.0` Field DAC（3/3 PASS）+ `v3.3.0` IP67 音箱（4/4 + 六向 PASS）+ `v3.2.0` 水壶/香薰灯（6/6 PASS）+ `v3.1.0` 棘轮/圆规（6/6 PASS） |
+| Blender 5.3.1 视觉 QA 实测 | **100% PASS（工业级 · OEM 拆解）** | `v5.0.0` 工业级三大风格爆炸图（`v4.1-R1 3.4` → `v4.1-R6 7.8` → `v4.2 8.5` → `v5.0 ~8.8/10`：相机 `141` 网格 / `10` 层、电钻 `185` 网格 / `10` 层、电动轿跑 `243` 网格 / `9` 层，`96 spp`）+ `v4.2`/`v4.1`/`v4.0` 基线 + `v3.4.0` Field DAC（3/3 PASS）+ `v3.3.0` IP67 音箱（4/4 + 六向 PASS）+ `v3.2.0` 水壶/香薰灯（6/6 PASS）+ `v3.1.0` 棘轮/圆规（6/6 PASS） |
 
 ---
 

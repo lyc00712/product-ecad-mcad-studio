@@ -523,6 +523,26 @@
       "rawChars": 1015,
       "rawTokens": 305,
       "withinBudget": true
+    },
+    {
+      "id": "industrial-grade-exploded-cad",
+      "file": "industrial-grade-exploded-cad.md",
+      "title": "Industrial-Grade OEM Exploded-View CAD",
+      "applicableDomains": [
+        "industrial_exploded_cad",
+        "deep_drawn_sheet_metal",
+        "ball_bearings_iris_cmos",
+        "wire_harness_jst",
+        "molded_battery_cradle",
+        "oem_cockpit_ventilated_brakes"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/04_structural_enclosures/oshw_alu_hub_semi_exploded.jpg",
+        "assets/reference_gallery/08_mechanical_internals/geared_compass_haff_germany.jpg"
+      ],
+      "rawChars": 973,
+      "rawTokens": 292,
+      "withinBudget": true
     }
   ]
 }

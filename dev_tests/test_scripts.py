@@ -852,6 +852,23 @@ def test_textures_and_bridges(tmp: Path) -> List[Dict[str, Any]]:
         "disjoint_filter_skipped": d_cask.get("disjoint_filter_skipped"),
     })
 
+    # v5.0.0 Industrial-Grade OEM Disassembly Kit & 7 Realism Layers
+    p_ick = run_script("3d_scripts/industrial_cad_kit.py", ["--self-test"])
+    d_ick = json.loads(p_ick.stdout) if p_ick.returncode == 0 and p_ick.stdout.strip() else {}
+    v50_ref = SKILL_DIR / "references" / "industrial-grade-disassembly-standards.md"
+    v50_card = SKILL_DIR / "assets" / "experience_cards" / "industrial-grade-exploded-cad.md"
+    cases.append({
+        "test": "v50_industrial_cad_kit_and_7_realism_layers",
+        "passed": (
+            p_ick.returncode == 0
+            and d_ick.get("ok") is True
+            and (d_ick.get("spec") or {}).get("brake_cooling_vanes") == 20
+            and v50_ref.is_file()
+            and v50_card.is_file()
+        ),
+        "spec": d_ick.get("spec"),
+    })
+
     return cases
 
 

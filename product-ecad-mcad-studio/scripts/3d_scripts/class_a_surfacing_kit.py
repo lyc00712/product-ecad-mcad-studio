@@ -623,9 +623,9 @@ def make_sculpted_rear_bench(name: str, cy: float, cz: float, col, mat_leather, 
         hw = 210.0 if i != 1 else 185.0
         for px in (-54.0, 54.0):
             bm_p = bmesh.new()
-            _add_cyl_bm(bm_p, hx + px, cy + 305.0, cz + 555.0, 9.5, 9.5, 108.0, segs=14, axis="Z")
+            _add_cyl_bm(bm_p, hx + px, cy + 298.0, cz + 545.0, 13.5, 13.5, 128.0, segs=14, axis="Z")
             parts.append(_finish_mesh(f"{name}_Post_{i}_{px:+.0f}", bm_p, col, mat_chrome, smooth=True))
-        parts.append(_sbox(f"Head_{i}", hx, 315.0, 628.0, hw, 88.0, 162.0, mat_leather, bev=34.0, rx=0.14))
+        parts.append(_sbox(f"Head_{i}", hx, 308.0, 603.0, hw, 88.0, 162.0, mat_leather, bev=34.0, rx=0.14))
     bm_r = bmesh.new()
     _add_box_bm(bm_r, 0.0, cy + 40.0, cz - 72.0, 1160.0, 420.0, 52.0)
     parts.append(_finish_mesh(f"{name}_Subframe", bm_r, col, mat_dark, smooth=False))
