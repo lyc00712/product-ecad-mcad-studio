@@ -5,10 +5,10 @@ license: MIT
 compatibility: "Python 3.9+ stdlib for all core scripts. Optional: Pillow (surface & PCB PNG textures), Blender 4.x/5.x (CLI or Blender MCP), KiCad 9+ (kicad-cli / kicad-python), easyeda2kicad (AGPL external CLI), circuit-agent-client, ecadlib, codetocad, PartReel MCP."
 metadata:
   author: product-ecad-mcad-studio
-  version: "3.2.0"
+  version: "3.4.0"
 ---
 
-# Product ECAD-MCAD Studio (v3.2.0)
+# Product ECAD-MCAD Studio (v3.4.0)
 
 Design, decompose, and verify industrial products—**high-density electronic assemblies (ID + ECAD + MCAD)**, **pure-mechanical kinematic products (drafting pencils, vacuum bottles, pumps, grinders, valves, hinges)**, and **everyday craft vessels**—with Apple-grade G2/G3 aesthetics, 6-tier granular anti-plastic PBR, automated **multi-axis 3D exploded-view modeling**, and zero forced host-MCP lock-in.
 
@@ -49,13 +49,19 @@ Load ONLY the reference file needed for the active branch:
 | Designing/auditing an induction cooker (电磁炉), physics corrections, mandatory 9 subsystems | `references/domain-induction-cooker.md` + `assets/domain_cards/induction_cooker.json` |
 | Collision, PCB seating, heatsink/airflow, IPC-2221 HV clearance/creepage, magnetic shielding, harness bend radius | `references/physics-constraints.md` |
 | `part.schema.json` / `netlist.schema.json` fields, provenance gate, unit conversions | `references/schemas.md` |
+| **Open-Source Code-CAD & ECAD-as-Code CI** (`build123d` B-Rep STEP, `BOSL2`, `manifold3d`/`trimesh` watertight, `KiBot`, `kicadStepUpMod`, `KiKit`, `atopile`/`tscircuit`/`SKiDL`, OSHWA vs McMaster/TraceParts STEP red lines) | `references/code-cad-and-ecad-ci-ecosystem.md` + `scripts/dfm_audit.py` (`emit-cad`) |
+| **Manufacturing DFM & Tolerances** (injection molding ribs/draft/heat-set inserts/BASF snap-fits, CNC, sheet metal BA/BD/6061-T6/PEM, FDM/SLA/SLS/MJF clearances) | `references/manufacturing-dfm-and-tolerances.md` + `assets/dfm_engineering_rules.json` + `scripts/dfm_audit.py` + `assets/experience_cards/dfm-molding-cnc-sheetmetal-3dp.md` |
+| **Ergonomics, VDI 3400 / Mold-Tech Textures & Micro-Craft** (NASA/MIL-STD-1472 grips/knobs/buttons/CoG, VDI 12–45 → PBR roughness/bump, grille OAR, dead-front LEDs, flex boots, Shore A feet) | `references/ergonomics-and-vdi-cmf-standards.md` + `assets/ergonomics_and_vdi_textures.json` + `scripts/dfm_audit.py` (`vdi-lookup`) + `assets/experience_cards/ergonomics-vdi-textures-and-microcraft.md` |
+| **IP Sealing, Thermal & EMC/ESD Co-Design** (Parker ORD 5700 O-ring squeeze/fill, ePTFE Gore vents, fin pitch, thermal vias, IEC 62368-1 touch temps, EMC `λ/20`, ESD labyrinth, 2.4 GHz RF keep-out) | `references/ip-sealing-thermal-and-emc-codesign.md` + `assets/dfm_engineering_rules.json` + `scripts/dfm_audit.py` (`oring-gland`, `emc-thermal`) + `assets/experience_cards/ip-sealing-thermal-emc-and-code-cad.md` |
+| **Precision 3D Internal Threads, Torx Fasteners & Micro-Details** (ISO 68-1 60° female helical threads inside screw bores + 45° mouth lead-in, ISO 14581 Torx 6-lobe drive, DIN 912, DIN 76-1 neck relief, Ruthex inserts, chamfered port bezels) | `references/precision-micro-details-and-threaded-fasteners.md` + `assets/cmf_design_systems_v34.json` + `scripts/3d_scripts/precision_detail_kit.py` + `assets/experience_cards/precision-threads-fasteners-and-microdetails.md` |
+| **Anti-Soap-Bar Sculpted Forms & Cohesive CMF Harmony** (3-tier bevel hierarchy `C0.8-1.8 mm` flat diamond-cut chamfers + tight `R2.5-5 mm` corners, shadow lines, floating plinths, Leica/TE/B&O/Braun/Nothing/Polestar & 8 AgX `60-25-12-3` palettes) | `references/sculpted-form-grammar-and-cmf-harmony.md` + `assets/cmf_design_systems_v34.json` + `assets/experience_cards/sculpted-sharp-forms-and-cmf-cohesion.md` |
 
 ## Bundled Scripts Inventory (Always Run `--help` First)
 
 - **Multi-Source 3D & Sourcing**: `scripts/sourcing_hub.py`, `scripts/patent_query_builder.py` (16-family 3-layer CPC patent + open media builder & compliance gate), `scripts/model_sources/asset_resolver.py`, `scripts/model_sources/verify.py`, `scripts/model_sources/{local_kicad,kicad_gitlab,lcsc_easyeda,partreel,ultralibrarian,traceparts,sketchfab}.py`, `scripts/search_parts.py` (compat)
 - **Visual Reference, CC0 PBR & Studio HDRIs**: `scripts/fetch_reference_images.py` (Track A -> `refs/`), `scripts/fetch_pbr_material.py` (ambientCG v3 & Poly Haven CC0 PBR maps -> `.ecad_assets/materials/` & `--type hdri` studio HDRIs -> `.ecad_assets/hdris/`)
-- **Data, Comparison, Integration, Netlist & Physical Verification**: `scripts/integration_audit.py` (4-domain tri-state integration gate & 3D packing density metrics), `scripts/compare_specs.py` (grounded consumer-electronics KB lookup & comparison), `scripts/normalize_part.py`, `scripts/kb_store.py`, `scripts/circuit_bridge.py`, `scripts/stackup_check.py`, `scripts/kicad_export.py`
-- **3D Fine Craft, Mechanical Kinematics, Exploded Views & Rendering (`scripts/3d_scripts/`)**: `exploded_view_engine.py`, `fine_package_builder.py`, `fine_extended_builder.py`, `model_importer.py`, `texture_gen.py`, `pcb_texture_gen.py`, `build_jp_pour_over_kettle.py`, `build_jp_aroma_diffuser_lamp.py`, `build_ratchet_wrench.py`, `build_drawing_compass.py`, `build_mechanical_pencil.py`, `build_insulated_bottle.py`, `build_induction_cooker.py`, `build_smart_power_hub.py`, `build_apple_style_compute_hub.py`, `build_everyday_vessels.py`, `build_component_atlas_demo.py`, `export_scene.py`
+- **Data, Comparison, Integration, DFM, Netlist & Physical Verification**: `scripts/dfm_audit.py` (IM ribs, BASF snap-fits, Parker O-rings, sheet metal BA/BD/PEM, EMC `λ/20`/grille OAR/thermal vias, VDI lookup & `build123d`/`kibot` emitter), `scripts/integration_audit.py` (4-domain tri-state integration gate & 3D packing density metrics), `scripts/compare_specs.py` (grounded consumer-electronics KB lookup & comparison), `scripts/normalize_part.py`, `scripts/kb_store.py`, `scripts/circuit_bridge.py`, `scripts/stackup_check.py`, `scripts/kicad_export.py`
+- **3D Fine Craft, Mechanical Kinematics, Exploded Views & Rendering (`scripts/3d_scripts/`)**: `precision_detail_kit.py`, `exploded_view_engine.py`, `fine_package_builder.py`, `fine_extended_builder.py`, `model_importer.py`, `texture_gen.py`, `pcb_texture_gen.py`, `build_pro_field_dac_v34.py`, `build_ip67_field_speaker.py`, `build_jp_pour_over_kettle.py`, `build_jp_aroma_diffuser_lamp.py`, `build_ratchet_wrench.py`, `build_drawing_compass.py`, `build_mechanical_pencil.py`, `build_insulated_bottle.py`, `build_induction_cooker.py`, `build_smart_power_hub.py`, `build_apple_style_compute_hub.py`, `build_everyday_vessels.py`, `build_component_atlas_demo.py`, `export_scene.py`
 
 ---
 

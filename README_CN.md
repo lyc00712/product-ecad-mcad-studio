@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20%E6%A0%87%E5%87%86%E5%BA%93-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20%E5%B7%B2%E5%AE%9E%E6%B5%8B-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v3.2.0](https://img.shields.io/badge/Release-v3.2.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v3.4.0](https://img.shields.io/badge/Release-v3.4.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v3.2.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
+[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v3.4.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,42 @@
 
 ---
 
-## 🏯 `v3.2.0` 全新进化：日本工业设计大师著作体系 × IMA 作品集级爆炸图与 CMF-to-Form 工艺语法 × 日式分解图/断面图（6/6 视觉质检 PASS）
+## 🔩 `v3.4.0` 全新进化：真实 3D ISO 内螺纹 × Torx 梅花精工微细节 × 反肥皂盒锐利雕塑造型 × 8 套 AgX 校准 `60-25-12-3` CMF 体系
+
+针对“螺丝孔洞无内螺纹、小部件细节不足、整体造型偏圆润、配色集成度一般”的痛点，系统融合 **IMA 共享知识库 8 份获奖竞赛展板**、**ISO 261/262/68-1 / ISO 10664 / ISO 14581 / DIN 912 / DIN 76-1 标准**、**开源 3D 参数化模型库（`BOSL2`、`bd_warehouse`、`FreeCAD_FastenersWB`）**与 **Leica / Teenage Engineering / B&O / Sony / Braun / Nothing 设计语言**：
+- **真实 3D ISO 60° 内部母螺纹与 Torx T10 精密紧固件**（[`references/precision-micro-details-and-threaded-fasteners.md`](product-ecad-mcad-studio/references/precision-micro-details-and-threaded-fasteners.md) + [`scripts/3d_scripts/precision_detail_kit.py`](product-ecad-mcad-studio/scripts/3d_scripts/precision_detail_kit.py) + **第 22 张经验卡** [`precision-threads-fasteners-and-microdetails.md`](product-ecad-mcad-studio/assets/experience_cards/precision-threads-fasteners-and-microdetails.md)，`328/350` tokens）：
+  - 纯 `bmesh` `add_internal_threaded_boss` 在攻丝孔与热熔铜螺母内部雕刻真实 60° 螺旋内螺纹（`H=0.866025P`、`d1=D-1.082532P`、内牙顶宽 `P/4`）、`45°` 孔口导入倒角与 `EdgeSplit` 锐利法线分离。
+  - 纯 `bmesh` `add_iso_precision_screw` 生成 ISO 14581 / DIN 912 真实螺旋外螺纹（外牙顶宽 `P/8`）、DIN 76-1 退刀槽（`dg=d-1.6P`）以及清晰 6 瓣 Torx 梅花内槽（`T5–T30`）。
+- **反“肥皂盒”锐利雕塑感工业造型语法**（[`references/sculpted-form-grammar-and-cmf-harmony.md`](product-ecad-mcad-studio/references/sculpted-form-grammar-and-cmf-harmony.md) + **第 23 张经验卡** [`sculpted-sharp-forms-and-cmf-cohesion.md`](product-ecad-mcad-studio/assets/experience_cards/sculpted-sharp-forms-and-cmf-cohesion.md)，`336/350` tokens）：
+  - 三级倒角体系（主轮廓 `C0.8–1.8 mm × 45°` 钻石切边高光与紧凑 `R2.5–5.0 mm` 竖向转角、次级面板 `C0.3–0.6 mm`、三级微倒角 `C0.12–0.20 mm`）、`0.5–1.5°` 微拱面、`0.5×0.4 mm` 塑料「间（Ma）」阴影分缝、`1:6–1:10` 悬浮内收底座及 `61.8/38.2` 黄金分割比例。
+- **8 套 AgX 校准 `60-25-12-3` CMF 配色设计系统**（[`assets/cmf_design_systems_v34.json`](product-ecad-mcad-studio/assets/cmf_design_systems_v34.json)）：覆盖 *Leica 钛灰香槟铜*、*TE 银白信号橙*、*Snow Peak 沙钛玄武岩*、*B&O 北欧橄榄黄铜*、*Sony 黑曜赤铜*、*Braun 暖石石墨*、*Nothing 雪花烟熏* 与 *Polestar 斯堪的纳维亚蓝金*，严格锁定深色电介质 `≥0.020`、深色金属 `≥0.032`（配 F82 镜面着色）、哑光白 `≤0.68`。
+- **旗舰级 Blender 5.3.1 Cycles 实测验证（[`build_pro_field_dac_v34.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_pro_field_dac_v34.py)，`3/3` 视觉质检 PASS）**：**Leica × TE × B&O 精密便携监听解码器 Field Audio DAC（`132 × 68 × 26 mm`，`86` 网格，`min_z = 0.0 mm`，`visible_bare_box_count = 0`）**—— 历经 R1 `0/3` → R2 `1/3` → R3 **`3/3 PASS`**。
+
+| `v3.4.0` Hero：`C1.5 mm` 钻石切边、Leica CMF 与菱形滚花旋钮 | `v3.4.0` 微距：真实 3D ISO 60° 孔内母螺纹与 Torx T10 梅花螺钉 | `v3.4.0` 六向爆炸：黑金 PCB（`18` 颗贴片）与精密开孔 |
+| :---: | :---: | :---: |
+| ![v3.4.0 Field DAC Hero](docs/images/v3_4/field_dac_hero.png) | ![v3.4.0 Field DAC Macro Internal Threads & Torx T10](docs/images/v3_4/field_dac_macro_threads_torx.png) | ![v3.4.0 Field DAC 6-Axis Exploded](docs/images/v3_4/field_dac_exploded_6axis.png) |
+
+---
+
+## 🛠️ 同步包含 `v3.3.0`：开源 Code-CAD / ECAD-CI 生态 × 全工艺结构 DFM × NASA/VDI 3400 人机晒纹 × Parker IP 防水/热/EMC 协同设计
+
+汇集 **GitHub 开源仓库**、**Protolabs / Xometry / BASF / MIT 2.008**、**NASA-STD-3001 / MIL-STD-1472 / VDI 3400 / Mold-Tech** 与 **Parker ORD 5700 / TI / IEC 62368-1 / Henry Ott EMC** 的高密度零重复工程标准，**零第三方强制依赖**：
+- **开源 Code-CAD 与声明式 ECAD-CI 生态**（[`references/code-cad-and-ecad-ci-ecosystem.md`](product-ecad-mcad-studio/references/code-cad-and-ecad-ci-ecosystem.md)）：覆盖 `build123d` + `bd_warehouse`（Apache-2.0 原生 B-Rep STEP）、`CadQuery`、`BOSL2`、`manifold3d`/`trimesh`/`cascadio` 水密布尔、`KiBot` 无头 KiCad 9 CI、`kicadStepUpMod` FreeCAD↔KiCad 双向推拉、`InteractiveHtmlBom`、`KiKit`、`atopile`/`tscircuit`/`SKiDL`、可选 MCP 伴侣及 OSHWA vs McMaster/TraceParts 原始 STEP 再分发红线。
+- **全工艺制造 DFM 与公差体系**（[`references/manufacturing-dfm-and-tolerances.md`](product-ecad-mcad-studio/references/manufacturing-dfm-and-tolerances.md) + [`assets/dfm_engineering_rules.json`](product-ecad-mcad-studio/assets/dfm_engineering_rules.json) + **第 19 张经验卡** [`dfm-molding-cnc-sheetmetal-3dp.md`](product-ecad-mcad-studio/assets/experience_cards/dfm-molding-cnc-sheetmetal-3dp.md)）：9 种注塑树脂参数、加强筋防缩水比例（`0.50–0.60×t`）、蚀刻纹拔模角、Ruthex/CNC Kitchen 热熔铜螺母、BASF 悬臂卡扣公式（线性渐变 `1.635×`/抛物线 `2.0×` 挠度增益）、CNC 加工与 ISO 286-2 配合、钣金展开（`BA`/`OSSB`/`BD`、5052 vs 6061-T6 折弯防裂、PEM 压铆件边距）及 FDM/SLA/SLS/MJF 打印公差。
+- **人机工程、VDI 3400 / Mold-Tech 晒纹 PBR 映射与产品微工艺**（[`references/ergonomics-and-vdi-cmf-standards.md`](product-ecad-mcad-studio/references/ergonomics-and-vdi-cmf-standards.md) + [`assets/ergonomics_and_vdi_textures.json`](product-ecad-mcad-studio/assets/ergonomics_and_vdi_textures.json) + **第 20 张经验卡** [`ergonomics-vdi-textures-and-microcraft.md`](product-ecad-mcad-studio/assets/experience_cards/ergonomics-vdi-textures-and-microcraft.md)）：成人手部百分位尺寸、握持/旋钮/按键力学、完整 `VDI 12–45`（`Ra`/`Rz`/拔模角/Blender Roughness & Bump 映射）及 `MT-11000..MT-11500` 表、60° 喇叭孔开孔率公式、隐藏式透光微孔（Dead-Front `0.6–0.8 mm` / `Ø20–50 µm`）、UL 817 线缆护套与嵌入式硅胶脚垫。
+- **IP 防水密封、热流道与 EMC/ESD 机电协同**（[`references/ip-sealing-thermal-and-emc-codesign.md`](product-ecad-mcad-studio/references/ip-sealing-thermal-and-emc-codesign.md) + **第 21 张经验卡** [`ip-sealing-thermal-emc-and-code-cad.md`](product-ecad-mcad-studio/assets/experience_cards/ip-sealing-thermal-emc-and-code-cad.md)）：Parker ORD 5700 O型圈压扁率（`20–25%`）与填充率（`70–80%`, 禁 `>90%`）、ePTFE 防水透气膜、自然（`6–12 mm`）/强迫（`1.5–3.5 mm`）散热齿距、TIM 压缩比、TI 热过孔热阻（`~185 °C/W`/孔）、IEC 62368-1 表面接触温升（长时 `48°C`）、EMC `λ/20` 孔缝限值（`2.4 GHz` 下 `6.25 mm`）、ESD 迷宫止口及 2.4 GHz 天线净空。
+- **零依赖确定性审计 CLI [`scripts/dfm_audit.py`](product-ecad-mcad-studio/scripts/dfm_audit.py)**：7 大子命令（`im-rib`、`snap-fit`、`oring-gland`、`sheet-metal`、`emc-thermal`、`vdi-lookup`、`emit-cad`）。
+- **实时 Blender 5.3.1 MCP 旗舰验证（[`build_ip67_field_speaker.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_ip67_field_speaker.py)，`4/4` + 六向爆炸 `PASS`）**：IP67 户外便携声学音箱（`148 × 54 × 72 mm`，`223` 精细网格，`min_z = 0.0 mm`，`visible_bare_box_count = 0`，`2112×1280` 4 贴图走线 PCB 与平面 ENIG 2.4 GHz IFA 天线、UV 激光丝印 `TAS5825M`/`QCC5171`、`60°` 真孔铝格栅 `OAR = 46.27%`、Parker ORD 5700 O 型圈槽 `22.5%` 压缩率 / `76.48%` 填充率、`VDI 27` vs `VDI 15` 晒纹对比及六向正交爆炸图）。
+
+| `v3.3.0` Hero：`VDI 27`/`VDI 15` CMF、`60°` 透声孔与菱形滚花 | `v3.3.0` 纵剖面：Parker O 型圈、4 贴图走线 PCB 与激光丝印芯片 |
+| :---: | :---: |
+| ![v3.3.0 IP67 Speaker Hero](docs/images/v3_3/ip67_speaker_hero.png) | ![v3.3.0 IP67 Speaker Cutaway](docs/images/v3_3/ip67_speaker_cutaway.png) |
+| **`v3.3.0` 微距：`VDI 27` 晒纹、中空 USB-C 与平面 IFA 天线** | **`v3.3.0` 六向正交爆炸图（`+Z/-Z/+Y/-Y/-X/+X`）** |
+| ![v3.3.0 IP67 Speaker Macro](docs/images/v3_3/ip67_speaker_closeup.png) | ![v3.3.0 IP67 Speaker 6-Axis Exploded](docs/images/v3_3/ip67_speaker_exploded_6axis.png) |
+
+---
+
+## 🏯 同步包含 `v3.2.0`：日本工业设计大师著作体系 × IMA 作品集级爆炸图与 CMF-to-Form 工艺语法 × 日式分解图/断面图（6/6 视觉质检 PASS）
 
 针对“工具几何偏生硬、整体造型不够优雅”的审美痛点，系统萃取 **7 位日本工业设计大师权威著作**（柳宗理、深泽直人、原研哉、黑川雅之、荣久庵宪司、佐藤大 / nendo、清水吉治《プロダクトデザインのための製図》）并结合 **22 份竞赛/获奖级产品爆炸图与 CMF 细节视觉规范**，全面重塑 Skill 的造型优雅度、材质真实感与作品集级拆解表现力：
 - **日本工业设计大师法则、黑川八大审美意识与 CMF-to-Form 工艺语法**（[`references/japanese-industrial-design-mastery.md`](product-ecad-mcad-studio/references/japanese-industrial-design-mastery.md) + [`assets/japanese_design_grammar.json`](product-ecad-mcad-studio/assets/japanese_design_grammar.json) + **第 18 张 Cortico `≤350 token` 经验卡** [`japanese-design-books-and-form-craft.md`](product-ecad-mcad-studio/assets/experience_cards/japanese-design-books-and-form-craft.md)）：
@@ -422,10 +457,10 @@ P6 可追溯成果交付        原生工程 + STEP + GLB；多视角外观 / �
 
 | 验证套件 | 实测结果 | 覆盖重点 |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **117 / 117 通过** | 开放标准 frontmatter（`v3.0.0`）、95 行 / 18.8 KB、20 份参考文档、20 份 JSON（10 大机械机构知识库 + 6 级反光率 PBR + CMF + 美学规则库）、38 张内置精选图库、15 张 Cortico `≤350 token` 经验卡（`291–349` tokens）、10 个 `<350` 行 `model_sources` 模块、35 个脚本 `py_compile` 与 `--help` 退出码 `0` |
-| `python -B dev_tests/test_scripts.py` | **27 / 27 通过** | `v3.0.0` 10 大机械机构知识库与零重叠 `exploded_view_engine.py`（17 零件自动铅笔 & 16 零件保温杯）、`v2.1.0` 芯片/PCB 磨砂颗粒与 6 级反光率分层（粗糙度跨度 `0.82`、介质反光率跨度 `0.44`）、`v2.0.0` 美学/苹果主机/五器物、`v1.6–1.7` 140W GaN Hub 与机箱防穿模、CC0 PBR/HDRI、四域集成审计、消费电子知识库、KiCad/PartReel/`sourcing_hub`、35 器件电磁炉叠层 |
+| `python -B dev_tests/validate_skill.py` | **140 / 140 通过** | 开放标准 frontmatter（`v3.4.0`）、103 行 / 22.4 KB、28 份参考文档、25 份 JSON（含 `v3.4` CMF/ISO 螺纹/热熔螺母库、DFM/VDI、14 大机械机构、6 级反光率 PBR）、61 张内置精选图库、23 张 Cortico `≤350 token` 经验卡、10 个 `<350` 行 `model_sources` 模块、44 个脚本 `py_compile` 与 `--help` 退出码 `0` |
+| `python -B dev_tests/test_scripts.py` | **31 / 31 通过** | `v3.4.0` ISO 60° 内外螺纹/Torx T10 与 8 套 AgX CMF、`v3.3.0` DFM/VDI/O型圈/EMC CLI、`v3.2.0` 日式设计语法与分解图、`v3.1.0` 专利 CPC 寻源与 14 类机构、`v3.0.0` 机械运动学与 `exploded_view_engine.py`、`v2.1.0` 磨砂颗粒与 6 级反光率、`v2.0.0` 美学/苹果主机/五器物、`v1.6–1.7` 140W GaN Hub、KiCad/PartReel/ambientCG/Poly Haven/`sourcing_hub` 实网流水线 |
 | GitHub Actions CI (`ubuntu-latest`) | **绿色通过** | 每次推送与 PR 自动执行全套校验 |
-| Blender 5.3.1 视觉 QA 实测 | **100% PASS（机械运动 · 多轴爆炸）** | `v3.0.0` 17 零件绘图自动铅笔与 16 零件保温水杯（6/6 PASS：组装、纯 `bmesh` 剖切与多轴 ISO 虚线爆炸图）+ `v2.1.0` 磨砂与 6 级反光率微距（7 视图）+ `v2.0.0` 五器物（5 视图）+ `v1.1.0` 电磁炉整机 |
+| Blender 5.3.1 视觉 QA 实测 | **100% PASS（真实内螺纹 · 锐利切边 · 六向爆炸）** | `v3.4.0` 便携监听解码器 Field DAC（3/3 PASS：孔内真 3D 60° 母螺纹、Torx T10、Leica CMF 与六向爆炸）+ `v3.3.0` IP67 户外音箱（4/4 + 六向 PASS）+ `v3.2.0` 日式水壶/香薰灯（6/6 PASS）+ `v3.1.0` 棘轮/圆规（6/6 PASS）+ `v3.0.0` 自动铅笔/保温杯（6/6 PASS） |
 
 ---
 

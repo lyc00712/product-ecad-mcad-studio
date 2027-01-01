@@ -1,8 +1,33 @@
-# Validation & Verification Report: `product-ecad-mcad-studio` (v3.2.0)
+# Validation & Verification Report: `product-ecad-mcad-studio` (v3.4.0)
 
-- **Skill Package Path**: `product-ecad-mcad-studio/` (`v3.2.0` pure open-standard skill package; `22` references, `18` `<=350`-token Cortico Experience Cards, `61` curated open-licensed gallery images, `22` JSON assets, `41` Python scripts)
+- **Skill Package Path**: `product-ecad-mcad-studio/` (`v3.4.0` pure open-standard skill package; `103` lines / `22,428` B `SKILL.md`, `28` references, `23` `<=350`-token Cortico Experience Cards, `61` curated open-licensed gallery images, `25` JSON assets, `44` Python scripts)
 - **Specification Target**: [Agent Skills Open Specification](https://agentskills.io/specification)
-- **Verification Environment**: Windows 11, Python 3.12, Pillow, Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `v1.2`–`v3.2` = all `pass`)
+- **Verification Environment**: Windows 11, Python 3.12, Pillow, Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `v1.2`–`v3.4` = all `pass`)
+
+## -11. `v3.4.0` Precision Internal Threads, Torx Micro-Details, Sculpted Chamfered Forms & Cohesive CMF Systems Summary
+
+- **4 Parallel Research Tracks Synthesized**: Distilled `8` competition-winning design boards from the shared IMA Knowledge Base (`ima_kb_zDBfVmDg`), verified ISO 261/262 / ISO 68-1 / ISO 10664 / ISO 14581 / DIN 912 / DIN 76-1 & open-source 3D CAD conventions (`BOSL2`, `bd_warehouse`, `FreeCAD_FastenersWB`), anti-soap-bar sharp sculpted chamfered industrial form grammar (Leica / TE / B&O / Sony / Braun / Nothing), and `8` AgX-calibrated `60-25-12-3` CMF palettes.
+- **2 New Reference Guides, 1 Quantitative JSON KB & 2 Cortico Experience Cards (`<= 350` tokens)**: Added `references/precision-micro-details-and-threaded-fasteners.md`, `references/sculpted-form-grammar-and-cmf-harmony.md`, `assets/cmf_design_systems_v34.json` (8 AgX-calibrated `60-25-12-3` palettes + `M1.6–M6` ISO thread/Torx/DIN 76-1 specs + Ruthex/CNC Kitchen heat-set inserts + anti-soap-bar bevel hierarchy), and Experience Cards #22–#23 (`precision-threads-fasteners-and-microdetails.md` `328/350` tokens, `sculpted-sharp-forms-and-cmf-cohesion.md` `336/350` tokens; total `23` cards).
+- **Reusable Pure-`bmesh` Precision Detail Kit (`scripts/3d_scripts/precision_detail_kit.py`)**: Implements true 3D ISO 60° internal female helical threads (`add_internal_threaded_boss` with `45°` lead-in chamfer & `EdgeSplit`), ISO 14581 / DIN 912 external male helical threads + DIN 76-1 undercut neck + 6-lobe Torx star cavity (`add_iso_precision_screw`), chamfered architectural shells (`add_chamfered_architectural_slab`), precision diamond-knurled dials (`add_precision_knurled_dial`), and CNC-chamfered recessed port bezels (`add_recessed_port_bezel`); `--self-test` verified PASS.
+- **Flagship Blender 5.3.1 Cycles Showcase (`docs/images/v3_4/`, `1600×1200` Cycles, 48 spp, 3-Round Visual QA: R1 `0/3` → R2 `1/3` → R3 `3/3 PASS`)**:
+  - `build_pro_field_dac_v34.py` — **Leica × TE × B&O Sculpted Field Audio DAC & Monitor (`132 × 68 × 26 mm`, `86` meshes, `min_z_mm = 0.0`, `visible_bare_box_count = 0`)**:
+    - `field_dac_hero.png` **PASS** (Titanium-graphite anodized chassis, charcoal vulcanite pebble inlay, champagne-bronze `C1.5 mm` diamond-cut chamfer, signal-vermilion accent, `0.9 mm` shadow reveal, unobstructed radial tick ring, proud switches).
+    - `field_dac_macro_threads_torx.png` **PASS** (smooth brass insert rim `knurl_outer=False`, full ISO 14581 M3 Torx T10 star recess, DIN 76-1 undercut neck, male helical threads, open tapped brass bore revealing TRUE 3D ISO 60° internal female helical threads).
+    - `field_dac_exploded_6axis.png` **PASS** (pure horizontal `+X = 145 mm` matte black-gold PCB with 18 SMDs / dual QFNs / shield / rails + crisp dashed leader lines, stadium USB-C & round `4.4`/`3.5` cutouts aligned to `-Y` bezels, `+Z` Torx screws, `-Z` plinth hairlines).
+- **Automated Suites (`v3.4.0`)**: `dev_tests/validate_skill.py` **140 / 140 PASS**; `dev_tests/test_scripts.py` **31 / 31 PASS** (including all 5 live network pipelines).
+
+---
+
+## -10. `v3.3.0` Open-Source Code-CAD / ECAD-CI, Manufacturing DFM, NASA/VDI 3400 Ergonomics & Parker IP/Thermal/EMC Co-Design Summary
+
+- **4 Non-Duplicate Engineering Guides + License Updates**: Added `references/code-cad-and-ecad-ci-ecosystem.md` (`build123d`, `bd_warehouse`, `CadQuery`, `BOSL2`, `manifold3d`/`trimesh`/`cascadio`, `KiBot`, `kicadStepUpMod`, `InteractiveHtmlBom`, `KiKit`, `atopile`/`tscircuit`/`SKiDL`, optional MCP bridges, OSHWA vs McMaster/TraceParts STEP red lines), `references/manufacturing-dfm-and-tolerances.md` (9 IM resins, ribs, draft+texture, Ruthex/CNC Kitchen heat-set inserts, BASF snap-fits, CNC/ISO 286-2, sheet metal BA/OSSB/BD/6061-T6/PEM, FDM/SLA/SLS/MJF), `references/ergonomics-and-vdi-cmf-standards.md` (NASA/MIL-STD-1472 anthropometrics/controls, complete VDI 12–45 & Mold-Tech MT-11000..11500 tables, 60° grille OAR, dead-front LEDs, UL 817 flex boots, Shore A feet), `references/ip-sealing-thermal-and-emc-codesign.md` (Parker ORD 5700 O-ring gland formulas & 6 Metric/AS568 rows, ePTFE vents, fin pitch, TIM, TI thermal vias, IEC 62368-1 Table 38 touch temps, Henry Ott EMC `λ/20`, ESD labyrinth, 2.4 GHz RF keep-out), and updated `references/asset-licenses.md`.
+- **2 Quantitative JSON KBs + 3 Cortico Experience Cards (`<= 350` tokens)**: Added `assets/dfm_engineering_rules.json` and `assets/ergonomics_and_vdi_textures.json`; added Experience Cards #19–#21 (`dfm-molding-cnc-sheetmetal-3dp.md`, `ergonomics-vdi-textures-and-microcraft.md`, `ip-sealing-thermal-emc-and-code-cad.md`) indexed in `assets/experience_cards/index.json` (total `21` cards, all strictly `<= 350` tokens).
+- **Deterministic Zero-Dependency CLI (`scripts/dfm_audit.py`)**: Pure Python 3.9+ stdlib CLI with 7 subcommands (`im-rib`, `snap-fit`, `oring-gland`, `sheet-metal`, `emc-thermal`, `vdi-lookup`, `emit-cad`).
+- **Live Blender 5.3.1 MCP Flagship Showcase (`docs/images/v3_3/`, `1600×1200` Cycles, 4-Round Visual QA = `4/4` + `6-Axis` PASS)**:
+  - `build_ip67_field_speaker.py` (`148 × 54 × 72 mm`, `223` meshes, `219` visible assembled, `min_z_mm = 0.0`, `visible_bare_box_count = 0`, `6` orthogonal explosion axes, `0` overlap): `ip67_speaker_hero.png` PASS (`VDI 27` vs `VDI 15`, `60°` true-`bmesh` grille `OAR=46.27%`, `±45°` diamond knurl, flush buttons, 5-dot dead-front LEDs), `ip67_speaker_cutaway.png` PASS (Parker ORD 5700 O-ring `22.5%` squeeze / `76.48%` fill, `2112×1280` 4-map routed PCB with planar ENIG 2.4 GHz IFA antenna, UV laser-etched `TAS5825M`/`QCC5171`, hollow 4-wall USB-C, coaxial hex-socket M2 PCB screws), `ip67_speaker_closeup.png` PASS, `ip67_speaker_exploded_6axis.png` PASS (6-axis `+Z/-Z/+Y/-Y/-X/+X` with dark charcoal ISO dashed hairlines).
+- **Automated Suites (`v3.3.0`)**: `dev_tests/validate_skill.py` **135 / 135 PASS**; `dev_tests/test_scripts.py` **30 / 30 PASS**.
+
+---
 
 ## -9. `v3.2.0` Japanese Industrial Design Books, IMA CMF-to-Form & Portfolio *Bunkaizu* / *Danmenzu* Mastery Summary
 

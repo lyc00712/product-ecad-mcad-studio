@@ -1,0 +1,121 @@
+{
+  "schema_version": "3.4.0",
+  "color_space": "srgb-linear (Blender AgX Medium High Contrast calibrated)",
+  "ratio_rule": "60-25-12-3 (Dominant Chassis / Secondary Tactile / Precision Hardware / Signal Accent)",
+  "agx_bounds": {
+    "dark_dielectric_min_linear": 0.02,
+    "dark_anodized_metal_min_linear": 0.032,
+    "matte_white_max_linear": 0.68,
+    "metal_separation": "Conductors metallic 0.85-1.0 with F82 tint; dielectrics metallic 0.0 with specular_ior_level 0.14-0.48"
+  },
+  "anti_soap_bar_hierarchy": {
+    "primary_chamfer_mm": [0.8, 1.8],
+    "primary_vertical_corner_r_mm": [2.5, 5.0],
+    "secondary_panel_bevel_mm": [0.3, 0.6],
+    "tertiary_micro_edge_mm": [0.12, 0.2],
+    "crown_angle_deg": [0.5, 1.5],
+    "plastic_shadow_line_w_d_mm": [0.5, 0.4],
+    "metal_flush_seam_mm": [0.05, 0.1],
+    "feature_reveal_gap_mm": [0.6, 1.2],
+    "plinth_undercut_ratio": "1:6 to 1:10 of chassis width",
+    "golden_ratio_split": [0.618, 0.382]
+  },
+  "iso_metric_threads_mm": {
+    "M1.6": { "D": 1.6, "P": 0.35, "H": 0.303, "d1": 1.221, "d2": 1.373, "d3": 1.171, "tap_drill": 1.25, "torx": "T5", "torx_A": 1.5, "torx_B": 1.1, "din912_dk": 3.0, "din912_k": 1.6, "din912_s": 1.5, "cbore_d": 3.5, "cbore_depth": 1.8, "iso14581_dk": 3.2, "iso14581_k": 0.95, "din76_dg": 1.04, "din76_r": 0.18, "din76_g2_b": 0.88 },
+    "M2":   { "D": 2.0, "P": 0.40, "H": 0.346, "d1": 1.567, "d2": 1.740, "d3": 1.509, "tap_drill": 1.60, "torx": "T6", "torx_A": 1.75, "torx_B": 1.27, "din912_dk": 3.8, "din912_k": 2.0, "din912_s": 1.5, "cbore_d": 4.4, "cbore_depth": 2.2, "iso14581_dk": 3.8, "iso14581_k": 1.2, "din76_dg": 1.30, "din76_r": 0.20, "din76_g2_b": 1.00 },
+    "M2.5": { "D": 2.5, "P": 0.45, "H": 0.390, "d1": 2.013, "d2": 2.208, "d3": 1.948, "tap_drill": 2.05, "torx": "T8", "torx_A": 2.40, "torx_B": 1.75, "din912_dk": 4.5, "din912_k": 2.5, "din912_s": 2.0, "cbore_d": 5.5, "cbore_depth": 3.0, "iso14581_dk": 4.7, "iso14581_k": 1.5, "din76_dg": 1.78, "din76_r": 0.22, "din76_g2_b": 1.12 },
+    "M3":   { "D": 3.0, "P": 0.50, "H": 0.433, "d1": 2.459, "d2": 2.675, "d3": 2.387, "tap_drill": 2.50, "torx": "T10", "torx_A": 2.80, "torx_B": 2.05, "din912_dk": 5.5, "din912_k": 3.0, "din912_s": 2.5, "cbore_d": 6.5, "cbore_depth": 3.5, "iso14581_dk": 5.5, "iso14581_k": 1.65, "din76_dg": 2.20, "din76_r": 0.25, "din76_g2_b": 1.25 },
+    "M4":   { "D": 4.0, "P": 0.70, "H": 0.606, "d1": 3.242, "d2": 3.545, "d3": 3.141, "tap_drill": 3.30, "torx": "T20", "torx_A": 3.95, "torx_B": 2.85, "din912_dk": 7.0, "din912_k": 4.0, "din912_s": 3.0, "cbore_d": 8.0, "cbore_depth": 4.8, "iso14581_dk": 8.4, "iso14581_k": 2.7, "din76_dg": 2.88, "din76_r": 0.35, "din76_g2_b": 1.75 },
+    "M5":   { "D": 5.0, "P": 0.80, "H": 0.693, "d1": 4.134, "d2": 4.480, "d3": 4.019, "tap_drill": 4.20, "torx": "T25", "torx_A": 4.50, "torx_B": 3.25, "din912_dk": 8.5, "din912_k": 5.0, "din912_s": 4.0, "cbore_d": 10.0, "cbore_depth": 5.8, "iso14581_dk": 9.3, "iso14581_k": 2.7, "din76_dg": 3.72, "din76_r": 0.40, "din76_g2_b": 2.00 },
+    "M6":   { "D": 6.0, "P": 1.00, "H": 0.866, "d1": 4.917, "d2": 5.350, "d3": 4.773, "tap_drill": 5.00, "torx": "T30", "torx_A": 5.60, "torx_B": 4.05, "din912_dk": 10.0, "din912_k": 6.0, "din912_s": 5.0, "cbore_d": 11.0, "cbore_depth": 6.8, "iso14581_dk": 11.3, "iso14581_k": 3.3, "din76_dg": 4.30, "din76_r": 0.50, "din76_g2_b": 2.50 }
+  },
+  "heat_set_inserts_mm": {
+    "RX-M2x4":   { "thread": "M2",   "length": 4.0, "od": 3.6, "pilot": 3.1, "rec_hole": 3.2, "min_wall": 1.3 },
+    "RX-M2.5x5.7": { "thread": "M2.5", "length": 5.7, "od": 4.6, "pilot": 3.9, "rec_hole": 4.0, "min_wall": 1.6 },
+    "RX-M3x5.7": { "thread": "M3",   "length": 5.7, "od": 4.6, "pilot": 3.9, "rec_hole": 4.0, "min_wall": 1.6 },
+    "CK-M3-Voron": { "thread": "M3", "length": 4.0, "od": 5.0, "pilot": 4.25, "rec_hole": 4.4, "min_wall": 1.3 },
+    "RX-M4x8.1": { "thread": "M4",   "length": 8.1, "od": 6.3, "pilot": 5.5, "rec_hole": 5.6, "min_wall": 2.1 }
+  },
+  "palettes": {
+    "leica_titanium_champagne": {
+      "inspiration": "Leica M Titanium / M9 (titanium top deck + vulcanite grip + red engraving/dot)",
+      "dominant_y": 0.218,
+      "tiers": {
+        "dominant_60pct": { "name": "anodized_titanium_graphite", "linear_rgb": [0.232, 0.216, 0.194], "f82_specular_tint": [0.855, 0.882, 0.915], "metallic": 0.94, "specular_ior_level": 0.50, "roughness_range": [0.28, 0.36], "finish": "180-grit bead-blasted Grade 5 titanium" },
+        "secondary_25pct": { "name": "matte_vulcanite_pebble", "linear_rgb": [0.022, 0.022, 0.023], "metallic": 0.0, "specular_ior_level": 0.22, "roughness_range": [0.64, 0.74], "vdi_grade": "VDI 30", "finish": "Deep vulcanized elastomer pebble grip" },
+        "hardware_12pct": { "name": "champagne_bronze_chamfer", "linear_rgb": [0.515, 0.395, 0.242], "f82_specular_tint": [0.945, 0.920, 0.865], "metallic": 1.0, "specular_ior_level": 0.50, "roughness_range": [0.16, 0.24], "finish": "Hairline-brushed champagne-bronze PVD & 45 deg diamond-cut bevels" },
+        "accent_3pct": { "name": "signal_vermilion_enamel", "linear_rgb": [0.620, 0.042, 0.018], "metallic": 0.0, "specular_ior_level": 0.44, "roughness_range": [0.18, 0.26], "coat_weight": 0.55, "finish": "Recessed glossy enamel index infill" }
+      }
+    },
+    "te_field_silver_signal": {
+      "inspiration": "Teenage Engineering Field System (OP-1 field, TX-6, computer-1 RAL 2004)",
+      "dominant_y": 0.625,
+      "tiers": {
+        "dominant_60pct": { "name": "bead_blasted_silver_al", "linear_rgb": [0.610, 0.626, 0.642], "f82_specular_tint": [0.920, 0.942, 0.968], "metallic": 0.96, "specular_ior_level": 0.50, "roughness_range": [0.26, 0.34], "finish": "Type II clear anodized 150-grit bead-blasted AL6061-T6" },
+        "secondary_25pct": { "name": "matte_slate_elastomer", "linear_rgb": [0.068, 0.078, 0.090], "metallic": 0.0, "specular_ior_level": 0.20, "roughness_range": [0.58, 0.68], "vdi_grade": "VDI 27", "finish": "Soft-touch matte slate TPE/PBT keypad caps" },
+        "hardware_12pct": { "name": "dark_gunmetal_steel", "linear_rgb": [0.088, 0.094, 0.104], "f82_specular_tint": [0.785, 0.822, 0.875], "metallic": 0.92, "specular_ior_level": 0.50, "roughness_range": [0.28, 0.36], "finish": "PVD gunmetal stainless exposed Torx screws & bezel" },
+        "accent_3pct": { "name": "safety_orange_pbt", "linear_rgb": [0.640, 0.145, 0.022], "metallic": 0.0, "specular_ior_level": 0.36, "roughness_range": [0.36, 0.44], "vdi_grade": "VDI 18", "finish": "Muted industrial RAL 2004 molded PBT actuator" }
+      }
+    },
+    "snowpeak_sand_titanium": {
+      "inspiration": "Snow Peak Titanium outdoor anodized gear",
+      "dominant_y": 0.268,
+      "tiers": {
+        "dominant_60pct": { "name": "desert_sand_anodized_ti", "linear_rgb": [0.332, 0.258, 0.182], "f82_specular_tint": [0.895, 0.865, 0.820], "metallic": 0.90, "specular_ior_level": 0.50, "roughness_range": [0.32, 0.40], "finish": "Electrolytic sand-blasted Ti oxide" },
+        "secondary_25pct": { "name": "matte_basalt_polymer", "linear_rgb": [0.036, 0.035, 0.032], "metallic": 0.0, "specular_ior_level": 0.18, "roughness_range": [0.66, 0.76], "vdi_grade": "VDI 30", "finish": "Glass-filled PA66-GF30 volcanic basalt matte" },
+        "hardware_12pct": { "name": "satin_dark_bronze", "linear_rgb": [0.220, 0.138, 0.072], "f82_specular_tint": [0.840, 0.745, 0.625], "metallic": 0.96, "specular_ior_level": 0.50, "roughness_range": [0.24, 0.32], "finish": "Satin oil-rubbed bronze PVD hardware" },
+        "accent_3pct": { "name": "ember_amber_indicator", "linear_rgb": [0.680, 0.195, 0.018], "metallic": 0.0, "specular_ior_level": 0.40, "roughness_range": [0.20, 0.28], "coat_weight": 0.35, "finish": "Translucent amber light-pipe" }
+      }
+    },
+    "bo_nordic_olive_brass": {
+      "inspiration": "Bang & Olufsen Nordic olive-slate aluminum + charcoal bouclé + warm brass",
+      "dominant_y": 0.082,
+      "tiers": {
+        "dominant_60pct": { "name": "nordic_olive_slate_al", "linear_rgb": [0.068, 0.092, 0.062], "f82_specular_tint": [0.785, 0.845, 0.770], "metallic": 0.88, "specular_ior_level": 0.50, "roughness_range": [0.30, 0.38], "finish": "Pearl-blasted anodized olive-slate AL6063" },
+        "secondary_25pct": { "name": "charcoal_boucle_micrograin", "linear_rgb": [0.025, 0.027, 0.025], "metallic": 0.0, "specular_ior_level": 0.14, "roughness_range": [0.76, 0.88], "sheen_weight": 0.32, "vdi_grade": "VDI 36", "finish": "Ultra-matte charcoal woven acoustic grille" },
+        "hardware_12pct": { "name": "warm_brushed_brass", "linear_rgb": [0.640, 0.465, 0.185], "f82_specular_tint": [0.955, 0.940, 0.865], "metallic": 1.0, "specular_ior_level": 0.50, "roughness_range": [0.20, 0.28], "anisotropic": 0.45, "finish": "Clear-lacquered radial brushed C36000 brass" },
+        "accent_3pct": { "name": "warm_ivory_led", "linear_rgb": [0.820, 0.720, 0.520], "metallic": 0.0, "specular_ior_level": 0.32, "roughness_range": [0.18, 0.24], "finish": "3000K dead-front micro-perf slit" }
+      }
+    },
+    "sony_obsidian_copper": {
+      "inspiration": "Sony Alpha E-mount / NW-WM1ZM2 Signature Walkman",
+      "dominant_y": 0.037,
+      "tiers": {
+        "dominant_60pct": { "name": "obsidian_hard_anodized_al", "linear_rgb": [0.032, 0.036, 0.044], "f82_specular_tint": [0.780, 0.830, 0.905], "metallic": 0.88, "specular_ior_level": 0.50, "roughness_range": [0.34, 0.42], "finish": "Type III obsidian hard anodize" },
+        "secondary_25pct": { "name": "matte_carbon_slate_grip", "linear_rgb": [0.044, 0.048, 0.056], "metallic": 0.0, "specular_ior_level": 0.19, "roughness_range": [0.62, 0.72], "vdi_grade": "VDI 27", "finish": "Technical fine-grain elastomer grip" },
+        "hardware_12pct": { "name": "brushed_copper_bronze", "linear_rgb": [0.625, 0.235, 0.105], "f82_specular_tint": [0.975, 0.805, 0.700], "metallic": 1.0, "specular_ior_level": 0.50, "roughness_range": [0.18, 0.26], "anisotropic": 0.40, "finish": "Directional brushed cinnabar-copper mount/IO ring" },
+        "accent_3pct": { "name": "cool_ice_cyan_led", "linear_rgb": [0.460, 0.820, 0.940], "metallic": 0.0, "specular_ior_level": 0.35, "roughness_range": [0.14, 0.22], "finish": "Sharp 6800K ice-cyan pinpoint LED" }
+      }
+    },
+    "braun_stone_graphite": {
+      "inspiration": "Braun Dieter Rams T3 / SK4 (warm stone grey + graphite deck + stainless + functional dots)",
+      "dominant_y": 0.501,
+      "tiers": {
+        "dominant_60pct": { "name": "warm_stone_grey_matte", "linear_rgb": [0.530, 0.502, 0.452], "metallic": 0.0, "specular_ior_level": 0.30, "roughness_range": [0.44, 0.52], "vdi_grade": "VDI 21", "finish": "Warm silk-grey matte housing" },
+        "secondary_25pct": { "name": "deep_graphite_control_deck", "linear_rgb": [0.025, 0.027, 0.030], "metallic": 0.0, "specular_ior_level": 0.24, "roughness_range": [0.50, 0.58], "vdi_grade": "VDI 24", "finish": "Fine EDM matte dark graphite deck" },
+        "hardware_12pct": { "name": "satin_stainless_steel", "linear_rgb": [0.560, 0.545, 0.522], "f82_specular_tint": [0.790, 0.822, 0.868], "metallic": 1.0, "specular_ior_level": 0.50, "roughness_range": [0.22, 0.30], "anisotropic": 0.36, "finish": "No. 4 satin-brushed 304 stainless" },
+        "accent_3pct": { "name": "rams_functional_dot_red", "linear_rgb": [0.580, 0.032, 0.018], "metallic": 0.0, "specular_ior_level": 0.36, "roughness_range": [0.34, 0.42], "vdi_grade": "VDI 15", "finish": "Functional red/yellow/green index dot" }
+      }
+    },
+    "nothing_alabaster_smoke": {
+      "inspiration": "Nothing Phone / Ear (alabaster ceramic-white + smoked translucent PC + 316L steel + #D71921 dot)",
+      "dominant_y": 0.646,
+      "tiers": {
+        "dominant_60pct": { "name": "matte_alabaster_ceramic_white", "linear_rgb": [0.660, 0.652, 0.612], "metallic": 0.0, "specular_ior_level": 0.34, "roughness_range": [0.40, 0.48], "coat_weight": 0.12, "vdi_grade": "VDI 18", "finish": "Warm alabaster ceramic-white capped under 0.68" },
+        "secondary_25pct": { "name": "translucent_smoked_graphite", "linear_rgb": [0.062, 0.066, 0.074], "metallic": 0.0, "specular_ior_level": 0.48, "ior": 1.585, "transmission_weight": 0.62, "roughness_range": [0.08, 0.16], "coat_weight": 0.40, "finish": "Smoked translucent polycarbonate window" },
+        "hardware_12pct": { "name": "bead_blasted_316l_steel", "linear_rgb": [0.585, 0.602, 0.622], "f82_specular_tint": [0.810, 0.840, 0.880], "metallic": 1.0, "specular_ior_level": 0.50, "roughness_range": [0.24, 0.32], "finish": "Glass-bead blasted 316L stainless" },
+        "accent_3pct": { "name": "precision_signal_red", "linear_rgb": [0.600, 0.024, 0.022], "metallic": 0.0, "specular_ior_level": 0.42, "roughness_range": [0.26, 0.34], "coat_weight": 0.25, "vdi_grade": "VDI 12", "finish": "#D71921 signal red recording dot" }
+      }
+    },
+    "polestar_slate_gold": {
+      "inspiration": "Polestar Performance Pack / LeManoosh Nordic study",
+      "dominant_y": 0.128,
+      "tiers": {
+        "dominant_60pct": { "name": "swedish_matte_slate_blue", "linear_rgb": [0.092, 0.132, 0.176], "metallic": 0.12, "specular_ior_level": 0.36, "roughness_range": [0.42, 0.50], "coat_weight": 0.18, "coat_roughness": 0.38, "vdi_grade": "VDI 18", "finish": "Cool architectural Swedish slate-blue matte satin" },
+        "secondary_25pct": { "name": "fine_matte_charcoal_al", "linear_rgb": [0.036, 0.041, 0.049], "f82_specular_tint": [0.790, 0.830, 0.890], "metallic": 0.88, "specular_ior_level": 0.50, "roughness_range": [0.32, 0.40], "finish": "Fine-blasted dark anodized aluminum chassis rail" },
+        "hardware_12pct": { "name": "brushed_swedish_gold", "linear_rgb": [0.680, 0.445, 0.128], "f82_specular_tint": [0.965, 0.945, 0.835], "metallic": 1.0, "specular_ior_level": 0.50, "roughness_range": [0.22, 0.30], "anisotropic": 0.42, "finish": "Satin-brushed ochre-gold Performance Pack hardware" },
+        "accent_3pct": { "name": "pale_glacier_white_led", "linear_rgb": [0.785, 0.875, 0.965], "metallic": 0.0, "specular_ior_level": 0.38, "roughness_range": [0.12, 0.20], "finish": "Linear pale glacier-white micro light-bar" }
+      }
+    }
+  }
+}

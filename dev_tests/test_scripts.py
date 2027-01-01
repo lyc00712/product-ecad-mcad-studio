@@ -656,6 +656,126 @@ def test_textures_and_bridges(tmp: Path) -> List[Dict[str, Any]]:
         "diffuser_summary": d_de.get("summary"),
     })
 
+    # 17. v3.3.0 DFM Engineering Rules, NASA/VDI 3400 Ergonomics, Parker O-Ring, EMC/Thermal & Code-CAD Emitter
+    dfm_doc = json.loads((SKILL_DIR / "assets" / "dfm_engineering_rules.json").read_text(encoding="utf-8"))
+    ergo_doc = json.loads((SKILL_DIR / "assets" / "ergonomics_and_vdi_textures.json").read_text(encoding="utf-8"))
+    p_rib_ok = run_script("dfm_audit.py", ["im-rib", "--wall", "2.0", "--rib-t", "1.1", "--rib-h", "5.0", "--spacing", "5.0", "--fillet", "0.7", "--draft-deg", "0.8"])
+    p_rib_bad = run_script("dfm_audit.py", ["im-rib", "--wall", "2.0", "--rib-t", "1.7", "--rib-h", "5.0"])
+    p_snap_bad = run_script("dfm_audit.py", ["snap-fit", "--resin", "ABS", "--length", "12.0", "--root-h", "1.8", "--width", "4.0", "--undercut", "1.5", "--taper", "uniform"])
+    p_snap_ok = run_script("dfm_audit.py", ["snap-fit", "--resin", "ABS", "--length", "12.0", "--root-h", "1.8", "--width", "4.0", "--undercut", "1.5", "--taper", "linear_thickness"])
+    p_or_ok = run_script("dfm_audit.py", ["oring-gland", "--cs", "2.0", "--groove-depth", "1.55", "--groove-width", "2.65"])
+    p_or_bad = run_script("dfm_audit.py", ["oring-gland", "--cs", "2.0", "--groove-depth", "1.55", "--groove-width", "2.10"])
+    p_sm_bad = run_script("dfm_audit.py", ["sheet-metal", "--alloy", "AL_6061_T6", "--thickness", "2.0", "--bend-radius", "2.0", "--angle-deg", "90"])
+    p_sm_ok = run_script("dfm_audit.py", ["sheet-metal", "--alloy", "AL_5052_H32", "--thickness", "2.0", "--bend-radius", "2.0", "--angle-deg", "90", "--leg1", "30", "--leg2", "40", "--hole-to-bend", "8", "--flange", "10", "--pem", "S_M3", "--pem-edge", "5.0"])
+    p_et_bad = run_script("dfm_audit.py", ["emc-thermal", "--freq-ghz", "2.4", "--slot-mm", "12.0"])
+    p_et_ok = run_script("dfm_audit.py", ["emc-thermal", "--freq-ghz", "2.4", "--slot-mm", "3.0", "--grille-hole-mm", "2.0", "--grille-pitch-mm", "2.8", "--grille-pattern", "60deg", "--via-count", "9", "--via-drill-mm", "0.3", "--pcb-t-mm", "1.6"])
+    p_vdi = run_script("dfm_audit.py", ["vdi-lookup", "--grade", "VDI27"])
+    p_cad_b = run_script("dfm_audit.py", ["emit-cad", "--format", "build123d", "--pcb-w", "80", "--pcb-d", "50", "--pcb-h", "26", "--out", str(tmp / "enc.py")])
+    p_cad_k = run_script("dfm_audit.py", ["emit-cad", "--format", "kibot", "--out", str(tmp / "kibot.yaml")])
+    d_or_ok = json.loads(p_or_ok.stdout) if p_or_ok.stdout.strip() else {}
+    d_sm_ok = json.loads(p_sm_ok.stdout) if p_sm_ok.stdout.strip() else {}
+    d_et_ok = json.loads(p_et_ok.stdout) if p_et_ok.stdout.strip() else {}
+    d_vdi = json.loads(p_vdi.stdout) if p_vdi.stdout.strip() else {}
+    d_cad_b = json.loads(p_cad_b.stdout) if p_cad_b.stdout.strip() else {}
+    d_cad_k = json.loads(p_cad_k.stdout) if p_cad_k.stdout.strip() else {}
+    ok_v33 = (
+        len((dfm_doc.get("injection_molding") or {}).get("resins") or {}) >= 8
+        and len((dfm_doc.get("injection_molding") or {}).get("heat_set_inserts") or {}) >= 6
+        and len((dfm_doc.get("sheet_metal") or {}).get("alloys") or {}) >= 4
+        and len((dfm_doc.get("oring_static_glands") or {}).get("sizes") or []) >= 6
+        and len(ergo_doc.get("vdi_3400_grades") or {}) == 12
+        and len(ergo_doc.get("mold_tech_grades") or {}) >= 8
+        and p_rib_ok.returncode == 0
+        and p_rib_bad.returncode == 1
+        and p_snap_bad.returncode == 1
+        and p_snap_ok.returncode == 0
+        and p_or_ok.returncode == 0
+        and 22.0 <= d_or_ok.get("metrics", {}).get("squeeze_pct", 0) <= 23.0
+        and 75.0 <= d_or_ok.get("metrics", {}).get("fill_pct", 0) <= 78.0
+        and p_or_bad.returncode == 1
+        and p_sm_bad.returncode == 1
+        and p_sm_ok.returncode == 0
+        and d_sm_ok.get("metrics", {}).get("bd_mm", 0) > 3.0
+        and p_et_bad.returncode == 1
+        and p_et_ok.returncode == 0
+        and d_et_ok.get("metrics", {}).get("max_slot_lambda20_mm") == 6.25
+        and d_et_ok.get("metrics", {}).get("grille_oar_pct", 0) > 40.0
+        and 19.0 <= d_et_ok.get("metrics", {}).get("thermal_via_r_array_c_w", 0) <= 22.0
+        and p_vdi.returncode == 0
+        and d_vdi.get("ra_um") == 2.24
+        and d_vdi.get("blender_roughness") == [0.58, 0.65]
+        and p_cad_b.returncode == 0
+        and "export_step" in d_cad_b.get("code", "")
+        and "extrude" in d_cad_b.get("code", "")
+        and (tmp / "enc.py").is_file()
+        and p_cad_k.returncode == 0
+        and "kibot:" in d_cad_k.get("code", "")
+        and (tmp / "kibot.yaml").is_file()
+    )
+    cases.append({
+        "test": "v33_dfm_audit_ergonomics_vdi_oring_emc_and_code_cad",
+        "passed": ok_v33,
+        "oring_ok": d_or_ok.get("metrics"),
+        "emc_ok": d_et_ok.get("metrics"),
+        "vdi27": d_vdi.get("ra_um"),
+    })
+
+    # v3.4.0 Precision Detail Kit (ISO 60° threads + Torx) & 8 AgX-calibrated CMF systems
+    p_pdk = run_script("3d_scripts/precision_detail_kit.py", ["--self-test"])
+    d_pdk = json.loads(p_pdk.stdout) if p_pdk.returncode == 0 and p_pdk.stdout.strip() else {}
+    m3 = (d_pdk.get("threads") or {}).get("M3") or {}
+    cmf_v34_path = SKILL_DIR / "assets" / "cmf_design_systems_v34.json"
+    cmf_v34 = json.loads(cmf_v34_path.read_text(encoding="utf-8")) if cmf_v34_path.is_file() else {}
+    palettes = cmf_v34.get("palettes") or {}
+    agx_ok = True
+    req_tiers = ("dominant_60pct", "secondary_25pct", "hardware_12pct", "accent_3pct")
+    if len(palettes) != 8:
+        agx_ok = False
+    for pname, pdata in palettes.items():
+        tiers = pdata.get("tiers") or {}
+        if not all(t in tiers for t in req_tiers):
+            agx_ok = False
+            break
+        for tname, tinfo in tiers.items():
+            rgb = tinfo.get("linear_rgb") or [0.0, 0.0, 0.0]
+            met = float(tinfo.get("metallic", 0.0))
+            mx = max(rgb)
+            if met >= 0.80 and mx < 0.032:
+                agx_ok = False
+            elif met < 0.80 and mx < 0.020:
+                agx_ok = False
+            if tname == "dominant_60pct" and met < 0.50 and mx > 0.68:
+                agx_ok = False
+    m3_json = (cmf_v34.get("iso_metric_threads_mm") or {}).get("M3") or {}
+    ec_idx = json.loads((SKILL_DIR / "assets" / "experience_cards" / "index.json").read_text(encoding="utf-8"))
+    ec_files = {c.get("file") for c in ec_idx.get("cards", [])}
+    v34_cards = (
+        "precision-threads-fasteners-and-microdetails.md",
+        "sculpted-sharp-forms-and-cmf-cohesion.md",
+    )
+    cards_ok = (
+        len(ec_idx.get("cards", [])) >= 23
+        and all(f in ec_files and (SKILL_DIR / "assets" / "experience_cards" / f).is_file() for f in v34_cards)
+    )
+    cases.append({
+        "test": "v34_precision_detail_kit_and_cmf_systems",
+        "passed": (
+            p_pdk.returncode == 0
+            and d_pdk.get("ok") is True
+            and m3.get("torx") == "T10"
+            and abs(float(m3.get("minor_d1_mm", 0.0)) - 2.4587) < 0.002
+            and m3.get("ext_crest_flat_mm") == 0.0625
+            and m3.get("int_crest_flat_mm") == 0.125
+            and cmf_v34.get("schema_version") == "3.4.0"
+            and agx_ok
+            and m3_json.get("d1") == 2.459
+            and m3_json.get("din76_dg") == 2.20
+            and cards_ok
+        ),
+        "palettes": len(palettes),
+        "cards": len(ec_idx.get("cards", [])),
+    })
+
     return cases
 
 

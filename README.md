@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20Verified-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v3.2.0](https://img.shields.io/badge/Release-v3.2.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v3.4.0](https://img.shields.io/badge/Release-v3.4.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v3.2.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
+**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v3.4.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,42 @@ AI coding agents are increasingly used for hardware product concepts, BOM select
 
 ---
 
-## 🏯 New in `v3.2.0` — Japanese Industrial Design Book Mastery, IMA CMF-to-Form & Portfolio *Bunkaizu* / *Danmenzu* Standards (6/6 Visual QA PASS)
+## 🔩 New in `v3.4.0` — True 3D ISO Internal Threads, Torx Micro-Details, Anti-Soap-Bar Sculpted Forms & 8 AgX-Calibrated CMF Systems
+
+Directly addresses micro-detail realism, silhouette sharpness, and industrial CMF cohesion — informed by **8 competition-winning design boards from the shared IMA Knowledge Base**, **ISO 261/262/68-1 / ISO 10664 / ISO 14581 / DIN 912 / DIN 76-1 standards**, **open-source 3D CAD libraries (`BOSL2`, `bd_warehouse`, `FreeCAD_FastenersWB`)**, and **Leica / Teenage Engineering / B&O / Sony / Braun / Nothing surfacing rules**:
+- **True 3D ISO 60° Internal Female Threads & Torx T10 Micro-Details** ([`references/precision-micro-details-and-threaded-fasteners.md`](product-ecad-mcad-studio/references/precision-micro-details-and-threaded-fasteners.md) + [`scripts/3d_scripts/precision_detail_kit.py`](product-ecad-mcad-studio/scripts/3d_scripts/precision_detail_kit.py) + **22nd Experience Card** [`precision-threads-fasteners-and-microdetails.md`](product-ecad-mcad-studio/assets/experience_cards/precision-threads-fasteners-and-microdetails.md), `328/350` tokens):
+  - Pure-`bmesh` `add_internal_threaded_boss` carves true helical 60° female threads (`H=0.866025P`, `d1=D-1.082532P`, `P/4` crest flat) with a `45°` lead-in chamfer and `EdgeSplit` inside brass inserts & tapped bores.
+  - Pure-`bmesh` `add_iso_precision_screw` generates ISO 14581 / DIN 912 male helical threads (`P/8` crest flat), DIN 76-1 undercut neck relief (`dg=d-1.6P`), and crisp 6-lobe Torx star cavities (`T5–T30`).
+- **Anti-Soap-Bar Sharp Sculpted Form Grammar** ([`references/sculpted-form-grammar-and-cmf-harmony.md`](product-ecad-mcad-studio/references/sculpted-form-grammar-and-cmf-harmony.md) + **23rd Experience Card** [`sculpted-sharp-forms-and-cmf-cohesion.md`](product-ecad-mcad-studio/assets/experience_cards/sculpted-sharp-forms-and-cmf-cohesion.md), `336/350` tokens):
+  - 3-tier bevel hierarchy (`C0.8–1.8 mm × 45°` primary diamond-cut catchlight chamfers, tight `R2.5–5.0 mm` vertical corners, `C0.3–0.6 mm` secondary panel bevels, `C0.12–0.20 mm` tertiary edges), `0.5–1.5°` crowned planes, `0.5×0.4 mm` *Ma* shadow reveal seams, cantilevered undercut plinths (`1:6–1:10`), and `61.8/38.2` golden-ratio splits.
+- **8 AgX-Calibrated `60-25-12-3` CMF Design Systems** ([`assets/cmf_design_systems_v34.json`](product-ecad-mcad-studio/assets/cmf_design_systems_v34.json)): Dominant/Secondary/Hardware/Accent linear-sRGB palettes calibrated for Blender AgX Medium High Contrast (dark dielectrics `≥0.020`, dark metals `≥0.032` with F82 specular tint, matte whites `≤0.68`) covering *Leica Titanium-Champagne*, *TE Field Silver-Signal*, *Snow Peak Sand-Titanium*, *B&O Nordic Olive-Brass*, *Sony Obsidian-Copper*, *Braun Stone-Graphite*, *Nothing Alabaster-Smoke*, and *Polestar Slate-Gold*.
+- **Flagship Blender 5.3.1 Cycles Showcase ([`build_pro_field_dac_v34.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_pro_field_dac_v34.py), `3/3` Visual QA PASS)**: **Leica × TE × B&O Sculpted Field Audio DAC & Monitor (`132 × 68 × 26 mm`, `86` meshes, `min_z = 0.0 mm`, `visible_bare_box_count = 0`)** — R1 `0/3` → R2 `1/3` → R3 **`3/3 PASS`**.
+
+| `v3.4.0` Hero: Sharp `C1.5 mm` Chamfer, Leica CMF & Knurled Dial | `v3.4.0` Macro: True 3D ISO 60° Internal Threads & Torx T10 Screw | `v3.4.0` 6-Axis Exploded: Black-Gold PCB (`18` SMDs) & Cutouts |
+| :---: | :---: | :---: |
+| ![v3.4.0 Field DAC Hero](docs/images/v3_4/field_dac_hero.png) | ![v3.4.0 Field DAC Macro Internal Threads & Torx T10](docs/images/v3_4/field_dac_macro_threads_torx.png) | ![v3.4.0 Field DAC 6-Axis Exploded](docs/images/v3_4/field_dac_exploded_6axis.png) |
+
+---
+
+## 🛠️ Also Included Since `v3.3.0` — Open-Source Code-CAD / ECAD-CI, Manufacturing DFM, NASA/VDI 3400 Ergonomics & Parker IP/Thermal/EMC Co-Design
+
+Synthesizes non-duplicate engineering knowledge from **GitHub open-source CAD/ECAD ecosystems**, **Protolabs / Xometry / BASF / MIT 2.008**, **NASA-STD-3001 / MIL-STD-1472 / VDI 3400 / Mold-Tech**, and **Parker ORD 5700 / TI / IEC 62368-1 / Henry Ott EMC** — with **zero mandatory third-party dependencies**:
+- **Open-Source Code-CAD & ECAD-as-Code CI** ([`references/code-cad-and-ecad-ci-ecosystem.md`](product-ecad-mcad-studio/references/code-cad-and-ecad-ci-ecosystem.md)): Maps `build123d` + `bd_warehouse` (Apache-2.0 B-Rep STEP), `CadQuery`, `BOSL2`, `manifold3d`/`trimesh`/`cascadio` watertight booleans, `KiBot` headless KiCad 9 CI, `kicadStepUpMod` bidirectional FreeCAD↔KiCad push/pull, `InteractiveHtmlBom`, `KiKit`, `atopile`/`tscircuit`/`SKiDL`, optional MCP bridges, and OSHWA vs McMaster-Carr/TraceParts raw STEP redistribution red lines.
+- **Manufacturing DFM & Tolerances** ([`references/manufacturing-dfm-and-tolerances.md`](product-ecad-mcad-studio/references/manufacturing-dfm-and-tolerances.md) + [`assets/dfm_engineering_rules.json`](product-ecad-mcad-studio/assets/dfm_engineering_rules.json) + **19th Experience Card** [`dfm-molding-cnc-sheetmetal-3dp.md`](product-ecad-mcad-studio/assets/experience_cards/dfm-molding-cnc-sheetmetal-3dp.md)): 9 injection-molding resins, rib sink-mark rules (`0.50–0.60×t`), draft+texture depth rules, Ruthex/CNC Kitchen heat-set inserts, BASF cantilever snap-fit equations (`1.635×`/`2.0×` taper gain), CNC (`R_corner ≥ depth/3`, ISO 286-2), Sheet Metal (`BA`/`OSSB`/`BD`, 5052 vs 6061-T6 cracking trap, PEM edge distances), and FDM/SLA/SLS/MJF print tolerances.
+- **Ergonomics, VDI 3400 / Mold-Tech PBR Mapping & Micro-Craft** ([`references/ergonomics-and-vdi-cmf-standards.md`](product-ecad-mcad-studio/references/ergonomics-and-vdi-cmf-standards.md) + [`assets/ergonomics_and_vdi_textures.json`](product-ecad-mcad-studio/assets/ergonomics_and_vdi_textures.json) + **20th Experience Card** [`ergonomics-vdi-textures-and-microcraft.md`](product-ecad-mcad-studio/assets/experience_cards/ergonomics-vdi-textures-and-microcraft.md)): Adult hand anthropometrics, power/pinch grip & Alps EC11 knob torque, complete `VDI 12–45` (`Ra`/`Rz`/draft/Blender Roughness & Bump) & `MT-11000..MT-11500` tables, `60°` speaker grille `OAR = 0.9069*(d/p)²`, dead-front micro-perforations (`0.6–0.8 mm` / `Ø20–50 µm`), UL 817 flex boots & pocketed Shore A feet.
+- **IP Waterproofing, Thermal & EMC/ESD Co-Design** ([`references/ip-sealing-thermal-and-emc-codesign.md`](product-ecad-mcad-studio/references/ip-sealing-thermal-and-emc-codesign.md) + **21st Experience Card** [`ip-sealing-thermal-emc-and-code-cad.md`](product-ecad-mcad-studio/assets/experience_cards/ip-sealing-thermal-emc-and-code-cad.md)): Parker ORD 5700 static O-ring gland formulas (`20–25%` squeeze, `70–80%` fill, `<90%` limit) + 6 Metric/AS568 sizes, ePTFE Gore vents, natural (`6–12 mm`) vs forced (`1.5–3.5 mm`) fins, TIM gap pads, TI thermal vias (`~185 °C/W` each), IEC 62368-1 Table 38 touch limits (`48°C` sustained), EMC `λ/20` slot limit (`6.25 mm` @ `2.4 GHz`), ESD labyrinth seams, and 2.4 GHz RF antenna keep-outs.
+- **Deterministic Stdlib CLI [`scripts/dfm_audit.py`](product-ecad-mcad-studio/scripts/dfm_audit.py)**: 7 zero-dependency subcommands (`im-rib`, `snap-fit`, `oring-gland`, `sheet-metal`, `emc-thermal`, `vdi-lookup`, `emit-cad`).
+- **Live Blender 5.3.1 MCP Flagship Showcase ([`build_ip67_field_speaker.py`](product-ecad-mcad-studio/scripts/3d_scripts/build_ip67_field_speaker.py), `4/4` + `6-Axis` Visual QA PASS)**: IP67 Rugged Portable Acoustic Field Speaker (`148 × 54 × 72 mm`, `223` meshes, `min_z = 0.0 mm`, `visible_bare_box_count = 0`, `2112×1280` 4-map routed PCB with flush ENIG 2.4 GHz IFA antenna, UV laser-etched `TAS5825M`/`QCC5171`, `60°` true-bmesh perforated grille `OAR = 46.27%`, Parker ORD 5700 O-ring gland `22.5%` squeeze / `76.48%` fill, `VDI 27` vs `VDI 15` contrast, and 6-axis orthogonal exploded view).
+
+| `v3.3.0` Hero: `VDI 27` / `VDI 15` CMF, `60°` Grille & Knurled Knob | `v3.3.0` Cutaway: Parker O-Ring, 4-Map PCB & `TAS5825M`/`QCC5171` |
+| :---: | :---: |
+| ![v3.3.0 IP67 Speaker Hero](docs/images/v3_3/ip67_speaker_hero.png) | ![v3.3.0 IP67 Speaker Cutaway](docs/images/v3_3/ip67_speaker_cutaway.png) |
+| **`v3.3.0` Macro: `VDI 27` Grain, Hollow USB-C & Planar IFA** | **`v3.3.0` 6-Axis Orthogonal Exploded View (`+Z/-Z/+Y/-Y/-X/+X`)** |
+| ![v3.3.0 IP67 Speaker Macro](docs/images/v3_3/ip67_speaker_closeup.png) | ![v3.3.0 IP67 Speaker 6-Axis Exploded](docs/images/v3_3/ip67_speaker_exploded_6axis.png) |
+
+---
+
+## 🏯 Also Included Since `v3.2.0` — Japanese Industrial Design Book Mastery, IMA CMF-to-Form & Portfolio *Bunkaizu* / *Danmenzu* Standards (6/6 Visual QA PASS)
 
 Trains `product-ecad-mcad-studio` directly on **7 authoritative Japanese industrial design books & masters** (*Sori Yanagi*, *Naoto Fukasawa*, *Kenya Hara*, *Masayuki Kurokawa*, *Kenji Ekuan*, *Oki Sato / nendo*, *Koji Shimizu*) plus **portfolio-grade exploded-view & CMF-to-Form craft laws** distilled from 22 curated industrial design & exploded-view benchmarks:
 - **Japanese Design Books, Kurokawa 8 Aesthetics & CMF-to-Form Grammar** ([`references/japanese-industrial-design-mastery.md`](product-ecad-mcad-studio/references/japanese-industrial-design-mastery.md) + [`assets/japanese_design_grammar.json`](product-ecad-mcad-studio/assets/japanese_design_grammar.json) + **18th Cortico Experience Card** [`japanese-design-books-and-form-craft.md`](product-ecad-mcad-studio/assets/experience_cards/japanese-design-books-and-form-craft.md), `<=350` tokens):
@@ -422,10 +457,10 @@ Every script under `product-ecad-mcad-studio/scripts/` supports `--help` and run
 
 | Verification Suite | Status | Coverage |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **117 / 117 PASS** | Open-Spec frontmatter (`v3.0.0`), 95 lines / 18.8 KB, 20 references, 20 JSON schemas/KBs/recipes/PBR/CMF/aesthetics/mechanisms, 38 curated reference gallery images (`<512 KB`), 15 Cortico `<=350`-token Experience Cards (`291–349` tokens), 10 `<350`-line `model_sources` modules, all 35 scripts `py_compile` & `--help` exit `0` |
-| `python -B dev_tests/test_scripts.py` | **27 / 27 PASS** | `v3.0.0` 10-family mechanical kinematics KB & zero-overlap `exploded_view_engine.py` (17-part pencil & 16-part bottle), `v2.1.0` Granular matte IC/PCB & 6-tier reflectance (`roughness_span=0.82`, `specular_span=0.44`), `v2.0.0` aesthetics/Apple Hub/vessels, `v1.6–1.7` 140W GaN Hub & CMF/containment, CC0 PBR/HDRI, 4-domain integration, consumer KB, live KiCad/PartReel/`sourcing_hub`, 35-part induction cooker |
+| `python -B dev_tests/validate_skill.py` | **140 / 140 PASS** | Open-Spec frontmatter (`v3.4.0`), 103 lines / 22.4 KB, 28 references, 25 JSON schemas/KBs/recipes/PBR/CMF/aesthetics/mechanisms/DFM/VDI/v3.4 CMF systems, 61 curated reference gallery images (`<512 KB`), 23 Cortico `<=350`-token Experience Cards, 10 `<350`-line `model_sources` modules, all 44 scripts `py_compile` & `--help` exit `0` |
+| `python -B dev_tests/test_scripts.py` | **31 / 31 PASS** | `v3.4.0` ISO 60° internal/external threads, Torx T10 & 8 AgX-calibrated CMF palettes, `v3.3.0` DFM/VDI/Parker O-ring/EMC CLI, `v3.2.0` Japanese design grammar & *Bunkaizu*, `v3.1.0` patent CPC sourcing & 14 mechanisms, `v3.0.0` mechanical kinematics & `exploded_view_engine.py`, `v2.1.0` granular matte IC/PCB & 6-tier reflectance, `v2.0.0` aesthetics/Apple Hub/vessels, `v1.6–1.7` 140W GaN Hub & containment, live KiCad/PartReel/ambientCG/Poly Haven/`sourcing_hub` |
 | GitHub Actions CI (`ubuntu-latest`) | **Passing** | Automatically verifies every push & pull request |
-| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v3.0.0` 17-part drafting pencil & 16-part vacuum bottle (6/6 PASS: assembled, pure-`bmesh` cutaway & multi-axis ISO exploded views) + `v2.1.0` granular/6-tier macro suite (7 views) + `v2.0.0` vessels suite (5 views) + `v1.1.0` induction cooker (487 objects) |
+| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v3.4.0` Sculpted Field Audio DAC (3/3 PASS: true 3D ISO 60° internal threads, Torx T10, Leica CMF & 6-axis exploded) + `v3.3.0` IP67 Field Speaker (4/4 + 6-axis PASS) + `v3.2.0` Japanese kettle & diffuser (6/6 PASS) + `v3.1.0` ratchet & compass (6/6 PASS) + `v3.0.0` pencil & bottle (6/6 PASS) |
 
 ---
 

@@ -1,0 +1,225 @@
+{
+  "schema_version": "3.3.0",
+  "license": "MIT",
+  "description": "Quantitative DFM engineering rules across injection molding, CNC machining, sheet metal, 3D printing, Parker ORD 5700 O-ring sealing, thermal co-design, and EMC/ESD guardrails.",
+  "injection_molding": {
+    "resins": {
+      "ABS": {
+        "morphology": "amorphous",
+        "wall_min_mm": 1.14,
+        "wall_max_mm": 3.56,
+        "enclosure_target_mm": [1.5, 2.5],
+        "shrinkage_pct": [0.4, 0.7],
+        "flex_modulus_mpa": 2500.0,
+        "snap_strain_single": 0.02,
+        "snap_strain_repeated": 0.012,
+        "friction_mu": 0.45
+      },
+      "PC": {
+        "morphology": "amorphous",
+        "wall_min_mm": 1.02,
+        "wall_max_mm": 3.81,
+        "enclosure_target_mm": [1.5, 3.0],
+        "shrinkage_pct": [0.5, 0.7],
+        "flex_modulus_mpa": 2200.0,
+        "snap_strain_single": 0.035,
+        "snap_strain_repeated": 0.02,
+        "friction_mu": 0.5
+      },
+      "PC_ABS": {
+        "morphology": "amorphous_blend",
+        "wall_min_mm": 1.15,
+        "wall_max_mm": 3.5,
+        "enclosure_target_mm": [1.5, 2.8],
+        "shrinkage_pct": [0.4, 0.7],
+        "flex_modulus_mpa": 2400.0,
+        "snap_strain_single": 0.025,
+        "snap_strain_repeated": 0.015,
+        "friction_mu": 0.45
+      },
+      "PA66": {
+        "morphology": "semi_crystalline",
+        "wall_min_mm": 0.76,
+        "wall_max_mm": 2.92,
+        "enclosure_target_mm": [1.2, 2.5],
+        "shrinkage_pct": [1.0, 2.0],
+        "flex_modulus_mpa": 2900.0,
+        "snap_strain_single": 0.035,
+        "snap_strain_repeated": 0.02,
+        "friction_mu": 0.4
+      },
+      "POM": {
+        "morphology": "semi_crystalline",
+        "wall_min_mm": 0.76,
+        "wall_max_mm": 3.05,
+        "enclosure_target_mm": [1.2, 2.5],
+        "shrinkage_pct": [0.6, 2.0],
+        "flex_modulus_mpa": 2750.0,
+        "snap_strain_single": 0.025,
+        "snap_strain_repeated": 0.015,
+        "friction_mu": 0.3
+      },
+      "PP": {
+        "morphology": "semi_crystalline",
+        "wall_min_mm": 0.89,
+        "wall_max_mm": 3.81,
+        "enclosure_target_mm": [1.5, 3.0],
+        "shrinkage_pct": [1.2, 2.5],
+        "flex_modulus_mpa": 1300.0,
+        "snap_strain_single": 0.035,
+        "snap_strain_repeated": 0.02,
+        "friction_mu": 0.4
+      },
+      "GF30": {
+        "morphology": "reinforced",
+        "wall_min_mm": 1.0,
+        "wall_max_mm": 3.5,
+        "enclosure_target_mm": [1.5, 3.0],
+        "shrinkage_pct": [0.2, 0.8],
+        "flex_modulus_mpa": 8500.0,
+        "snap_strain_single": 0.008,
+        "snap_strain_repeated": 0.004,
+        "friction_mu": 0.4
+      },
+      "TPE": {
+        "morphology": "elastomer",
+        "wall_min_mm": 2.03,
+        "wall_max_mm": 19.05,
+        "enclosure_target_mm": [2.0, 4.0],
+        "shrinkage_pct": [1.0, 3.0],
+        "flex_modulus_mpa": 100.0,
+        "snap_strain_single": null,
+        "snap_strain_repeated": null,
+        "friction_mu": 0.65
+      },
+      "TPU": {
+        "morphology": "elastomer",
+        "wall_min_mm": 2.03,
+        "wall_max_mm": 19.05,
+        "enclosure_target_mm": [2.0, 4.0],
+        "shrinkage_pct": [0.5, 2.0],
+        "flex_modulus_mpa": 180.0,
+        "snap_strain_single": null,
+        "snap_strain_repeated": null,
+        "friction_mu": 0.6
+      }
+    },
+    "ribs": {
+      "thickness_ratio_range": [0.4, 0.6],
+      "thickness_ratio_fail": 0.65,
+      "max_height_ratio": 3.0,
+      "min_spacing_ratio": 2.0,
+      "base_fillet_ratio_range": [0.25, 0.5],
+      "min_draft_deg": 0.5,
+      "min_tip_width_mm": 0.5
+    },
+    "heat_set_inserts": {
+      "M2": { "length_mm": 4.0, "molded_hole_mm": 3.2, "fdm_hole_mm": 3.4, "min_depth_mm": 4.5, "min_boss_od_mm": 5.8, "min_wall_mm": 1.3 },
+      "M2.5": { "length_mm": 5.7, "molded_hole_mm": 3.6, "fdm_hole_mm": 3.8, "min_depth_mm": 6.2, "min_boss_od_mm": 7.2, "min_wall_mm": 1.6 },
+      "M3_short": { "length_mm": 3.0, "molded_hole_mm": 4.0, "fdm_hole_mm": 4.2, "min_depth_mm": 4.0, "min_boss_od_mm": 7.2, "min_wall_mm": 1.6 },
+      "M3_std": { "length_mm": 5.7, "molded_hole_mm": 4.0, "fdm_hole_mm": 4.2, "min_depth_mm": 6.5, "min_boss_od_mm": 7.2, "min_wall_mm": 1.6 },
+      "M4_short": { "length_mm": 4.0, "molded_hole_mm": 5.6, "fdm_hole_mm": 5.8, "min_depth_mm": 4.8, "min_boss_od_mm": 9.8, "min_wall_mm": 2.1 },
+      "M4_std": { "length_mm": 8.1, "molded_hole_mm": 5.6, "fdm_hole_mm": 5.8, "min_depth_mm": 8.8, "min_boss_od_mm": 9.8, "min_wall_mm": 2.1 }
+    },
+    "snap_fit_taper_constants": {
+      "uniform": { "y_coeff": 0.667, "eps_coeff": 1.5, "p_denom": 4.0 },
+      "linear_thickness": { "y_coeff": 1.09, "eps_coeff": 0.917, "p_denom": 6.528 },
+      "parabolic": { "y_coeff": 1.333, "eps_coeff": 0.75, "p_denom": 8.0 },
+      "linear_width": { "y_coeff": 0.856, "eps_coeff": 1.168, "p_denom": 5.136 }
+    },
+    "parting_and_welding": {
+      "lip_clearance_per_side_mm": [0.15, 0.25],
+      "living_hinge_pp_web_mm": [0.25, 0.5],
+      "ultrasonic_ed_apex_deg": { "amorphous": 90, "semi_crystalline": 60 }
+    }
+  },
+  "sheet_metal": {
+    "alloys": {
+      "AL_5052_H32": { "min_bend_radius_mult_across": 1.0, "min_bend_radius_mult_with": 1.5, "k_factor_default": 0.42 },
+      "AL_6061_T6": { "min_bend_radius_mult_across": 2.0, "min_bend_radius_mult_with": 3.5, "k_factor_default": 0.45 },
+      "CRS_STEEL": { "min_bend_radius_mult_across": 1.0, "min_bend_radius_mult_with": 1.5, "k_factor_default": 0.44 },
+      "SS_304": { "min_bend_radius_mult_across": 1.0, "min_bend_radius_mult_with": 2.0, "k_factor_default": 0.45 }
+    },
+    "clearances": {
+      "hole_to_bend_formula": "2.5 * t + R",
+      "slot_to_bend_formula": "4.0 * t + R",
+      "min_flange_mult_t": 4.0,
+      "bend_relief_width_mult_t": 1.0,
+      "min_hole_to_edge_mult_t": 2.0
+    },
+    "pem_edge_min_mm": {
+      "S_M2": { "hole_mm": 4.22, "min_edge_mm": 4.8 },
+      "S_M2.5": { "hole_mm": 4.22, "min_edge_mm": 4.8 },
+      "S_M3": { "hole_mm": 4.22, "min_edge_mm": 4.8 },
+      "S_M4": { "hole_mm": 5.41, "min_edge_mm": 6.0 },
+      "S_M5": { "hole_mm": 6.35, "min_edge_mm": 7.1 },
+      "FH_M2.5": { "hole_mm": 2.5, "min_edge_mm": 6.4 },
+      "FH_M3": { "hole_mm": 3.0, "min_edge_mm": 6.4 },
+      "FH_M4": { "hole_mm": 4.0, "min_edge_mm": 7.2 },
+      "FH_M5": { "hole_mm": 5.0, "min_edge_mm": 7.9 },
+      "SO_M3_std": { "hole_mm": 4.22, "min_edge_mm": 4.8 },
+      "SO_M3_heavy": { "hole_mm": 5.41, "min_edge_mm": 6.4 },
+      "SO_M4": { "hole_mm": 7.14, "min_edge_mm": 7.9 },
+      "SO_M5": { "hole_mm": 7.14, "min_edge_mm": 7.9 }
+    }
+  },
+  "cnc_milling": {
+    "min_wall_mm": { "aluminum_brass": 0.8, "steel_titanium": 1.0, "plastic": 1.5 },
+    "corner_radius_min_depth_ratio": 0.3333,
+    "corner_radius_abs_min_mm": 0.5,
+    "max_pocket_depth_to_tool_d": 4.0,
+    "max_hole_depth_to_d_std": 4.0,
+    "max_hole_depth_to_d_deep": 10.0,
+    "thread_engagement_mult_d": { "steel": [1.0, 1.5], "aluminum_brass": [1.5, 2.0], "plastic": [2.0, 3.0] },
+    "default_tolerance_mm": 0.125,
+    "iso_286_10_to_18mm_um": {
+      "H7/g6": { "min_clearance_um": 6, "max_clearance_um": 35, "type": "sliding" },
+      "H7/h6": { "min_clearance_um": 0, "max_clearance_um": 29, "type": "location" },
+      "H7/k6": { "min_clearance_um": -12, "max_clearance_um": 17, "type": "transition" },
+      "H7/p6": { "min_clearance_um": -29, "max_clearance_um": 0, "type": "press" }
+    }
+  },
+  "printing_3d": {
+    "FDM": { "tolerance_mm": [0.2, 0.5], "min_wall_mm": 0.8, "rec_wall_mm": 1.5, "pip_clearance_mm": [0.25, 0.4], "snug_side_mm": [0.1, 0.15], "slip_side_mm": [0.15, 0.25], "text_h_mm": 0.6, "text_stroke_mm": 1.0, "max_overhang_deg": 45 },
+    "SLA": { "tolerance_mm": [0.1, 0.15], "min_wall_mm": 0.5, "rec_wall_mm": 1.0, "pip_clearance_mm": [0.15, 0.25], "snug_side_mm": [0.05, 0.1], "slip_side_mm": [0.1, 0.2], "text_h_mm": 0.5, "text_stroke_mm": 0.6, "max_overhang_deg": 45, "drain_hole_mm": 3.0 },
+    "SLS": { "tolerance_mm": [0.3, 0.3], "min_wall_mm": 0.7, "rec_wall_mm": 1.5, "pip_clearance_mm": [0.2, 0.3], "snug_side_mm": [0.1, 0.15], "slip_side_mm": [0.15, 0.25], "text_h_mm": 0.6, "text_stroke_mm": 0.8, "max_overhang_deg": 90, "drain_hole_mm": 4.5 },
+    "MJF": { "tolerance_mm": [0.2, 0.3], "min_wall_mm": 1.0, "rec_wall_mm": 1.5, "pip_clearance_mm": [0.2, 0.3], "snug_side_mm": [0.1, 0.15], "slip_side_mm": [0.15, 0.25], "text_h_mm": 0.6, "text_stroke_mm": 0.8, "max_overhang_deg": 90, "drain_hole_mm": 4.5 }
+  },
+  "oring_static_glands": {
+    "squeeze_allow_pct": [15.0, 30.0],
+    "squeeze_target_pct": [20.0, 25.0],
+    "fill_allow_pct": [65.0, 85.0],
+    "fill_target_pct": [70.0, 80.0],
+    "fill_fail_pct": 90.0,
+    "surface_ra_liquid_max_um": 0.8,
+    "surface_ra_gas_max_um": 0.4,
+    "bolt_pitch_mm": [25.0, 45.0],
+    "sizes": [
+      { "series": "Metric 1.0", "cs_mm": 1.0, "axial_depth_mm": [0.75, 0.8], "radial_depth_mm": [0.8, 0.84], "width_liq_mm": [1.3, 1.4], "width_gas_mm": [1.45, 1.55], "fillet_r1_mm": [0.15, 0.2] },
+      { "series": "Metric 1.5", "cs_mm": 1.5, "axial_depth_mm": [1.12, 1.2], "radial_depth_mm": [1.2, 1.26], "width_liq_mm": [1.95, 2.1], "width_gas_mm": [2.15, 2.3], "fillet_r1_mm": [0.2, 0.25] },
+      { "series": "AS568 -0xx", "cs_mm": 1.78, "axial_depth_mm": [1.27, 1.37], "radial_depth_mm": [1.4, 1.45], "width_liq_mm": [2.13, 2.26], "width_gas_mm": [2.57, 2.72], "fillet_r1_mm": [0.13, 0.25] },
+      { "series": "Metric 2.0", "cs_mm": 2.0, "axial_depth_mm": [1.5, 1.6], "radial_depth_mm": [1.62, 1.7], "width_liq_mm": [2.55, 2.75], "width_gas_mm": [2.85, 3.05], "fillet_r1_mm": [0.25, 0.35] },
+      { "series": "AS568 -1xx", "cs_mm": 2.62, "axial_depth_mm": [1.88, 2.03], "radial_depth_mm": [2.08, 2.16], "width_liq_mm": [3.05, 3.18], "width_gas_mm": [3.45, 3.61], "fillet_r1_mm": [0.25, 0.38] },
+      { "series": "Metric 3.0", "cs_mm": 3.0, "axial_depth_mm": [2.25, 2.4], "radial_depth_mm": [2.42, 2.55], "width_liq_mm": [3.85, 4.15], "width_gas_mm": [4.25, 4.5], "fillet_r1_mm": [0.3, 0.4] }
+    ]
+  },
+  "thermal_and_emc": {
+    "natural_fin_gap_mm": [6.0, 12.0],
+    "forced_fin_gap_mm": [1.5, 3.5],
+    "exhaust_to_intake_area_ratio_min": 1.2,
+    "fan_plenum_ratio_of_d": [0.25, 0.5],
+    "tim_compression_pct": [15.0, 30.0],
+    "tim_max_unsupported_pct": 35.0,
+    "emc_slot_lambda_div": 20.0,
+    "emc_slot_strict_lambda_div": 50.0,
+    "esd_labyrinth_overlap_mm": [3.0, 5.0],
+    "rf_24ghz_keepout_mm": { "unfilled_plastic": [3.0, 5.0], "metal": [6.0, 10.0], "battery": [5.0, 10.0] },
+    "iec_62368_ts1_c": {
+      "over_8h": { "metal": 43, "glass_ceramic": 43, "plastic": 43 },
+      "1m_to_8h": { "metal": 48, "glass_ceramic": 48, "plastic": 48 },
+      "10s_to_1m": { "metal": 51, "glass_ceramic": 55, "plastic": 60 },
+      "1s_to_10s": { "metal": 60, "glass_ceramic": 70, "plastic": 77 },
+      "under_1s": { "metal": 70, "glass_ceramic": 80, "plastic": 94 }
+    }
+  }
+}

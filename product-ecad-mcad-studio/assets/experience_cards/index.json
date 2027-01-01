@@ -380,8 +380,108 @@
         "assets/reference_gallery/10_japanese_design_craft/sony_walkman_tpsl2_teardown_1979.jpg",
         "assets/reference_gallery/10_japanese_design_craft/japanese_pour_over_gooseneck_craft.jpg"
       ],
-      "rawChars": 1152,
-      "rawTokens": 346,
+      "rawChars": 1117,
+      "rawTokens": 336,
+      "withinBudget": true
+    },
+    {
+      "id": "dfm-molding-cnc-sheetmetal-3dp",
+      "file": "dfm-molding-cnc-sheetmetal-3dp.md",
+      "title": "DFM: Molding, Snap-Fits, CNC, Sheet Metal & 3DP",
+      "applicableDomains": [
+        "injection_molding",
+        "snap_fits",
+        "heat_set_inserts",
+        "cnc_milling",
+        "sheet_metal_pem",
+        "printing_3d"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/04_structural_enclosures/oshw_extruded_alu_interior_slots.jpg",
+        "assets/reference_gallery/07_oshwhub_design_drawings/oshw_cad_cutout_clearance_params.jpg"
+      ],
+      "rawChars": 973,
+      "rawTokens": 292,
+      "withinBudget": true
+    },
+    {
+      "id": "ergonomics-vdi-textures-and-microcraft",
+      "file": "ergonomics-vdi-textures-and-microcraft.md",
+      "title": "Ergonomics, VDI 3400 / Mold-Tech & Micro-Craft",
+      "applicableDomains": [
+        "ergonomics",
+        "anthropometrics",
+        "vdi_3400",
+        "mold_tech",
+        "acoustic_grille",
+        "dead_front_led",
+        "silicone_feet"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/09_industrial_design_aesthetics/braun_et66_calculator_rams.jpg",
+        "assets/reference_gallery/09_industrial_design_aesthetics/naoto_fukasawa_infobar2.jpg"
+      ],
+      "rawChars": 1031,
+      "rawTokens": 310,
+      "withinBudget": true
+    },
+    {
+      "id": "ip-sealing-thermal-emc-and-code-cad",
+      "file": "ip-sealing-thermal-emc-and-code-cad.md",
+      "title": "IP Sealing, Thermal, EMC/ESD & Code-CAD",
+      "applicableDomains": [
+        "ip67_oring_sealing",
+        "thermal_fins_vias",
+        "emc_esd_enclosure",
+        "rf_antenna_keepout",
+        "code_cad_build123d",
+        "kibot_ci"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/03_display_interaction/sim_microsd_tray_oring.jpg",
+        "assets/reference_gallery/05_thermal_fans_meshes/heatsink_cnc_anodized_14fin.jpg"
+      ],
+      "rawChars": 1027,
+      "rawTokens": 309,
+      "withinBudget": true
+    },
+    {
+      "id": "precision-threads-fasteners-and-microdetails",
+      "file": "precision-threads-fasteners-and-microdetails.md",
+      "title": "Precision 3D Threads, Torx Fasteners & Micro-Details",
+      "applicableDomains": [
+        "iso_metric_threads",
+        "internal_female_threads",
+        "torx_fasteners",
+        "heat_set_inserts",
+        "port_bezels",
+        "knurled_dials"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/08_mechanical_internals/ratchet_wrench_cutaway_wiki.jpg",
+        "assets/reference_gallery/04_structural_enclosures/oshw_alu_hub_isometric_finish.jpg"
+      ],
+      "rawChars": 1092,
+      "rawTokens": 328,
+      "withinBudget": true
+    },
+    {
+      "id": "sculpted-sharp-forms-and-cmf-cohesion",
+      "file": "sculpted-sharp-forms-and-cmf-cohesion.md",
+      "title": "Sculpted Sharp Forms & Cohesive 60-25-12-3 CMF",
+      "applicableDomains": [
+        "anti_soap_bar_forms",
+        "chamfer_hierarchy",
+        "shadow_lines",
+        "cmf_harmony",
+        "agx_palettes"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/09_industrial_design_aesthetics/braun_et66_calculator_rams.jpg",
+        "assets/reference_gallery/09_industrial_design_aesthetics/apple_mac_mini_unibody.jpg"
+      ],
+      "rawChars": 1120,
+      "rawTokens": 336,
       "withinBudget": true
     }
   ]
