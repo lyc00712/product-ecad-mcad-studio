@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate product-ecad-mcad-studio (v4.0.0) against the Agent Skills Open Specification."""
+"""Validate product-ecad-mcad-studio (v4.1.0) against the Agent Skills Open Specification."""
 
 from __future__ import annotations
 
@@ -92,11 +92,11 @@ def run_validation() -> int:
 
     desc = str(fm.get("description", ""))
     record("description_length_valid", 1 <= len(desc) <= 1024, f"len={len(desc)} (limit 1..1024)")
-    record("version_4_0_0", str((fm.get("metadata") or {}).get("version")) == "4.0.0", f"metadata={fm.get('metadata')}")
+    record("version_4_1_0", str((fm.get("metadata") or {}).get("version")) == "4.1.0", f"metadata={fm.get('metadata')}")
 
-    # 3. Check 29 reference files present
+    # 3. Check 30 reference files present
     refs = sorted((SKILL_DIR / "references").glob("*.md"))
-    record("references_complete", len(refs) == 29, f"count={len(refs)}: {[r.name for r in refs]}")
+    record("references_complete", len(refs) == 30, f"count={len(refs)}: {[r.name for r in refs]}")
 
     # 3b. Validate curated reference gallery manifest & Cortico <=350-token Experience Cards
     g_idx_path = gallery_dir / "gallery_index.json"
@@ -121,7 +121,7 @@ def run_validation() -> int:
             toks = int(math.ceil(cjk * 0.6 + (len(txt) - cjk) * 0.3))
             if toks > 350:
                 over_budget.append(f"{card['file']}:{toks}>350")
-        record("cortico_experience_cards_le_350_tokens", len(ec_idx.get("cards", [])) >= 24 and not over_budget, f"cards={len(ec_idx.get('cards', []))}, over={over_budget}")
+        record("cortico_experience_cards_le_350_tokens", len(ec_idx.get("cards", [])) >= 25 and not over_budget, f"cards={len(ec_idx.get('cards', []))}, over={over_budget}")
     else:
         record("cortico_experience_cards_le_350_tokens", False, "missing experience_cards/index.json")
 

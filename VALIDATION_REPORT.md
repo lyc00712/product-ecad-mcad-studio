@@ -1,8 +1,20 @@
-# Validation & Verification Report: `product-ecad-mcad-studio` (v4.0.0)
+# Validation & Verification Report: `product-ecad-mcad-studio` (v4.1.0)
 
-- **Skill Package Path**: `product-ecad-mcad-studio/` (`v4.0.0` pure open-standard skill package; `103` lines / `22,671` B `SKILL.md`, `29` references, `24` `<=350`-token Cortico Experience Cards, `61` curated open-licensed gallery images, `26` JSON assets, `49` Python scripts)
+- **Skill Package Path**: `product-ecad-mcad-studio/` (`v4.1.0` pure open-standard skill package; `103` lines / `22,817` B `SKILL.md`, `30` references, `25` `<=350`-token Cortico Experience Cards, `61` curated open-licensed gallery images, `26` JSON assets, `50` Python scripts)
 - **Specification Target**: [Agent Skills Open Specification](https://agentskills.io/specification)
-- **Verification Environment**: Windows 11, Python 3.12, Pillow, Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `v1.2`–`v4.0` = all `pass`)
+- **Verification Environment**: Windows 11, Python 3.12, Pillow, Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `v1.2`–`v4.1` = all `pass`)
+
+## -13. `v4.1.0` Photoreal KeyShot Pin-Lighting, 4-Layer Surface Imperfections & Class-A CAD Rebuilds Summary
+
+- **Lookdev & Imperfection Engine**: Added `scripts/3d_scripts/photoreal_lookdev_kit.py` (`--self-test` PASS), `references/photoreal-exploded-lookdev-and-imperfections.md`, and 25th Experience Card `assets/experience_cards/photoreal-imperfections-and-keyshot-lighting.md` (`305/350` tokens). Implements KeyShot black-and-white pin-lighting (`Is Camera Ray` backdrop isolation, camera-invisible narrow strip lights, pitch-black negative-fill baffles, preserved inter-part self-shadowing), 4-layer procedural imperfections (AO crevice dirt/roughness, `ShaderNodeBevel` edge catchlights, oil-smudge/mold-flow roughness breakup, directional micro-bump), thin smoked automotive windshield glass (`make_automotive_windshield_glass`), sharpened dark-chrome ghost shell (`make_automotive_ghost_shell`), and directional `SUN` shadow key for `KS_Shadow_Catcher`.
+- **2K Printed UV Textures & 6-Round Visual QA (`docs/images/v4_1/`, `1280×960` optimized from `1600×1200` Cycles `96 spp`)**:
+  - **R1 → R2 → R6 Progression**: Fixed R1 `AREA` irradiance blowout (`14.0 -> 2.2`, `-2.67 EV`; mean `3.4 -> 5.5/10` in Critic R2), replaced opaque teal windshield & flat sunroof with thin smoked glass & arch-matched curved sunroof quad-grid, fixed R4/R5 Camera midframe boolean regression (restored disjoint cutters), and upgraded all 3 builds (**approved mean `~7.8/10`**):
+    - `camera_surgical_white_exploded.png` (`surgical_pure_white`, `110` meshes, `9` strata, `0` bare boxes, `~8.0/10`, up from R1 `5.1` / R2 `6.8`): solid laser-punched brushed SUS304 midframes & rear plate, engraved champagne bezel, curved emerald meniscus AR glass, 48-tooth helicoid, 2K KAIRO faceplate, seated shutter button, dense PCB, amber Kapton FPCs, teal battery.
+    - `drill_warm_gradient_exploded.png` (`warm_editorial_gradient`, `154` meshes, `8` strata, `0` bare boxes, `~7.6/10`, up from R1 `3.4` / R2 `5.8`): warm taupe-to-pearl editorial gradient, KeyShot metal ribbons, planetary gears, 12 copper coils, diagonal-ribbed hollow alabaster/charcoal clamshells, burgundy trigger, seated MOSFET heatsink carrier, BMS PCB, 5 slate-teal 18650 cells with nickel caps/crimp rings, rubber-bumpered battery base.
+    - `ev_ghost_radial_exploded.png` (`white_ghost_radial`, `177` meshes, `7` strata, `0` bare boxes, `~7.8/10`, up from R1 `1.8` / R2 `3.9`): curved panoramic sunroof hugging sapphire arch, crystal-clear windshield with black ceramic frit, A/C pillars, mirrors, cobalt rocker sills, black-and-silver mirror-chrome ghost shell, dark cast-aluminum powertrain, royal-blue bucket seats with headrest posts, curved-sidewall tires + 10-spoke rims + 5 lug nuts + drilled rotors + crimson calipers & coilovers.
+- **Automated Suites (`v4.1.0`)**: `dev_tests/validate_skill.py` **153 / 153 PASS**; `dev_tests/test_scripts.py` **33 / 33 PASS** (all 5 live network pipelines green).
+
+---
 
 ## -12. `v4.0.0` Master Complex Exploded-View Engine, 3 AgX Studio Styles & 24-Category Product Architectures Summary
 

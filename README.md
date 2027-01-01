@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20Verified-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v4.0.0](https://img.shields.io/badge/Release-v4.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v4.1.0](https://img.shields.io/badge/Release-v4.1.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v4.0.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
+**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v4.1.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,23 @@ AI coding agents are increasingly used for hardware product concepts, BOM select
 
 ---
 
-## 💥 New in `v4.0.0` — Master Complex Exploded-View Engine, 3 AgX Studio Styles & 24-Category Product Architectures
+## 📸 New in `v4.1.0` — Photoreal KeyShot Pin-Lighting, 4-Layer Surface Imperfections, 2K Printed Textures & Class-A CAD Rebuilds
+
+Directly addresses the photorealism gap across **6 dimensions (realism, material separation, surface imperfections, lighting/shadows, sculptural form, and CMF color restraint)** by upgrading from sterile CG renders to commercial KeyShot-style studio lookdev:
+- **KeyShot Black-and-White Pin-Lighting & 4-Layer Surface Imperfection Engine** ([`scripts/3d_scripts/photoreal_lookdev_kit.py`](product-ecad-mcad-studio/scripts/3d_scripts/photoreal_lookdev_kit.py) + [`references/photoreal-exploded-lookdev-and-imperfections.md`](product-ecad-mcad-studio/references/photoreal-exploded-lookdev-and-imperfections.md) + **25th Experience Card** [`photoreal-imperfections-and-keyshot-lighting.md`](product-ecad-mcad-studio/assets/experience_cards/photoreal-imperfections-and-keyshot-lighting.md), `305/350` tokens):
+  - **Pin-Lighting World**: Near-black reflection base + camera-invisible narrow white gradient strip cards + pitch-black negative-fill baffles (`visible_camera=False`, `visible_shadow=False`, `visible_diffuse=False`) + `Light Path -> Is Camera Ray` pure `#FFFFFF` / warm taupe-to-pearl backdrop isolation; real inter-part self-shadowing preserved (`visible_shadow=True`).
+  - **4-Layer Imperfections**: Crevice AO dirt/darkening (`MULTIPLY` Base Color + `ADD` Roughness), Cycles `ShaderNodeBevel` micro-fillet edge catchlights, low-frequency oil-smudge/mold-flow roughness breakup, and directional brushed/VDI/rubber-pit/Kapton-trace micro-bump.
+  - **Automotive Shaders**: Thin smoked blue-gray transparent windshield shader (`make_automotive_windshield_glass`) and sharpened dark-chrome Fresnel mirror ghost shell (`make_automotive_ghost_shell`) paired with a directional `SUN` key for clean wheel/chassis shadows on `KS_Shadow_Catcher`.
+- **Class-A Flagship Rebuilds (Blender 5.3.1 Cycles, `96 spp`, R1 → R6 Visual Progression)**:
+  - Fixed R1 irradiance blowout (`14.0 -> 2.2`, `-2.67 EV`), resolved R2 shadow/material/contrast gaps, replaced thick teal windshield and flat sunroof poke-through with thin transparent glass and curved arch-matched quad-grid sunroof, fixed R4/R5 Camera boolean midframe regression, and added diagonal drill ribs, 18650 caps/crimp rings, seated heatsink carrier, coupe A/C pillars, mirrors, cobalt rocker sills, bucket-seat headrest posts, and wheel lug nuts (**mean visual score improved `R1 3.4 -> R2 5.5 -> R6 ~7.8/10`** — honest note: procedural `bpy` geometry still trails 500k-tri manufacturer STEP CAD on fine sculpted fillets, but material/lighting/layout fidelity improved substantially).
+
+| `surgical_pure_white`: Compact Camera (`110` meshes, `9` strata) | `warm_editorial_gradient`: Pro Drill (`154` meshes, `8` strata) | `white_ghost_radial`: EV Coupe (`177` meshes, `7` strata) |
+| :---: | :---: | :---: |
+| ![v4.1.0 Compact Camera Pure White Exploded](docs/images/v4_1/camera_surgical_white_exploded.png) | ![v4.1.0 Pro Drill Warm Gradient Exploded](docs/images/v4_1/drill_warm_gradient_exploded.png) | ![v4.1.0 EV Coupe Ghost Radial Exploded](docs/images/v4_1/ev_ghost_radial_exploded.png) |
+
+---
+
+## 💥 Also Included Since `v4.0.0` — Master Complex Exploded-View Engine, 3 AgX Studio Styles & 24-Category Product Architectures
 
 Trained on **25 visually verified IMA Competition KB exploded-view diagrams** (catching 5 mislabeled KB filenames) + **10 full mass-market teardown BOM architectures** to guarantee dense, museum-grade, multi-strata commercial exploded views across every product category:
 - **24-Category Universal Internal Architecture KB & Auditor** ([`assets/universal_product_exploded_architectures.json`](product-ecad-mcad-studio/assets/universal_product_exploded_architectures.json) + [`references/universal-product-exploded-architectures.md`](product-ecad-mcad-studio/references/universal-product-exploded-architectures.md) + [`scripts/exploded_blueprint.py`](product-ecad-mcad-studio/scripts/exploded_blueprint.py) + **24th Experience Card** [`master-complex-exploded-views.md`](product-ecad-mcad-studio/assets/experience_cards/master-complex-exploded-views.md), `311/350` tokens):
@@ -474,10 +490,10 @@ Every script under `product-ecad-mcad-studio/scripts/` supports `--help` and run
 
 | Verification Suite | Status | Coverage |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **151 / 151 PASS** | Open-Spec frontmatter (`v4.0.0`), 103 lines / 22.7 KB, 29 references, 26 JSON schemas/KBs (incl. 24-category v4.0 exploded architectures & v3.4 CMF systems), 61 curated gallery images (`<512 KB`), 24 Cortico `<=350`-token Experience Cards, 10 `<350`-line `model_sources` modules, all 49 scripts `py_compile` & `--help` exit `0` |
-| `python -B dev_tests/test_scripts.py` | **32 / 32 PASS** | `v4.0.0` 24-category exploded KB / `exploded_blueprint.py` / `complex_exploded_kit.py` / `tight_editorial`, `v3.4.0` ISO 60° internal/external threads & Torx T10, `v3.3.0` DFM/VDI/O-ring/EMC CLI, `v3.2.0` Japanese *Bunkaizu*, `v3.1.0` patent CPC sourcing, `v3.0.0` kinematics, `v2.1.0` 6-tier reflectance, `v2.0.0` aesthetics/vessels, live KiCad/PartReel/ambientCG/Poly Haven/`sourcing_hub` |
+| `python -B dev_tests/validate_skill.py` | **153 / 153 PASS** | Open-Spec frontmatter (`v4.1.0`), 103 lines / 22.8 KB, 30 references, 26 JSON schemas/KBs (incl. 24-category v4.0 exploded architectures & v3.4 CMF systems), 61 curated gallery images (`<512 KB`), 25 Cortico `<=350`-token Experience Cards, 10 `<350`-line `model_sources` modules, all 50 scripts `py_compile` & `--help` exit `0` |
+| `python -B dev_tests/test_scripts.py` | **33 / 33 PASS** | `v4.1.0` KeyShot pin-lighting & 4-layer imperfection kit (`photoreal_lookdev_kit.py`), `v4.0.0` 24-category exploded KB / `exploded_blueprint.py` / `complex_exploded_kit.py` / `tight_editorial`, `v3.4.0` ISO 60° internal/external threads & Torx T10, `v3.3.0` DFM/VDI/O-ring/EMC CLI, `v3.2.0` Japanese *Bunkaizu*, `v3.1.0` patent CPC sourcing, `v3.0.0` kinematics, `v2.1.0` 6-tier reflectance, `v2.0.0` aesthetics/vessels, live KiCad/PartReel/ambientCG/Poly Haven/`sourcing_hub` |
 | GitHub Actions CI (`ubuntu-latest`) | **Passing** | Automatically verifies every push & pull request |
-| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v4.0.0` 3-style Master Exploded Views (3/3 PASS: Camera `surgical_pure_white`, Drill `warm_editorial_gradient`, EV Coupe `white_ghost_radial`) + `v3.4.0` Field DAC (3/3 PASS) + `v3.3.0` IP67 Speaker (4/4 + 6-axis PASS) + `v3.2.0` kettle & diffuser (6/6 PASS) + `v3.1.0` ratchet & compass (6/6 PASS) |
+| Blender 5.3.1 Visual QA Verification | **100% PASS (`0` bare boxes, `0` wall clipping)** | `v4.1.0` Photoreal Class-A Exploded Views (R1 `3.4` → R2 `5.5` → R6 `~7.8/10`: Camera `110` meshes, Drill `154` meshes, EV Coupe `177` meshes; `96 spp`) + `v4.0.0` 3-style baselines + `v3.4.0` Field DAC (3/3 PASS) + `v3.3.0` IP67 Speaker (4/4 + 6-axis PASS) + `v3.2.0` kettle & diffuser (6/6 PASS) + `v3.1.0` ratchet & compass (6/6 PASS) |
 
 ---
 

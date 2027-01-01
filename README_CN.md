@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20%E6%A0%87%E5%87%86%E5%BA%93-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20%E5%B7%B2%E5%AE%9E%E6%B5%8B-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v4.0.0](https://img.shields.io/badge/Release-v4.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v4.1.0](https://img.shields.io/badge/Release-v4.1.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v4.0.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
+[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v4.1.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,23 @@
 
 ---
 
-## 💥 `v4.0.0` 全新进化：大师级复杂产品爆炸图引擎 × 三大 AgX 影棚风格 × 24 类大众产品内部架构库
+## 📸 `v4.1.0` 全新进化：KeyShot 黑白针式布光 × 四层表面瑕疵 × 2K 丝印贴图 × Class-A 级造型重构
+
+面向 **真实、材质、瑕疵、光影、造型、配色** 六大维度系统缩窄与商业实拍爆炸图的差距，全面升级为 KeyShot 影棚级渲染管线：
+- **KeyShot 黑白针式布光与四层表面瑕疵引擎**（[`scripts/3d_scripts/photoreal_lookdev_kit.py`](product-ecad-mcad-studio/scripts/3d_scripts/photoreal_lookdev_kit.py) + [`references/photoreal-exploded-lookdev-and-imperfections.md`](product-ecad-mcad-studio/references/photoreal-exploded-lookdev-and-imperfections.md) + **第 25 张经验卡** [`photoreal-imperfections-and-keyshot-lighting.md`](product-ecad-mcad-studio/assets/experience_cards/photoreal-imperfections-and-keyshot-lighting.md)，`305/350` tokens）：
+  - **黑白针式布光影棚**：近黑反射基底 + 相机不可见窄白条灯 + 吸光黑旗负补光挡板 + `Light Path -> Is Camera Ray` 纯白 `#FFFFFF` / 暖灰棕→珍珠白渐变隔离；全程保留零件间真实投影（`visible_shadow=True`）。
+  - **四层物理瑕疵**：缝隙 AO 压暗与粗糙度提升、Cycles `ShaderNodeBevel` 微倒角高光、低频指纹/油膜/模流粗糙度扰动、方向性拉丝/VDI 晒纹/橡胶微孔/Kapton 铜走线凹凸。
+  - **汽车专属材质**：透明熏灰蓝薄层挡风玻璃着色器（`make_automotive_windshield_glass`）与锐化深镀铬菲涅耳鬼影外壳（`make_automotive_ghost_shell`），配合定向 `SUN` 光源在 `KS_Shadow_Catcher` 上形成清晰接触阴影。
+- **三套旗舰 Class-A 重构（Blender 5.3.1 Cycles，`96 spp`，R1 → R6 迭代验收）**：
+  - 修复 R1 区域光过曝（`14.0 -> 2.2`，`-2.67 EV`），迭代解决 R2 暗部与材质对比、厚青色挡风玻璃、平板天窗穿模与 R4/R5 相机中框布尔回归问题；补充斜向三角加强筋、18650 电池正极帽/卷边、MOSFET PCB 承载座、轿跑 A/C 柱、后视镜、钴蓝侧裙、桶椅头枕杆与轮毂 5 颗螺栓（**视觉均值由 `R1 3.4` → `R2 5.5` → `R6 ~7.8/10`**；坦诚说明：纯参数化 `bpy` 造型在超细曲面过渡上仍低于 50 万面原厂 STEP 数模，但材质、光影与结构层次已大幅跃升）。
+
+| `surgical_pure_white`：紧凑数码相机（`110` 网格 / `9` 层） | `warm_editorial_gradient`：无刷锂电钻（`154` 网格 / `8` 层） | `white_ghost_radial`：性能电动轿跑（`177` 网格 / `7` 层） |
+| :---: | :---: | :---: |
+| ![v4.1.0 紧凑数码相机纯白爆炸图](docs/images/v4_1/camera_surgical_white_exploded.png) | ![v4.1.0 无刷电钻暖渐变爆炸图](docs/images/v4_1/drill_warm_gradient_exploded.png) | ![v4.1.0 电动轿跑幽灵外壳爆炸图](docs/images/v4_1/ev_ghost_radial_exploded.png) |
+
+---
+
+## 💥 同步包含 `v4.0.0`：大师级复杂产品爆炸图引擎 × 三大 AgX 影棚风格 × 24 类大众产品内部架构库
 
 基于 **IMA 设计竞赛知识库 25 份逐图核验的产品爆炸图**（识别并纠正 5 处标题错配）与 **10 类大众产品完整拆解 BOM 架构**，固化商业作品集级多层复杂爆炸图标准，确保任意产品拆解都具备强视觉冲击力与真实工程细节：
 - **24 类通用产品内部架构库与审计 CLI**（[`assets/universal_product_exploded_architectures.json`](product-ecad-mcad-studio/assets/universal_product_exploded_architectures.json) + [`references/universal-product-exploded-architectures.md`](product-ecad-mcad-studio/references/universal-product-exploded-architectures.md) + [`scripts/exploded_blueprint.py`](product-ecad-mcad-studio/scripts/exploded_blueprint.py) + **第 24 张经验卡** [`master-complex-exploded-views.md`](product-ecad-mcad-studio/assets/experience_cards/master-complex-exploded-views.md)，`311/350` tokens）：
@@ -474,10 +490,10 @@ P6 可追溯成果交付        原生工程 + STEP + GLB；多视角外观 / �
 
 | 验证套件 | 实测结果 | 覆盖重点 |
 |---|---|---|
-| `python -B dev_tests/validate_skill.py` | **151 / 151 通过** | 开放标准 frontmatter（`v4.0.0`）、103 行 / 22.7 KB、29 份参考文档、26 份 JSON（含 24 类 v4.0 爆炸图架构库与 v3.4 CMF/ISO 螺纹库）、61 张精选图库、24 张 Cortico `≤350 token` 经验卡、10 个 `<350` 行 `model_sources` 模块、49 个脚本 `py_compile` 与 `--help` 退出码 `0` |
-| `python -B dev_tests/test_scripts.py` | **32 / 32 通过** | `v4.0.0` 24 类爆炸图库 / `exploded_blueprint.py` / `complex_exploded_kit.py` / `tight_editorial`、`v3.4.0` ISO 60° 内外螺纹与 Torx T10、`v3.3.0` DFM/VDI/O型圈/EMC CLI、`v3.2.0` 日式分解图、`v3.1.0` 专利 CPC 寻源、`v3.0.0` 机械运动学、`v2.1.0` 6 级反光率、`v2.0.0` 美学/五器物、KiCad/PartReel/ambientCG/Poly Haven/`sourcing_hub` 实网管线 |
+| `python -B dev_tests/validate_skill.py` | **153 / 153 通过** | 开放标准 frontmatter（`v4.1.0`）、103 行 / 22.8 KB、30 份参考文档、26 份 JSON（含 24 类 v4.0 爆炸图架构库与 v3.4 CMF/ISO 螺纹库）、61 张精选图库、25 张 Cortico `≤350 token` 经验卡、10 个 `<350` 行 `model_sources` 模块、50 个脚本 `py_compile` 与 `--help` 退出码 `0` |
+| `python -B dev_tests/test_scripts.py` | **33 / 33 通过** | `v4.1.0` KeyShot 针式布光与四层瑕疵工具包（`photoreal_lookdev_kit.py`）、`v4.0.0` 24 类爆炸图库 / `exploded_blueprint.py` / `complex_exploded_kit.py` / `tight_editorial`、`v3.4.0` ISO 60° 内外螺纹与 Torx T10、`v3.3.0` DFM/VDI/O型圈/EMC CLI、`v3.2.0` 日式分解图、`v3.1.0` 专利 CPC 寻源、`v3.0.0` 机械运动学、`v2.1.0` 6 级反光率、`v2.0.0` 美学/五器物、KiCad/PartReel/ambientCG/Poly Haven/`sourcing_hub` 实网管线 |
 | GitHub Actions CI (`ubuntu-latest`) | **绿色通过** | 每次推送与 PR 自动执行全套校验 |
-| Blender 5.3.1 视觉 QA 实测 | **100% PASS（三大风格 · 复杂分层）** | `v4.0.0` 三大商业风格爆炸图（3/3 PASS：相机纯白、电钻暖渐变、电动轿跑幽灵外壳四轮径向）+ `v3.4.0` Field DAC（3/3 PASS）+ `v3.3.0` IP67 音箱（4/4 + 六向 PASS）+ `v3.2.0` 水壶/香薰灯（6/6 PASS）+ `v3.1.0` 棘轮/圆规（6/6 PASS） |
+| Blender 5.3.1 视觉 QA 实测 | **100% PASS（写实光影 · 复杂分层）** | `v4.1.0` 写实级三大风格爆炸图（R1 `3.4` → R2 `5.5` → R6 `~7.8/10`：相机 `110` 网格、电钻 `154` 网格、电动轿跑 `177` 网格，`96 spp`）+ `v4.0.0` 基线 + `v3.4.0` Field DAC（3/3 PASS）+ `v3.3.0` IP67 音箱（4/4 + 六向 PASS）+ `v3.2.0` 水壶/香薰灯（6/6 PASS）+ `v3.1.0` 棘轮/圆规（6/6 PASS） |
 
 ---
 

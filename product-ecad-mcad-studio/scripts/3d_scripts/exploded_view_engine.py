@@ -581,16 +581,24 @@ def setup_master_exploded_stage(
     hdri_path: Optional[Path] = None,
     exposure: Optional[float] = None,
     floor_z_override: Optional[float] = None,
+    use_keyshot_pins: bool = True,
 ) -> None:
-    """Configure one of the 3 Master Commercial Exploded-View Studio Styles (v4.0.0):
+    """Configure one of the 3 Master Commercial Exploded-View Studio Styles (v4.1.0).
 
-      - 'surgical_pure_white'    : Camera sees pure #FFFFFF (AgX-calibrated Light Path emission);
-                                   glossy/diffuse rays receive high-contrast HDRI + shaped softboxes.
-      - 'warm_editorial_gradient': Diagonal warm taupe-gray (#9E9388) to pearl-white (#EFECE9) cyclorama
-                                   backdrop + sculptural key/rim softboxes (Maxi-Cosi editorial look).
-      - 'white_ghost_radial'     : Pure #FFFFFF camera ray background + Cycles Shadow Catcher floor
-                                   casting soft realistic contact shadows beneath floating assemblies.
+      When `use_keyshot_pins=True` (default), delegates to `photoreal_lookdev_kit.setup_keyshot_pin_lighting_stage`
+      for black-and-white KeyShot reflection ribbons, pitch-black negative-fill baffles, `Is Camera Ray`
+      backdrop isolation, and preserved inter-part depth shadows.
     """
+    if use_keyshot_pins:
+        try:
+            import photoreal_lookdev_kit as _plk  # type: ignore
+            _plk.setup_keyshot_pin_lighting_stage(
+                scene, style=style, center_m=center_m, span_m=span_m,
+                exposure=exposure, floor_z_override=floor_z_override,
+            )
+            return
+        except Exception:
+            pass
     bpy, bmesh, _, Vector = _require_bpy()
     import export_scene
 

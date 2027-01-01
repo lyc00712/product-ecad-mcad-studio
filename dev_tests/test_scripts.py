@@ -820,6 +820,21 @@ def test_textures_and_bridges(tmp: Path) -> List[Dict[str, Any]]:
         "tight_gap_mm": tight["summary"]["intra_gap_mm"],
     })
 
+    # v4.1.0 Photoreal KeyShot Pin-Lighting & 4-Layer Surface Imperfections Kit
+    p_plk = run_script("3d_scripts/photoreal_lookdev_kit.py", ["--self-test"])
+    d_plk = json.loads(p_plk.stdout) if p_plk.returncode == 0 and p_plk.stdout.strip() else {}
+    v41_card = SKILL_DIR / "assets" / "experience_cards" / "photoreal-imperfections-and-keyshot-lighting.md"
+    cases.append({
+        "test": "v41_photoreal_lookdev_and_imperfections",
+        "passed": (
+            p_plk.returncode == 0
+            and d_plk.get("ok") is True
+            and set(d_plk.get("presets") or []) == {"surgical_pure_white", "warm_editorial_gradient", "white_ghost_radial"}
+            and v41_card.is_file()
+        ),
+        "presets": d_plk.get("presets"),
+    })
+
     return cases
 
 

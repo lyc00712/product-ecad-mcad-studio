@@ -503,6 +503,26 @@
       "rawChars": 1028,
       "rawTokens": 311,
       "withinBudget": true
+    },
+    {
+      "id": "photoreal-imperfections-and-keyshot-lighting",
+      "file": "photoreal-imperfections-and-keyshot-lighting.md",
+      "title": "KeyShot Pin-Lighting & 4-Layer Imperfections",
+      "applicableDomains": [
+        "photoreal_lookdev",
+        "keyshot_pin_lighting",
+        "surface_imperfections",
+        "crevice_ao",
+        "bevel_edge_wear",
+        "class_a_cad"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/04_structural_enclosures/oshw_alu_hub_isometric_finish.jpg",
+        "assets/reference_gallery/04_structural_enclosures/oshw_alu_hub_semi_exploded.jpg"
+      ],
+      "rawChars": 1015,
+      "rawTokens": 305,
+      "withinBudget": true
     }
   ]
 }
