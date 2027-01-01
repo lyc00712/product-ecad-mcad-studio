@@ -340,61 +340,36 @@ def add_industrial_drill_shell(
     mat_grip,
     mat_dark,
     mat_steel,
-    barrel_z: float = 92.0,
+    barrel_z: float = 96.0,
 ):
-    """Crisp Festool/Makita industrial clamshell: faceted upper shoulder crease, 2-speed top selector
-    slot, curved trigger-guard arch, 7-groove ribbed TPE grip, 5 exterior countersunk screw wells,
-    flush recessed cooling exhaust louvers & stamped steel belt hook."""
+    """Smooth Class-A Festool/Makita industrial clamshell matching v5.1 R3 flared-shoe contour
+    (zero exterior pierce-throughs, flush mid-barrel louvers, open curved trigger-guard loop)."""
     import class_a_surfacing_kit as cask  # type: ignore
-    _, bmesh, Matrix, _ = _require_bpy()
-    # Base continuous ergonomic loft shell
+    _, bmesh, _, _ = _require_bpy()
     parts = cask.make_sculpted_drill_clamshell(name, x_off_mm, open_sign, col, mat_shell, mat_grip, barrel_z=barrel_z)
-    # Remove old flat louver object and replace with flush framed dark louver recess inside barrel side
-    for obj in list(parts):
-        if obj.name.endswith("_VentLouvers"):
-            col.objects.unlink(obj)
-            parts.remove(obj)
 
-    # 1. Subtle integrated top shoulder trim line (recessed cleanly — zero blocky dark upper-front ridge!)
-    bm_sh = bmesh.new()
-    cask._add_box_bm(bm_sh, x_off_mm - open_sign * 10.5, 4.0, barrel_z + 20.5, 2.2, 40.0, 1.4)
-    parts.append(cask._finish_mesh(f"{name}_ShoulderCrease", bm_sh, col, mat_dark, smooth=False))
-
-    # 2. 7 flush low-profile tactile TPE grip bands wrapping smoothly inside handle contour (NO outward spikes!)
-    bm_gr = bmesh.new()
-    for gi in range(7):
-        gz = barrel_z - 42.0 - gi * 6.5
-        gy = 24.0 + gi * 1.2
-        cask._add_box_bm(bm_gr, x_off_mm - open_sign * 11.4, gy, gz, 1.0, 11.0, 1.3, rot_mat=Matrix.Rotation(0.18, 3, "X"))
-    parts.append(cask._finish_mesh(f"{name}_GripGrooves", bm_gr, col, mat_grip, smooth=False))
-
-    # 3. 5 flush seated exterior screw-head rings tucked INSIDE shell flank (NO protruding pegs!)
-    bm_sw = bmesh.new()
-    for by, bz in ((-28.0, barrel_z + 11.0), (24.0, barrel_z + 11.0), (24.0, barrel_z - 11.0), (21.0, 18.0), (26.0, -5.0)):
-        cask._add_cyl_bm(bm_sw, x_off_mm - open_sign * 13.8, by, bz, 1.9, 1.8, 1.0, segs=14, axis="X")
-    parts.append(cask._finish_mesh(f"{name}_ScrewWells", bm_sw, col, mat_dark, smooth=True))
-
-    # 4. Flush recessed cooling louver frame centered cleanly on barrel wall (ZERO rear overhang!)
+    # Flush cooling louver slots hugged neatly onto mid-barrel flat flank
     bm_lv = bmesh.new()
     for vi in range(4):
-        cask._add_box_bm(bm_lv, x_off_mm - open_sign * 14.0, -2.0 + vi * 4.4, barrel_z + 2.0, 0.8, 1.5, 13.0)
+        cask._add_box_bm(bm_lv, x_off_mm - open_sign * 29.8, -6.0 + vi * 4.5, barrel_z + 1.0, 0.6, 1.5, 11.0)
     parts.append(cask._finish_mesh(f"{name}_FlushLouvers", bm_lv, col, mat_dark, smooth=False))
 
-    # 5. Curved ergonomic front trigger-guard arch sweeping from barrel underside to grip front
-    bm_tg = bmesh.new()
-    cask._swept_tube_bm(
-        bm_tg,
-        [(x_off_mm - open_sign * 5.5, -24.0, barrel_z - 22.0), (x_off_mm - open_sign * 5.5, -26.0, barrel_z - 40.0), (x_off_mm - open_sign * 5.5, -13.0, barrel_z - 49.0), (x_off_mm - open_sign * 5.5, -4.0, barrel_z - 49.0)],
-        radius_mm=2.0, segs=10, subdiv=6,
-    )
-    parts.append(cask._finish_mesh(f"{name}_TriggerGuard", bm_tg, col, mat_shell, smooth=True))
+    # Single centered closed curved trigger-guard arch framing Trigger_Shoe cleanly (zero vertical tangent singularity!)
+    if open_sign > 0:
+        bm_tg = bmesh.new()
+        cask._swept_tube_bm(
+            bm_tg,
+            [(x_off_mm, -32.0, barrel_z - 25.0), (x_off_mm, -35.5, 48.0), (x_off_mm, -30.0, 22.0), (x_off_mm, -10.0, 22.0)],
+            radius_mm=3.2, segs=12, subdiv=6,
+        )
+        parts.append(cask._finish_mesh(f"{name}_TriggerGuard", bm_tg, col, mat_shell, smooth=True))
 
-    # 6. Compact flush-mounted stainless belt-hook clip tucked cleanly on outer boot flank
+    # Compact flush-mounted stainless belt-hook clip tucked cleanly on flared shoe flank
     if open_sign > 0:
         bm_bh = bmesh.new()
-        cask._add_box_bm(bm_bh, x_off_mm - 16.5, -4.0, -2.0, 1.2, 8.0, 16.0)
-        cask._add_box_bm(bm_bh, x_off_mm - 18.2, -4.0, 5.2, 3.8, 8.0, 1.2)
-        cask._add_box_bm(bm_bh, x_off_mm - 19.6, -4.0, -4.5, 1.2, 7.2, 20.0)
+        cask._add_box_bm(bm_bh, x_off_mm - 34.5, 4.0, -8.0, 1.4, 8.0, 14.0)
+        cask._add_box_bm(bm_bh, x_off_mm - 36.5, 4.0, -1.5, 4.2, 8.0, 1.2)
+        cask._add_box_bm(bm_bh, x_off_mm - 38.0, 4.0, -10.5, 1.2, 7.2, 18.0)
         parts.append(cask._finish_mesh(f"{name}_BeltClip", bm_bh, col, mat_steel, smooth=False))
     return parts
 
@@ -408,72 +383,76 @@ def add_molded_5cell_battery_cradle(
     mat_nickel,
     mat_dark,
     mat_kapton=None,
+    cy_mm: float = 0.0,
 ):
     """Real Makita/DeWalt-style molded 5-cell cylindrical holder holding 5 18650 cells + H-shaped
-    spot-welded nickel collector tabs + top Kapton insulation strip."""
+    spot-welded nickel collector tabs + top Kapton insulation strip. Outer AABB:
+    x in [-34, +34], y in [cy_mm-49, cy_mm+49], z in [cz_mm-11.2, cz_mm+11.4]."""
     import class_a_surfacing_kit as cask  # type: ignore
     _, bmesh, _, _ = _require_bpy()
     parts: List[Any] = []
     bm_h = bmesh.new()
-    for sx in (-29.0, 29.0):
+    for sx in (-28.5, 28.5):
         for i in range(5):
-            cy = -40.0 + i * 20.0
-            _hollow_ring_bm(bm_h, sx, cy, cz_mm, 9.4, 10.8, 7.6, segs=24, axis="X")
-    # Longitudinal molded web joining all 5 cell saddles cleanly
-    for sx in (-29.0, 29.0):
-        cask._add_box_bm(bm_h, sx, 0.0, cz_mm + 9.8, 7.6, 98.0, 2.2)
-        cask._add_box_bm(bm_h, sx, 0.0, cz_mm - 9.8, 7.6, 98.0, 2.2)
+            cy = cy_mm - 38.0 + i * 19.0
+            _hollow_ring_bm(bm_h, sx, cy, cz_mm, 9.3, 10.6, 7.2, segs=24, axis="X")
+    for sx in (-28.5, 28.5):
+        cask._add_box_bm(bm_h, sx, cy_mm, cz_mm + 9.6, 7.2, 95.0, 2.0)
+        cask._add_box_bm(bm_h, sx, cy_mm, cz_mm - 9.6, 7.2, 95.0, 2.0)
     parts.append(cask._finish_mesh(f"{name}_CellHolder", bm_h, col, mat_holder, smooth=True, edge_split_deg=34.0))
 
     for i in range(5):
-        cy = -40.0 + i * 20.0
+        cy = cy_mm - 38.0 + i * 19.0
         bm_c = bmesh.new()
-        cask._add_cyl_bm(bm_c, 0.0, cy, cz_mm, 9.1, 9.1, 64.5, segs=28, axis="X")
+        cask._add_cyl_bm(bm_c, 0.0, cy, cz_mm, 9.0, 9.0, 64.0, segs=28, axis="X")
         parts.append(cask._finish_mesh(f"{name}_Cell_{i}", bm_c, col, mat_cell, smooth=True))
         bm_p = bmesh.new()
-        cask._add_cyl_bm(bm_p, 32.6, cy, cz_mm, 4.6, 4.6, 1.5, segs=18, axis="X")
+        cask._add_cyl_bm(bm_p, 32.3, cy, cz_mm, 4.5, 4.5, 1.4, segs=18, axis="X")
         parts.append(cask._finish_mesh(f"{name}_Cap_{i}", bm_p, col, mat_nickel, smooth=True))
         bm_cr = bmesh.new()
-        cask._add_cyl_bm(bm_cr, -31.8, cy, cz_mm, 9.25, 9.25, 2.1, segs=22, axis="X")
+        cask._add_cyl_bm(bm_cr, -31.5, cy, cz_mm, 9.15, 9.15, 2.0, segs=22, axis="X")
         parts.append(cask._finish_mesh(f"{name}_Crimp_{i}", bm_cr, col, mat_dark, smooth=True))
 
-    # Spot-welded H-shaped nickel collector busbars spanning end terminals
     bm_n = bmesh.new()
-    for sx in (-33.5, 33.5):
-        cask._add_box_bm(bm_n, sx, 0.0, cz_mm, 0.85, 88.0, 4.6)
+    for sx in (-33.0, 33.0):
+        cask._add_box_bm(bm_n, sx, cy_mm, cz_mm, 0.85, 84.0, 4.6)
         for i in range(5):
-            cask._add_box_bm(bm_n, sx, -40.0 + i * 20.0, cz_mm, 0.95, 7.2, 12.2)
+            cask._add_box_bm(bm_n, sx, cy_mm - 38.0 + i * 19.0, cz_mm, 0.95, 7.0, 12.0)
     parts.append(cask._finish_mesh(f"{name}_NickelBusbars", bm_n, col, mat_nickel, smooth=False))
 
     if mat_kapton is not None:
         bm_k = bmesh.new()
-        cask._add_box_bm(bm_k, 0.0, 0.0, cz_mm + 11.1, 46.0, 86.0, 0.25)
+        cask._add_box_bm(bm_k, 0.0, cy_mm, cz_mm + 10.9, 46.0, 82.0, 0.25)
         parts.append(cask._finish_mesh(f"{name}_KaptonInsulator", bm_k, col, mat_kapton, smooth=False))
     return parts
 
 
-def add_automotive_front_bumper_headlamps_and_steering(col, mats):
+def add_automotive_front_bumper_headlamps_and_steering(col, mats, return_groups: bool = False, rad_y_mm: float = -2560.0):
     """Curved wrap-around front bumper fascia, twin LED projector headlamps w/ DRLs, radiator end-tanks
-    w/ upper/lower coolant hoses & aluminum steering rack w/ corrugated boots & tie rods."""
+    w/ upper/lower coolant hoses & aluminum steering rack w/ corrugated boots & tie rods.
+    When `return_groups=True`, returns dict {'bumper': [...], 'headlamps': [...], 'radiator_tanks': [...], 'steering': [...]}."""
     import class_a_surfacing_kit as cask  # type: ignore
     _, bmesh, Matrix, _ = _require_bpy()
-    parts: List[Any] = []
+    bumper_parts: List[Any] = []
+    headlamp_parts: List[Any] = []
+    rad_parts: List[Any] = []
+    steer_parts: List[Any] = []
 
     # 1. Full-width curved wrap-around U-bumper fascia hugging front coupe corners cleanly!
     bm_fb = bmesh.new()
     pts_u = []
     for i in range(17):
-        t = (i / 16.0) * 2.0 - 1.0  # -1..+1
+        t = (i / 16.0) * 2.0 - 1.0
         px = t * 885.0
-        py = -2190.0 + 360.0 * (t * t)
+        py = -2165.0 + 345.0 * (t * t)
         pts_u.append((px, py))
     rings = []
     for px, py in pts_u:
         rings.append([
-            bm_fb.verts.new((px * MM, (py - 22.0) * MM, 175.0 * MM)),
-            bm_fb.verts.new((px * MM, (py - 60.0) * MM, 280.0 * MM)),
-            bm_fb.verts.new((px * MM, (py - 36.0) * MM, 465.0 * MM)),
-            bm_fb.verts.new((px * MM, (py + 120.0) * MM, 465.0 * MM)),
+            bm_fb.verts.new((px * MM, (py - 20.0) * MM, 175.0 * MM)),
+            bm_fb.verts.new((px * MM, (py - 56.0) * MM, 290.0 * MM)),
+            bm_fb.verts.new((px * MM, (py - 28.0) * MM, 535.0 * MM)),
+            bm_fb.verts.new((px * MM, (py + 120.0) * MM, 535.0 * MM)),
             bm_fb.verts.new((px * MM, (py + 135.0) * MM, 185.0 * MM)),
         ])
     for i in range(len(rings) - 1):
@@ -482,58 +461,59 @@ def add_automotive_front_bumper_headlamps_and_steering(col, mats):
             bm_fb.faces.new((rings[i][k], rings[i + 1][k], rings[i + 1][kn], rings[i][kn]))
     bm_fb.faces.new(tuple(reversed(rings[0])))
     bm_fb.faces.new(tuple(rings[-1]))
-    parts.append(cask._finish_mesh("Front_AeroBumper_Wrap", bm_fb, col, mats["blue_roof"], smooth=True))
+    bumper_parts.append(cask._finish_mesh("Front_AeroBumper_Wrap", bm_fb, col, mats["blue_roof"], smooth=True))
 
-    # Curved dark lower aero splitter lip following bumper contour
     bm_sp = bmesh.new()
-    cask._swept_tube_bm(bm_sp, [(px, py - 42.0, 172.0) for px, py in pts_u], radius_mm=24.0, segs=10, subdiv=3)
-    parts.append(cask._finish_mesh("Front_AeroSplitter_Curved", bm_sp, col, mats["dark_core"], smooth=True))
+    cask._swept_tube_bm(bm_sp, [(px, py - 38.0, 172.0) for px, py in pts_u], radius_mm=22.0, segs=10, subdiv=3)
+    bumper_parts.append(cask._finish_mesh("Front_AeroSplitter_Curved", bm_sp, col, mats["dark_core"], smooth=True))
 
-    # 2. Twin prominent clear-lens LED projector headlamps w/ chrome barrels + bright DRL light blades!
+    # 2. Twin clear-lens LED projector headlamps tucked cleanly inside front fender pockets
     drl_mat = mats.get("drl_white", mats["alloy"])
     for sx in (-1.0, 1.0):
-        hx, hy, hz = sx * 615.0, -2105.0, 645.0
+        hx, hy, hz = sx * 545.0, -1910.0, 585.0
         bm_h = bmesh.new()
-        cask._add_box_bm(bm_h, 0.0, 0.0, 0.0, 345.0, 175.0, 118.0, rot_mat=Matrix.Rotation(sx * -0.26, 3, "Z"))
-        bmesh.ops.bevel(bm_h, geom=list(bm_h.edges), offset=22.0 * MM, segments=3, affect="EDGES", clamp_overlap=True)
+        cask._add_box_bm(bm_h, 0.0, 0.0, 0.0, 270.0, 140.0, 96.0, rot_mat=Matrix.Rotation(sx * -0.28, 3, "Z"))
+        bmesh.ops.bevel(bm_h, geom=list(bm_h.edges), offset=18.0 * MM, segments=3, affect="EDGES", clamp_overlap=True)
         bmesh.ops.translate(bm_h, vec=(hx * MM, hy * MM, hz * MM), verts=bm_h.verts)
-        parts.append(cask._finish_mesh(f"Headlamp_Housing_{sx:+.0f}", bm_h, col, mats["dark_core"], smooth=True))
+        headlamp_parts.append(cask._finish_mesh(f"Headlamp_Housing_{sx:+.0f}", bm_h, col, mats["dark_core"], smooth=True))
         bm_pr = bmesh.new()
-        for ox in (-68.0, 64.0):
-            cask._add_cyl_bm(bm_pr, hx + ox, hy - 74.0, hz + 8.0, 42.0, 32.0, 56.0, segs=22, axis="Y")
-        parts.append(cask._finish_mesh(f"Headlamp_Projectors_{sx:+.0f}", bm_pr, col, mats["alloy"], smooth=True))
+        for ox in (-54.0, 50.0):
+            cask._add_cyl_bm(bm_pr, hx + ox, hy - 56.0, hz + 6.0, 34.0, 26.0, 42.0, segs=22, axis="Y")
+        headlamp_parts.append(cask._finish_mesh(f"Headlamp_Projectors_{sx:+.0f}", bm_pr, col, mats["alloy"], smooth=True))
         bm_dr = bmesh.new()
-        cask._add_box_bm(bm_dr, hx, hy - 96.0, hz - 38.0, 290.0, 22.0, 18.0, rot_mat=Matrix.Rotation(sx * -0.26, 3, "Z"))
-        parts.append(cask._finish_mesh(f"Headlamp_DRL_{sx:+.0f}", bm_dr, col, drl_mat, smooth=False))
+        cask._add_box_bm(bm_dr, hx, hy - 74.0, hz - 30.0, 230.0, 18.0, 14.0, rot_mat=Matrix.Rotation(sx * -0.28, 3, "Z"))
+        headlamp_parts.append(cask._finish_mesh(f"Headlamp_DRL_{sx:+.0f}", bm_dr, col, drl_mat, smooth=False))
 
-    # 3. Radiator upper/lower end tanks + swept rubber hoses linking straight into engine bay
+    # 3. Radiator upper/lower end tanks + compact swept coolant hoses attached to rad_y_mm
     for tz in (175.0, 705.0):
         bm_tk = bmesh.new()
-        cask._add_box_bm(bm_tk, 0.0, -2560.0, tz, 910.0, 110.0, 48.0)
+        cask._add_box_bm(bm_tk, 0.0, rad_y_mm, tz, 900.0, 100.0, 46.0)
         bmesh.ops.bevel(bm_tk, geom=list(bm_tk.edges), offset=12.0 * MM, segments=2, affect="EDGES", clamp_overlap=True)
-        parts.append(cask._finish_mesh(f"Rad_EndTank_{tz:.0f}", bm_tk, col, mats["cast_dark"], smooth=True))
+        rad_parts.append(cask._finish_mesh(f"Rad_EndTank_{tz:.0f}", bm_tk, col, mats["cast_dark"], smooth=True))
     for sx, z_start in ((-360.0, 665.0), (360.0, 240.0)):
         bm_hs = bmesh.new()
         cask._swept_tube_bm(
             bm_hs,
-            [(sx, -2510.0, z_start), (sx * 1.04, -2200.0, z_start + (30 if z_start < 400 else -50)), (sx * 0.85, -1880.0, 500.0), (sx * 0.72, -1620.0, 480.0)],
-            radius_mm=24.0, segs=12, subdiv=6,
+            [(sx, rad_y_mm + 45.0, z_start), (sx * 1.02, rad_y_mm + 160.0, z_start + (25 if z_start < 400 else -40)), (sx * 0.85, rad_y_mm + 275.0, 500.0), (sx * 0.72, -1620.0 if rad_y_mm > -2100.0 else rad_y_mm + 340.0, 480.0)],
+            radius_mm=22.0, segs=12, subdiv=6,
         )
-        parts.append(cask._finish_mesh(f"Rad_CoolantHose_{sx:+.0f}", bm_hs, col, mats["dark_core"], smooth=True))
+        rad_parts.append(cask._finish_mesh(f"Rad_CoolantHose_{sx:+.0f}", bm_hs, col, mats["dark_core"], smooth=True))
 
-    # 4. Aluminum steering rack + corrugated rubber boots + steel tie rods to front uprights!
+    # 4. Aluminum steering rack + corrugated rubber boots + steel tie rods to front uprights
     bm_sr = bmesh.new()
     cask._add_cyl_bm(bm_sr, 0.0, -1240.0, 320.0, 28.0, 28.0, 960.0, segs=20, axis="X")
-    parts.append(cask._finish_mesh("Steering_RackHousing", bm_sr, col, mats["alloy"], smooth=True))
+    steer_parts.append(cask._finish_mesh("Steering_RackHousing", bm_sr, col, mats["alloy"], smooth=True))
     for sx in (-1.0, 1.0):
         bm_bt = bmesh.new()
         for bi in range(4):
             cask._add_cyl_bm(bm_bt, sx * (495.0 + bi * 22.0), -1240.0, 320.0, 34.0 if bi % 2 == 0 else 22.0, 22.0 if bi % 2 == 0 else 34.0, 22.0, segs=16, axis="X")
-        parts.append(cask._finish_mesh(f"Steering_Boot_{sx:+.0f}", bm_bt, col, mats["dark_core"], smooth=True))
+        steer_parts.append(cask._finish_mesh(f"Steering_Boot_{sx:+.0f}", bm_bt, col, mats["dark_core"], smooth=True))
         bm_tr = bmesh.new()
         cask._add_cyl_bm(bm_tr, sx * 685.0, -1240.0, 320.0, 12.0, 12.0, 240.0, segs=12, axis="X")
-        parts.append(cask._finish_mesh(f"Steering_TieRod_{sx:+.0f}", bm_tr, col, mats["rotor"], smooth=True))
-    return parts
+        steer_parts.append(cask._finish_mesh(f"Steering_TieRod_{sx:+.0f}", bm_tr, col, mats["rotor"], smooth=True))
+    if return_groups:
+        return {"bumper": bumper_parts, "headlamps": headlamp_parts, "radiator_tanks": rad_parts, "steering": steer_parts}
+    return bumper_parts + headlamp_parts + rad_parts + steer_parts
 
 
 def add_automotive_oem_cockpit(col, mats):
@@ -603,12 +583,12 @@ def add_automotive_oem_cockpit(col, mats):
     return parts
 
 
-def add_ventilated_brake_assembly(prefix: str, hx, hy, hz, ssign: float, col, mats):
+def add_ventilated_brake_assembly(prefix: str, hx, hy, hz, ssign: float, col, mats, rotor_x_offset_mm: float = 215.0):
     """Dual-disc ventilated cross-drilled/slotted brake rotor w/ 20 internal radial cooling vanes
     + multi-piston crimson Brembo caliper w/ metallic bridge bolts."""
     import class_a_surfacing_kit as cask  # type: ignore
     _, bmesh, Matrix, _ = _require_bpy()
-    rx = hx + ssign * 215.0
+    rx = hx + ssign * rotor_x_offset_mm
     out: List[Any] = []
     bm_r = bmesh.new()
     _hollow_ring_bm(bm_r, rx - ssign * 10.5, hy, hz, 74.0, 188.0, 8.5, segs=56, axis="X")

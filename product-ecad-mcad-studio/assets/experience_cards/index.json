@@ -543,6 +543,25 @@
       "rawChars": 973,
       "rawTokens": 292,
       "withinBudget": true
+    },
+    {
+      "id": "assemble-first-t0-to-exploded",
+      "file": "assemble-first-t0-to-exploded.md",
+      "title": "Assemble-First (t=0) Containment Gate -> Exploded View",
+      "applicableDomains": [
+        "assemble_first",
+        "containment_gate",
+        "mating_footprint",
+        "pivot_explosion",
+        "reassembly_proof"
+      ],
+      "galleryRefs": [
+        "assets/reference_gallery/04_structural_enclosures/oshw_alu_hub_semi_exploded.jpg",
+        "assets/reference_gallery/07_oshwhub_design_drawings/oshw_cad_extruded_enclosure_3d.jpg"
+      ],
+      "rawChars": 1066,
+      "rawTokens": 320,
+      "withinBudget": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate product-ecad-mcad-studio (v5.0.0) against the Agent Skills Open Specification."""
+"""Validate product-ecad-mcad-studio (v5.1.0) against the Agent Skills Open Specification."""
 
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ def run_validation() -> int:
 
     desc = str(fm.get("description", ""))
     record("description_length_valid", 1 <= len(desc) <= 1024, f"len={len(desc)} (limit 1..1024)")
-    record("version_5_0_0", str((fm.get("metadata") or {}).get("version")) == "5.0.0", f"metadata={fm.get('metadata')}")
+    record("version_5_1_0", str((fm.get("metadata") or {}).get("version")) == "5.1.0", f"metadata={fm.get('metadata')}")
 
     # 3. Check 31 reference files present
     refs = sorted((SKILL_DIR / "references").glob("*.md"))
@@ -121,7 +121,7 @@ def run_validation() -> int:
             toks = int(math.ceil(cjk * 0.6 + (len(txt) - cjk) * 0.3))
             if toks > 350:
                 over_budget.append(f"{card['file']}:{toks}>350")
-        record("cortico_experience_cards_le_350_tokens", len(ec_idx.get("cards", [])) >= 26 and not over_budget, f"cards={len(ec_idx.get('cards', []))}, over={over_budget}")
+        record("cortico_experience_cards_le_350_tokens", len(ec_idx.get("cards", [])) >= 27 and not over_budget, f"cards={len(ec_idx.get('cards', []))}, over={over_budget}")
     else:
         record("cortico_experience_cards_le_350_tokens", False, "missing experience_cards/index.json")
 

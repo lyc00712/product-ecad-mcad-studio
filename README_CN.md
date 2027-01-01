@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20%E6%A0%87%E5%87%86%E5%BA%93-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20%E5%B7%B2%E5%AE%9E%E6%B5%8B-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v5.0.0](https://img.shields.io/badge/Release-v5.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v5.1.0](https://img.shields.io/badge/Release-v5.1.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v5.0.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
+[English](README.md) | **简体中文** · [📦 安装包下载与快速安装 (`v5.1.0`)](#-安装包下载与快速安装) · [安装文档](INSTALL.md) · [实测验证报告](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,26 @@
 
 ---
 
-## 🏭 `v5.0.0` 全新进化：工业级 OEM 产品拆解架构（7 大强制写实工程层）
+## 🔒 `v5.1.0` 重大升级：强制「先整体装配校验（`t = 0`）→ 再程序化拆分爆炸（`t = 0 → t = 1`）」
+
+彻底根除“直接在爆炸坐标硬编码零件”导致的物理尺寸穿帮问题（例如旧版电钻 `72×106 mm` 大电池包与 `50×68 mm` 托架根本无法装进 `43×76 mm` 握把底座）。从 `v5.1.0` 起，全技能强制执行 **先建完整闭合实体 → 自动通过 `t = 0` 包容性与配合门禁（`0 errors`）→ 渲染装配证明图 → 仅用 `Empty` 枢轴纯平移爆炸 → 渲染爆炸图** 的闭环契约：
+- **纯 Python `t = 0` 包容性与配合门禁**（[`exploded_view_engine.py`](product-ecad-mcad-studio/scripts/3d_scripts/exploded_view_engine.py)）：
+  - `verify_assembled_t0_containment`：三轴腔体越界检查（`enclosure_overflow`）、插接底面配合检查（`mating_footprint_mismatch`）与内部禁碰检查（`internal_collision`）；`--self-test` 实测精准拦截旧版异常电钻（`5` 项错误），放行扩口电池座新版电钻（`0` 错误）。
+  - `extract_blender_subassembly_aabbs_mm`、`create_subassembly_pivots`、`set_explosion_factor(..., t=0.0 -> 1.0)`：**零缩放、零偷换网格**，确保每个拆散零件在数学上都能严丝合缝装回 `t = 0` 完整整机。
+- **第 27 张 Cortico 经验卡**（[`assemble-first-t0-to-exploded.md`](product-ecad-mcad-studio/assets/experience_cards/assemble-first-t0-to-exploded.md)，`320/350` tokens）、强化 `SKILL.md` 核心红线 #2（`23,315` B），并全面重构 3 套旗舰验证脚本：
+  - **无刷锂电钻（`174` 网格 / `0` 错误）**：握把底部平滑扩口成 `76×108 mm` 电池鞋与全封闭 5 节 18V 电池包 `1:1` 吻合；`Subsurf(PRESERVE_CORNERS)` 先于 `Solidify` 合缝至 `0.4 mm` 细线；尾盖内收、开放式扳机护弓平滑绕行、`t = 1` 清晰暴露铝制 MOSFET 散热鳍片。
+  - **紧凑数码相机（`0` 错误）**：闭合 `94×56×26 mm` 拉丝银前后壳；**零布尔 64-quad 径向桥接前面板**（彻底告别布尔 n-gon 穿帮，清晰圆孔露出镀膜镜片 + 锐利 `KAIRO / Optik-Tessar` UV 印刷 + 镀铬框闪光灯/取景器）；电池独居左侧仓位；`Mode_Dial_*` 全部子件绑定后壳同步爆炸。
+  - **性能电动轿跑（`239` 网格 / `0` 错误）**：布尔前先闭合底面/首尾成水密流形并清理轮眉内桶面；钴蓝车顶严密落座 A/B/C 柱；**前舱重构为纯电双同轴驱动电机 + 减速箱 + 鳍片 SiC 逆变器 + 800V 橙色高压线束**；前杠/大灯/水箱严格按真实拆卸顺序爆炸（`front_bumper -760` → `headlamps -480` → `radiator -320`）。
+
+| 产品 | 整机装配物理验证图（`t = 0`，`0` 包容/干涉错误） | 程序化枢轴爆炸图（`t = 1`，同一网格纯平移） |
+| :--- | :---: | :---: |
+| **无刷锂电钻**（`warm_editorial_gradient`） | ![v5.1.0 电钻装配验证图 t=0](docs/images/v5_1/drill_assembled_t0.png) | ![v5.1.0 电钻爆炸图 t=1](docs/images/v5_1/drill_warm_gradient_exploded.png) |
+| **紧凑数码相机**（`surgical_pure_white`） | ![v5.1.0 相机装配验证图 t=0](docs/images/v5_1/camera_assembled_t0.png) | ![v5.1.0 相机爆炸图 t=1](docs/images/v5_1/camera_surgical_white_exploded.png) |
+| **性能电动轿跑**（`white_ghost_radial`） | ![v5.1.0 电动轿跑装配验证图 t=0](docs/images/v5_1/ev_assembled_t0.png) | ![v5.1.0 电动轿跑爆炸图 t=1](docs/images/v5_1/ev_ghost_radial_exploded.png) |
+
+---
+
+## 🏭 同步包含 `v5.0.0`：工业级 OEM 产品拆解架构（7 大强制写实工程层）
 
 将三套旗舰爆炸图从“高质量概念 CG”进一步推进到 **OEM 工业级拆解标准**（**视觉均值跃升：`v4.1-R1 3.4` → `v4.1-R6 7.8` → `v4.2 8.5` → `v5.0 ~8.8/10`**）：
 - **工业级 OEM 拆解工具包**（[`scripts/3d_scripts/industrial_cad_kit.py`](product-ecad-mcad-studio/scripts/3d_scripts/industrial_cad_kit.py) + [`references/industrial-grade-disassembly-standards.md`](product-ecad-mcad-studio/references/industrial-grade-disassembly-standards.md) + **第 26 张经验卡** [`industrial-grade-exploded-cad.md`](product-ecad-mcad-studio/assets/experience_cards/industrial-grade-exploded-cad.md)，`292/350` tokens）：

@@ -160,6 +160,132 @@ def compute_collision_free_offsets(
 
 
 # ---------------------------------------------------------------------------
+# v5.1.0 Assemble-First (t = 0) Physical Containment & Mating Gate (Pure Python)
+# ---------------------------------------------------------------------------
+
+def verify_assembled_t0_containment(
+    enclosure_zones: Dict[str, Dict[str, Sequence[float]]],
+    parts_aabb: Sequence[Dict[str, Any]],
+    disallowed_overlaps: Optional[Sequence[Tuple[str, str]]] = None,
+    tolerance_mm: float = 0.5,
+) -> Dict[str, Any]:
+    """Verify at t = 0 (assembled state) that every internal part fits strictly inside its
+    declared enclosure cavity, every mating part matches its partner footprint, and zero
+    disallowed internal collisions occur. Runs in pure Python with zero bpy dependency."""
+    axes = ("X", "Y", "Z")
+    errors: List[Dict[str, Any]] = []
+    margins: Dict[str, Dict[str, float]] = {}
+
+    parts_by_id: Dict[str, Dict[str, Any]] = {}
+    for p in parts_aabb:
+        pid = str(p["id"])
+        parts_by_id[pid] = {
+            "min_mm": [float(v) for v in p["min_mm"]],
+            "max_mm": [float(v) for v in p["max_mm"]],
+            "zone": p.get("zone"),
+            "mating_partner": p.get("mating_partner"),
+            "mating_axes": tuple(int(a) for a in p.get("mating_axes", (0, 1))),
+            "max_footprint_mismatch_mm": float(p.get("max_footprint_mismatch_mm", 4.0)),
+        }
+
+    # 1. Strict 3-axis enclosure cavity containment
+    for pid, pinfo in parts_by_id.items():
+        zname = pinfo["zone"]
+        if not zname:
+            continue
+        if zname not in enclosure_zones:
+            errors.append({"type": "unknown_zone", "part": pid, "zone": zname})
+            continue
+        zmin = [float(v) for v in enclosure_zones[zname]["min_mm"]]
+        zmax = [float(v) for v in enclosure_zones[zname]["max_mm"]]
+        pmin, pmax = pinfo["min_mm"], pinfo["max_mm"]
+        p_margins: Dict[str, float] = {}
+        for i, ax in enumerate(axes):
+            lo_gap = pmin[i] - zmin[i]
+            hi_gap = zmax[i] - pmax[i]
+            p_margins[f"{ax}_min"] = round(lo_gap, 2)
+            p_margins[f"{ax}_max"] = round(hi_gap, 2)
+            if lo_gap < -tolerance_mm:
+                errors.append({
+                    "type": "enclosure_overflow",
+                    "part": pid,
+                    "zone": zname,
+                    "axis": f"-{ax}",
+                    "overflow_mm": round(-lo_gap, 2),
+                })
+            if hi_gap < -tolerance_mm:
+                errors.append({
+                    "type": "enclosure_overflow",
+                    "part": pid,
+                    "zone": zname,
+                    "axis": f"+{ax}",
+                    "overflow_mm": round(-hi_gap, 2),
+                })
+        margins[pid] = p_margins
+
+    # 2. Mating footprint alignment (e.g., slide-on battery pack vs flared battery shoe)
+    for pid, pinfo in parts_by_id.items():
+        partner_id = pinfo["mating_partner"]
+        if not partner_id:
+            continue
+        if partner_id in enclosure_zones:
+            ref = enclosure_zones[partner_id]
+        elif partner_id in parts_by_id:
+            ref = parts_by_id[partner_id]
+        else:
+            errors.append({"type": "unknown_mating_partner", "part": pid, "partner": partner_id})
+            continue
+        rmin = [float(v) for v in ref["min_mm"]]
+        rmax = [float(v) for v in ref["max_mm"]]
+        pmin, pmax = pinfo["min_mm"], pinfo["max_mm"]
+        max_mm = pinfo["max_footprint_mismatch_mm"]
+        for i in pinfo["mating_axes"]:
+            ax = axes[i]
+            lo_diff = abs(pmin[i] - rmin[i])
+            hi_diff = abs(pmax[i] - rmax[i])
+            span_diff = abs((pmax[i] - pmin[i]) - (rmax[i] - rmin[i]))
+            worst = max(lo_diff, hi_diff, span_diff)
+            if worst > max_mm + tolerance_mm:
+                errors.append({
+                    "type": "mating_footprint_mismatch",
+                    "part": pid,
+                    "partner": partner_id,
+                    "axis": ax,
+                    "mismatch_mm": round(worst, 2),
+                    "allowed_mm": round(max_mm, 2),
+                })
+
+    # 3. Disallowed pairwise internal collisions
+    pairs = list(disallowed_overlaps or [])
+    for id_a, id_b in pairs:
+        if id_a not in parts_by_id or id_b not in parts_by_id:
+            continue
+        amin, amax = parts_by_id[id_a]["min_mm"], parts_by_id[id_a]["max_mm"]
+        bmin, bmax = parts_by_id[id_b]["min_mm"], parts_by_id[id_b]["max_mm"]
+        ox = min(amax[0], bmax[0]) - max(amin[0], bmin[0])
+        oy = min(amax[1], bmax[1]) - max(amin[1], bmin[1])
+        oz = min(amax[2], bmax[2]) - max(amin[2], bmin[2])
+        if ox > tolerance_mm and oy > tolerance_mm and oz > tolerance_mm:
+            errors.append({
+                "type": "internal_collision",
+                "parts": [id_a, id_b],
+                "overlap_mm": [round(ox, 2), round(oy, 2), round(oz, 2)],
+            })
+
+    return {
+        "ok": len(errors) == 0,
+        "error_count": len(errors),
+        "errors": errors,
+        "part_margins_mm": margins,
+        "summary": {
+            "zones_checked": len(enclosure_zones),
+            "parts_checked": len(parts_aabb),
+            "overlap_pairs_checked": len(pairs),
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
 # Blender 4.x / 5.x Scene Application, ISO Dashed Trace Lines & Auto-Framing
 # ---------------------------------------------------------------------------
 
@@ -168,6 +294,86 @@ def _require_bpy():
     import bmesh  # type: ignore
     from mathutils import Matrix, Vector  # type: ignore
     return bpy, bmesh, Matrix, Vector
+
+
+def extract_blender_subassembly_aabbs_mm(
+    subassembly_groups: Dict[str, Sequence[Any]],
+) -> Dict[str, Dict[str, List[float]]]:
+    """Extract world-space AABBs in mm for each named subassembly group at current pose (call at t=0)."""
+    bpy, _, _, Vector = _require_bpy()
+    bpy.context.view_layer.update()
+    result: Dict[str, Dict[str, List[float]]] = {}
+    for gid, objs in subassembly_groups.items():
+        pts = [
+            obj.matrix_world @ Vector(corner)
+            for obj in objs
+            if obj is not None and getattr(obj, "type", None) == "MESH"
+            for corner in obj.bound_box
+        ]
+        if not pts:
+            continue
+        result[gid] = {
+            "min_mm": [round(min(p.x for p in pts) * 1000.0, 3), round(min(p.y for p in pts) * 1000.0, 3), round(min(p.z for p in pts) * 1000.0, 3)],
+            "max_mm": [round(max(p.x for p in pts) * 1000.0, 3), round(max(p.y for p in pts) * 1000.0, 3), round(max(p.z for p in pts) * 1000.0, 3)],
+        }
+    return result
+
+
+def create_subassembly_pivots(
+    subassembly_groups: Dict[str, Sequence[Any]],
+    col,
+) -> Tuple[Dict[str, Any], Dict[str, Tuple[float, float, float]]]:
+    """Parent each subassembly's meshes to a named Empty pivot anchored at its t=0 AABB center
+    while preserving world transforms exactly."""
+    bpy, _, _, Vector = _require_bpy()
+    bpy.context.view_layer.update()
+    pivots: Dict[str, Any] = {}
+    saved_t0: Dict[str, Tuple[float, float, float]] = {}
+    for gid, objs in subassembly_groups.items():
+        meshes = [o for o in objs if o is not None and getattr(o, "type", None) == "MESH"]
+        if not meshes:
+            continue
+        pts = [o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]
+        cx = 0.5 * (min(p.x for p in pts) + max(p.x for p in pts))
+        cy = 0.5 * (min(p.y for p in pts) + max(p.y for p in pts))
+        cz = 0.5 * (min(p.z for p in pts) + max(p.z for p in pts))
+        empty = bpy.data.objects.new(f"Pivot_{gid}", None)
+        empty.empty_display_type = "PLAIN_AXES"
+        empty.empty_display_size = 0.015
+        col.objects.link(empty)
+        empty.location = (cx, cy, cz)
+        bpy.context.view_layer.update()
+        inv = empty.matrix_world.inverted()
+        for o in objs:
+            if o is None or o == empty:
+                continue
+            mw = o.matrix_world.copy()
+            o.parent = empty
+            o.matrix_parent_inverse = inv
+            o.matrix_world = mw
+        pivots[gid] = empty
+        saved_t0[gid] = (float(cx), float(cy), float(cz))
+    bpy.context.view_layer.update()
+    return pivots, saved_t0
+
+
+def set_explosion_factor(
+    pivots_map: Dict[str, Any],
+    saved_t0_locations: Dict[str, Tuple[float, float, float]],
+    explosion_vectors_mm: Dict[str, Sequence[float]],
+    t: float,
+) -> None:
+    """Deterministically set subassembly pivots to `loc_t0 + vec_mm * (t * MM)`.
+    t=0.0 restores exact intact assembly; t=1.0 applies full exploded displacement with ZERO rescaling."""
+    bpy, _, _, _ = _require_bpy()
+    tf = float(t)
+    for gid, empty in pivots_map.items():
+        if empty is None or gid not in saved_t0_locations:
+            continue
+        bx, by, bz = saved_t0_locations[gid]
+        vx, vy, vz = explosion_vectors_mm.get(gid, (0.0, 0.0, 0.0))
+        empty.location = (bx + float(vx) * tf * MM, by + float(vy) * tf * MM, bz + float(vz) * tf * MM)
+    bpy.context.view_layer.update()
 
 
 def apply_exploded_offsets(offsets_map: Dict[str, Dict[str, Any]], obj_map: Dict[str, Any]) -> Dict[str, Tuple[float, float, float]]:
@@ -1102,15 +1308,67 @@ def add_torus_oring(
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description="Multi-axis 3D Exploded-View Decomposition Engine & Mechanical Kinematics Toolkit (v3.0.0).")
+    p = argparse.ArgumentParser(description="Multi-axis 3D Exploded-View Decomposition Engine & Assemble-First Containment Gate (v5.1.0).")
     p.add_argument("--plan", help="Path to JSON explode plan containing `parts_spec` list")
     p.add_argument("--intra-gap-mm", type=float, default=8.0, help="Intra-subassembly gap (mm)")
     p.add_argument("--inter-mult", type=float, default=2.1, help="Inter-subassembly gap multiplier (default 2.1)")
+    p.add_argument("--self-test", action="store_true", help="Run pure-Python t=0 containment gate self-test")
     return p
+
+
+def _run_self_test() -> int:
+    # Case A: Old broken drill (72x106 battery on 43x76 boot + 50x68 cradle in 34x44 grip) MUST FAIL
+    bad_zones = {
+        "grip_cavity": {"min_mm": [-16.0, -4.0, 10.0], "max_mm": [16.0, 36.0, 66.0]},
+        "boot_outer": {"min_mm": [-21.5, -24.0, -18.0], "max_mm": [21.5, 46.0, 2.0]},
+    }
+    bad_parts = [
+        {"id": "oversized_cradle", "min_mm": [-25.0, -32.0, 36.0], "max_mm": [25.0, 36.0, 48.0], "zone": "grip_cavity"},
+        {"id": "oversized_pack", "min_mm": [-36.0, -52.0, -68.0], "max_mm": [36.0, 54.0, -18.0], "mating_partner": "boot_outer", "mating_axes": [0, 1], "max_footprint_mismatch_mm": 3.0},
+    ]
+    res_bad = verify_assembled_t0_containment(bad_zones, bad_parts)
+    bad_types = {e["type"] for e in res_bad["errors"]}
+    assert res_bad["ok"] is False, "Old broken drill must fail containment gate"
+    assert "enclosure_overflow" in bad_types, f"Expected enclosure_overflow, got {bad_types}"
+    assert "mating_footprint_mismatch" in bad_types, f"Expected mating_footprint_mismatch, got {bad_types}"
+
+    # Case B: Properly proportioned flared-shoe drill MUST PASS with 0 errors
+    good_zones = {
+        "barrel_cavity": {"min_mm": [-27.0, -49.0, 69.0], "max_mm": [27.0, 47.0, 123.0]},
+        "grip_cavity": {"min_mm": [-16.0, -8.0, 10.0], "max_mm": [16.0, 34.0, 66.0]},
+        "shoe_cavity": {"min_mm": [-34.0, -44.0, -14.0], "max_mm": [34.0, 56.0, 6.0]},
+        "shoe_outer": {"min_mm": [-38.0, -48.0, -18.0], "max_mm": [38.0, 60.0, 10.0]},
+        "pack_cavity": {"min_mm": [-35.0, -45.0, -64.0], "max_mm": [35.0, 57.0, -22.0]},
+    }
+    good_parts = [
+        {"id": "bldc_motor", "min_mm": [-21.5, -12.0, 74.5], "max_mm": [21.5, 32.0, 117.5], "zone": "barrel_cavity"},
+        {"id": "gearbox", "min_mm": [-23.5, -46.0, 72.5], "max_mm": [23.5, -20.0, 119.5], "zone": "barrel_cavity"},
+        {"id": "trigger_switch", "min_mm": [-10.0, -6.0, 22.0], "max_mm": [10.0, 18.0, 50.0], "zone": "grip_cavity"},
+        {"id": "mosfet_heatsink", "min_mm": [-26.0, -27.0, -10.5], "max_mm": [26.0, 39.0, 2.5], "zone": "shoe_cavity"},
+        {"id": "batt_5s_cells", "min_mm": [-34.0, -43.0, -57.0], "max_mm": [34.0, 55.0, -35.0], "zone": "pack_cavity"},
+        {"id": "batt_pack_outer", "min_mm": [-38.0, -48.0, -68.0], "max_mm": [38.0, 60.0, -18.0], "mating_partner": "shoe_outer", "mating_axes": [0, 1], "max_footprint_mismatch_mm": 3.0},
+    ]
+    res_good = verify_assembled_t0_containment(
+        good_zones,
+        good_parts,
+        disallowed_overlaps=[("bldc_motor", "gearbox"), ("trigger_switch", "mosfet_heatsink"), ("mosfet_heatsink", "batt_5s_cells")],
+    )
+    assert res_good["ok"] is True and res_good["error_count"] == 0, res_good
+
+    print(json.dumps({
+        "ok": True,
+        "broken_drill_caught_types": sorted(bad_types),
+        "broken_drill_errors": res_bad["error_count"],
+        "flared_shoe_drill_ok": res_good["ok"],
+        "flared_shoe_drill_errors": res_good["error_count"],
+    }, indent=2))
+    return 0
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.self_test:
+        return _run_self_test()
     if args.plan:
         doc = json.loads(Path(args.plan).read_text(encoding="utf-8"))
         parts = doc["parts_spec"] if isinstance(doc, dict) else doc

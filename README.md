@@ -8,10 +8,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776AB?style=flat-square)](https://www.python.org/)
 [![Blender 4.x / 5.x](https://img.shields.io/badge/Blender-4.x%20%2F%205.3%20Verified-F5792A?style=flat-square)](product-ecad-mcad-studio/scripts/3d_scripts/build_induction_cooker.py)
-[![Release v5.0.0](https://img.shields.io/badge/Release-v5.0.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
+[![Release v5.1.0](https://img.shields.io/badge/Release-v5.1.0-6366F1?style=flat-square)](https://github.com/lyc00712/product-ecad-mcad-studio/releases)
 [![Validate Skill](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml/badge.svg)](https://github.com/lyc00712/product-ecad-mcad-studio/actions/workflows/validate.yml)
 
-**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v5.0.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
+**English** | [简体中文](README_CN.md) · [📦 Download Packages (`v5.1.0`)](#-download-packages--quick-install) · [Installation Guide](INSTALL.md) · [Validation Report](VALIDATION_REPORT.md)
 
 </div>
 
@@ -49,7 +49,26 @@ AI coding agents are increasingly used for hardware product concepts, BOM select
 
 ---
 
-## 🏭 New in `v5.0.0` — True Industrial-Grade OEM Disassembly Architecture (7 Mandatory Realism Layers)
+## 🔒 New in `v5.1.0` — Mandatory Assemble-First (`t = 0`) Physical Containment Gate → Programmatic Explosion (`t = 0 → t = 1`)
+
+Eliminates the direct-exploded hardcoding anti-pattern (e.g., oversized `72×106 mm` battery packs/cradles that could never physically fit inside a `43×76 mm` handle boot) by enforcing a permanent **Assemble-First → Verify Fit → Render Assembled Proof → Kinematic Pivot Explosion** contract across the entire skill:
+- **Pure-Python `t = 0` Containment & Mating Gate** ([`exploded_view_engine.py`](product-ecad-mcad-studio/scripts/3d_scripts/exploded_view_engine.py)):
+  - `verify_assembled_t0_containment(enclosure_zones, parts_aabb, disallowed_overlaps, tolerance_mm=0.5)`: Checks strict 3-axis cavity containment (`enclosure_overflow`), mating footprint parity (`mating_footprint_mismatch`), and pairwise interference (`internal_collision`). Verified by `--self-test` (old broken drill fails with `5` errors; flared-shoe drill passes with `0` errors).
+  - `extract_blender_subassembly_aabbs_mm`, `create_subassembly_pivots`, `set_explosion_factor(..., t=0.0 -> 1.0)`: Pure pivot translation with **zero mesh rescaling or swapping** — every exploded part mathematically reassembles back into its verified `t = 0` product.
+- **27th Cortico Experience Card** ([`assemble-first-t0-to-exploded.md`](product-ecad-mcad-studio/assets/experience_cards/assemble-first-t0-to-exploded.md), `320/350` tokens), strengthened **Core Operating Rule #2** in `SKILL.md` (`23,315` B), and upgraded all 3 flagship showcase builders:
+  - **Pro Brushless Drill (`174` meshes, `0` errors)**: Flared `76×108 mm` battery shoe matching the fully enclosed 5-cell 18V pack `1:1`; closed `0.4 mm` parting seam (`Subsurf(PRESERVE_CORNERS)` before `Solidify`); recessed rear cap, smooth trigger guard, and visible aluminum MOSFET fins at `t = 1`.
+  - **Compact Digital Camera (`0` errors)**: Closed `94×56×26 mm` brushed-silver front + rear shell; **zero-boolean 64-quad radial lens faceplate** (crisp circular bore + `KAIRO / Optik-Tessar` UV graphics + framed flash/VF windows), retracted coaxial lens optics, dedicated left battery bay & rear-shell-anchored mode dial.
+  - **EV Sports Fastback Coupe (`239` meshes, `0` errors)**: Manifold-closed ghost shell booleans, seated cobalt roof on A/B/C pillars, **100% EV front dual-motor e-axle + finned SiC inverter + 800V orange HV cables**, and physically ordered nose explosion (`front_bumper -760` → `headlamps -480` → `radiator -320`).
+
+| Product | Assembled Physical-Fit Proof (`t = 0`, `0` Containment Errors) | Programmatic Exploded View (`t = 1`, Pure Pivot Translation) |
+| :--- | :---: | :---: |
+| **Pro Brushless Drill** (`warm_editorial_gradient`) | ![v5.1.0 Drill Assembled t=0](docs/images/v5_1/drill_assembled_t0.png) | ![v5.1.0 Drill Exploded t=1](docs/images/v5_1/drill_warm_gradient_exploded.png) |
+| **Compact Digital Camera** (`surgical_pure_white`) | ![v5.1.0 Camera Assembled t=0](docs/images/v5_1/camera_assembled_t0.png) | ![v5.1.0 Camera Exploded t=1](docs/images/v5_1/camera_surgical_white_exploded.png) |
+| **EV Fastback Coupe** (`white_ghost_radial`) | ![v5.1.0 EV Assembled t=0](docs/images/v5_1/ev_assembled_t0.png) | ![v5.1.0 EV Exploded t=1](docs/images/v5_1/ev_ghost_radial_exploded.png) |
+
+---
+
+## 🏭 Also Included Since `v5.0.0` — True Industrial-Grade OEM Disassembly Architecture (7 Mandatory Realism Layers)
 
 Upgrades all three flagship exploded-view benchmarks from clean CG mockups to **OEM industrial-grade mechanical teardowns** (**mean visual quality lifted `v4.1-R1 3.4` → `v4.1-R6 7.8` → `v4.2 8.5` → `v5.0 ~8.8/10`**):
 - **Industrial-Grade OEM Disassembly Kit** ([`scripts/3d_scripts/industrial_cad_kit.py`](product-ecad-mcad-studio/scripts/3d_scripts/industrial_cad_kit.py) + [`references/industrial-grade-disassembly-standards.md`](product-ecad-mcad-studio/references/industrial-grade-disassembly-standards.md) + **26th Experience Card** [`industrial-grade-exploded-cad.md`](product-ecad-mcad-studio/assets/experience_cards/industrial-grade-exploded-cad.md), `292/350` tokens):

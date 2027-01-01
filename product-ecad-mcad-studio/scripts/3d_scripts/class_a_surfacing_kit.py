@@ -218,6 +218,25 @@ def _rounded_camera_outline(w_mm: float, h_mm: float, r_left: float, r_right: fl
     return pts
 
 
+def _raycast_closed_poly(ox: float, oz: float, dx: float, dz: float, poly: Sequence[Tuple[float, float]]) -> Tuple[float, float]:
+    """Intersect ray (ox, oz) + t*(dx, dz), t>0 with closed 2D polygon; return closest hit point."""
+    best_t = 1e9
+    n = len(poly)
+    for i in range(n):
+        x1, z1 = poly[i]
+        x2, z2 = poly[(i + 1) % n]
+        sx, sz = x2 - x1, z2 - z1
+        denom = dx * sz - dz * sx
+        if abs(denom) < 1e-9:
+            continue
+        qpx, qpz = x1 - ox, z1 - oz
+        t = (qpx * sz - qpz * sx) / denom
+        u = (qpx * dz - qpz * dx) / denom
+        if t > 1e-6 and -1e-6 <= u <= 1.0 + 1e-6 and t < best_t:
+            best_t = t
+    return (ox + best_t * dx, oz + best_t * dz)
+
+
 def make_wrap_around_camera_shell(
     name: str,
     cy_mm: float,
@@ -235,35 +254,45 @@ def make_wrap_around_camera_shell(
     mat_diffuser,
     mat_ar_glass,
 ):
-    """Continuous compound-curved wrap-around Sony Cyber-shot shell with direct planar UV front
-    graphics (NO separate floating badge card!), disjoint cutouts, and flush embedded top deck."""
-    bpy, bmesh, _, _ = _require_bpy()
-    profile = _rounded_camera_outline(width_mm, height_mm, r_left=6.8, r_right=height_mm * 0.5)
+    """ZERO-BOOLEAN continuous compound-curved wrap-around Sony Cyber-shot shell:
+    Bridges a 64-vertex circular lens bore directly to the 64 ray-cast rounded outer rim
+    vertices with 64 clean quads + direct planar UV graphics + framed flash/VF bezels!"""
+    _, bmesh, _, _ = _require_bpy()
+    raw_poly = _rounded_camera_outline(width_mm, height_mm, r_left=6.8, r_right=height_mm * 0.5)
+    n_seg = 64
+    profile: List[Tuple[float, float]] = []
+    bore_2d: List[Tuple[float, float]] = []
+    for i in range(n_seg):
+        th = 2.0 * math.pi * i / float(n_seg)
+        ct, st = math.cos(th), math.sin(th)
+        profile.append(_raycast_closed_poly(lens_x_mm, lens_z_mm, ct, st, raw_poly))
+        bore_2d.append((lens_x_mm + lens_r_mm * ct, lens_z_mm + lens_r_mm * st))
+
     bm = bmesh.new()
-    yf = (cy_mm - depth_mm * 0.5) * MM
-    yb = (cy_mm + depth_mm * 0.5) * MM
-    f_verts = [bm.verts.new((px * MM, yf, pz * MM)) for px, pz in profile]
-    b_verts = [bm.verts.new((px * MM, yb, pz * MM)) for px, pz in profile]
-    n = len(profile)
-    # Front face + subtle rounded wrap-around shoulder ring
+    yf_face = (cy_mm - depth_mm * 0.525) * MM
     ym = (cy_mm - depth_mm * 0.36) * MM
-    m_verts = [bm.verts.new((px * 1.012 * MM, ym, pz * 1.012 * MM)) for px, pz in profile]
-    f_inner = [bm.verts.new((px * 0.965 * MM, (cy_mm - depth_mm * 0.525) * MM, pz * 0.965 * MM)) for px, pz in profile]
-    for i in range(n):
-        j = (i + 1) % n
+    yb = (cy_mm + depth_mm * 0.50) * MM
+
+    # Center coordinates for slight inward crown chamfer on front edge
+    ox_c, oz_c = 0.0, 0.0
+    f_inner = [bm.verts.new(((px * 0.985 + ox_c * 0.015) * MM, yf_face, (pz * 0.985 + oz_c * 0.015) * MM)) for px, pz in profile]
+    m_verts = [bm.verts.new((px * 1.010 * MM, ym, pz * 1.010 * MM)) for px, pz in profile]
+    b_verts = [bm.verts.new((px * MM, yb, pz * MM)) for px, pz in profile]
+    rf_b = [bm.verts.new((bx * MM, yf_face, bz * MM)) for bx, bz in bore_2d]
+    rb_b = [bm.verts.new((bx * MM, yb, bz * MM)) for bx, bz in bore_2d]
+
+    for i in range(n_seg):
+        j = (i + 1) % n_seg
+        # Front brushed faceplate radial quad ring (NO boolean, NO n-gon!)
+        bm.faces.new((rf_b[i], rf_b[j], f_inner[j], f_inner[i]))
+        # Inner cylindrical lens bore wall (open toward back +Y)
+        bm.faces.new((rb_b[i], rb_b[j], rf_b[j], rf_b[i]))
+        # Curved wrap-around shoulder + side wall (open at back +Y so rear shell closes flush!)
         bm.faces.new((f_inner[i], f_inner[j], m_verts[j], m_verts[i]))
         bm.faces.new((m_verts[i], m_verts[j], b_verts[j], b_verts[i]))
-    bm.faces.new(tuple(f_inner))
-    bm.faces.new(tuple(reversed(b_verts)))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    shell = _finish_mesh(name, bm, col, mat_body, smooth=True, edge_split_deg=42.0)
 
-    # Disjoint cutouts: lens bore, flash bay, optical viewfinder
-    cbm = bmesh.new()
-    _add_cyl_bm(cbm, lens_x_mm, cy_mm, lens_z_mm, lens_r_mm, lens_r_mm, depth_mm * 3.0, segs=56, axis="Y")
-    _add_box_bm(cbm, -6.5, cy_mm, 17.5, 14.8, depth_mm * 3.0, 6.4)
-    _add_box_bm(cbm, 11.5, cy_mm, 19.0, 6.2, depth_mm * 3.0, 5.2)
-    _safe_boolean_diff(shell, cbm, col, f"{name}_Cuts", min_face_ratio=0.15)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    shell = _finish_mesh(name, bm, col, mat_body, smooth=True, edge_split_deg=38.0)
 
     # Direct planar UV map on front-facing polygons of the actual curved shell!
     mesh = shell.data
@@ -284,12 +313,13 @@ def make_wrap_around_camera_shell(
             poly.material_index = 0
 
     out: List[Any] = [shell]
+
     # Integrated sculpted wrap-around lens collar hugging front shell
     bm_c = bmesh.new()
     segs = 64
     r_in, r_out = lens_r_mm, lens_r_mm + 3.8
     hf = 2.6 * MM
-    y0 = (cy_mm - depth_mm * 0.52) * MM
+    y0 = (cy_mm - depth_mm * 0.525) * MM
     ring_fi, ring_fo, ring_bi, ring_bo = [], [], [], []
     for i in range(segs):
         a = 2.0 * math.pi * i / segs
@@ -306,15 +336,24 @@ def make_wrap_around_camera_shell(
         bm_c.faces.new((ring_bo[i], ring_bi[i], ring_bi[j], ring_bo[j]))
     out.append(_finish_mesh(f"{name}_LensCollar", bm_c, col, mat_collar, smooth=True, edge_split_deg=36.0))
 
-    # Recessed flash lens & viewfinder glass seated flush inside shell cavity
-    bm_fl = bmesh.new()
-    _add_box_bm(bm_fl, -6.5, cy_mm - depth_mm * 0.42, 17.5, 14.0, 1.4, 5.6)
-    out.append(_finish_mesh(f"{name}_FlashGlass", bm_fl, col, mat_diffuser, smooth=False))
-    bm_vf = bmesh.new()
-    _add_box_bm(bm_vf, 11.5, cy_mm - depth_mm * 0.42, 19.0, 5.6, 1.4, 4.6)
-    out.append(_finish_mesh(f"{name}_VFGlass", bm_vf, col, mat_ar_glass, smooth=False))
+    # Flush-framed Flash & Viewfinder glass windows with raised 0.6mm chrome bezel perimeters!
+    y_win = cy_mm - depth_mm * 0.535
+    for w_name, wx, wz, ww, wh, wmat in [
+        ("Flash", -6.5, 17.5, 14.0, 5.6, mat_diffuser),
+        ("VF", 11.5, 19.0, 5.6, 4.6, mat_ar_glass),
+    ]:
+        bm_g = bmesh.new()
+        _add_box_bm(bm_g, wx, y_win, wz, ww, 0.8, wh)
+        out.append(_finish_mesh(f"{name}_{w_name}Glass", bm_g, col, wmat, smooth=False))
+        bm_fr = bmesh.new()
+        bt, bd = 0.65, 1.05
+        _add_box_bm(bm_fr, wx, y_win - 0.15, wz + wh * 0.5 + bt * 0.4, ww + bt * 1.8, bd, bt)
+        _add_box_bm(bm_fr, wx, y_win - 0.15, wz - wh * 0.5 - bt * 0.4, ww + bt * 1.8, bd, bt)
+        _add_box_bm(bm_fr, wx - ww * 0.5 - bt * 0.4, y_win - 0.15, wz, bt, bd, wh)
+        _add_box_bm(bm_fr, wx + ww * 0.5 + bt * 0.4, y_win - 0.15, wz, bt, bd, wh)
+        out.append(_finish_mesh(f"{name}_{w_name}Bezel", bm_fr, col, mat_chrome, smooth=False))
 
-    # Flush embedded top control deck (power button + shutter button + collar — seated directly INTO top rim!)
+    # Flush embedded top control deck (power button + shutter button + collar)
     top_z = height_mm * 0.5
     bm_td = bmesh.new()
     _add_box_bm(bm_td, -18.0, cy_mm + 0.4, top_z - 0.6, 26.0, 7.6, 2.4)
@@ -382,6 +421,78 @@ def make_asymmetric_stamped_cage(
     return parts
 
 
+def make_camera_rear_backplate_shell(
+    name: str,
+    cy_mm: float,
+    width_mm: float,
+    height_mm: float,
+    depth_mm: float,
+    col,
+    mat_body,
+    mat_dark,
+    mat_chrome,
+    lcd_center_x_mm: float = -10.0,
+    lcd_center_z_mm: float = 0.0,
+    lcd_w_mm: float = 54.0,
+    lcd_h_mm: float = 38.0,
+):
+    """Matching rear brushed-metal camera backplate closing flush against `make_wrap_around_camera_shell`
+    at t=0, with boolean-cut LCD window, 4-way D-pad ring, OK center button, deck buttons & thumb grip."""
+    _, bmesh, _, _ = _require_bpy()
+    profile = _rounded_camera_outline(width_mm, height_mm, r_left=6.8, r_right=height_mm * 0.5)
+    bm = bmesh.new()
+    yf = (cy_mm - depth_mm * 0.5) * MM
+    yb = (cy_mm + depth_mm * 0.5) * MM
+    ym = (cy_mm + depth_mm * 0.34) * MM
+    b_inner = [bm.verts.new((px * 0.965 * MM, (cy_mm + depth_mm * 0.525) * MM, pz * 0.965 * MM)) for px, pz in profile]
+    m_verts = [bm.verts.new((px * 1.010 * MM, ym, pz * 1.010 * MM)) for px, pz in profile]
+    f_verts = [bm.verts.new((px * MM, yf, pz * MM)) for px, pz in profile]
+    n = len(profile)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((f_verts[i], f_verts[j], m_verts[j], m_verts[i]))
+        bm.faces.new((m_verts[i], m_verts[j], b_inner[j], b_inner[i]))
+    bm.faces.new(tuple(f_verts))
+    bm.faces.new(tuple(reversed(b_inner)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    shell = _finish_mesh(name, bm, col, mat_body, smooth=True, edge_split_deg=42.0)
+
+    # Boolean-cut rear LCD viewing window so LCD glass shines cleanly at t=0
+    cbm = bmesh.new()
+    _add_box_bm(cbm, lcd_center_x_mm, cy_mm + depth_mm * 0.25, lcd_center_z_mm, lcd_w_mm, depth_mm * 2.2, lcd_h_mm)
+    _safe_boolean_diff(shell, cbm, col, f"{name}_LCDWin", min_face_ratio=0.18)
+
+    out: List[Any] = [shell]
+    by_rear = cy_mm + depth_mm * 0.525
+
+    # Thin black LCD bezel trim frame hugging cutout edge
+    bm_bz = bmesh.new()
+    bw, bh, bt = lcd_w_mm + 3.0, lcd_h_mm + 3.0, 1.8
+    _add_box_bm(bm_bz, lcd_center_x_mm, by_rear, lcd_center_z_mm + bh * 0.5 - bt * 0.5, bw, 1.0, bt)
+    _add_box_bm(bm_bz, lcd_center_x_mm, by_rear, lcd_center_z_mm - bh * 0.5 + bt * 0.5, bw, 1.0, bt)
+    _add_box_bm(bm_bz, lcd_center_x_mm - bw * 0.5 + bt * 0.5, by_rear, lcd_center_z_mm, bt, 1.0, bh)
+    _add_box_bm(bm_bz, lcd_center_x_mm + bw * 0.5 - bt * 0.5, by_rear, lcd_center_z_mm, bt, 1.0, bh)
+    out.append(_finish_mesh(f"{name}_LCDBezel", bm_bz, col, mat_dark, smooth=False))
+
+    # Right thumb-deck controls: 4-way D-pad ring + OK center + Menu/Playback + thumb grip ridge
+    dx = width_mm * 0.5 - 17.0
+    bm_dp = bmesh.new()
+    _add_cyl_bm(bm_dp, dx, by_rear + 0.6, -2.5, 8.2, 7.6, 1.8, segs=32, axis="Y")
+    out.append(_finish_mesh(f"{name}_DPadRing", bm_dp, col, mat_chrome, smooth=True, edge_split_deg=35.0))
+    bm_ok = bmesh.new()
+    _add_cyl_bm(bm_ok, dx, by_rear + 1.15, -2.5, 3.2, 3.0, 1.6, segs=24, axis="Y")
+    out.append(_finish_mesh(f"{name}_DPadOK", bm_ok, col, mat_dark, smooth=True))
+    for i, (bx, bz, br) in enumerate([(dx - 6.0, -14.5, 2.3), (dx + 6.0, -14.5, 2.3), (dx, 13.5, 3.1)]):
+        bm_bt = bmesh.new()
+        _add_cyl_bm(bm_bt, bx, by_rear + 0.65, bz, br, br * 0.9, 1.5, segs=20, axis="Y")
+        out.append(_finish_mesh(f"{name}_Btn_{i}", bm_bt, col, mat_chrome, smooth=True))
+    bm_tg = bmesh.new()
+    _add_box_bm(bm_tg, width_mm * 0.5 - 15.0, by_rear + 0.9, 10.0, 4.2, 2.0, 14.0)
+    bmesh.ops.bevel(bm_tg, geom=list(bm_tg.edges), offset=0.8 * MM, segments=2, affect="EDGES", clamp_overlap=True)
+    out.append(_finish_mesh(f"{name}_ThumbGrip", bm_tg, col, mat_dark, smooth=True))
+    return out
+
+
 def make_sculpted_drill_clamshell(
     name: str,
     x_off_mm: float,
@@ -389,46 +500,52 @@ def make_sculpted_drill_clamshell(
     col,
     mat_shell,
     mat_grip,
-    barrel_z: float = 92.0,
+    barrel_z: float = 96.0,
 ):
-    """ONE unified continuous Class-A ergonomic drill clamshell half:
-    crowned barrel -> concave trigger neck -> sweeping S-curved grip -> flared battery boot.
-    Uses Solidify + Subsurf Level 2 so there is ZERO barrel-to-grip seam or pinched step!"""
+    """Unified continuous Class-A ergonomic drill clamshell half with TRUE industrial proportions
+    at x_off_mm=0.0 (t=0 assembled state!):
+      - Upper motor barrel (z=66..126, y=-52..+50): x_half=30.0 (OD 60mm, ID ~54.8mm)
+      - Concave trigger neck & pistol grip (z=10..66): x_half=18.8 (outer 37.6mm, inner ~32.4mm)
+      - Smoothly flared wide battery shoe (z=-18..+10, y=-48..+60): x_half=38.0 (76x108mm footprint!)
+    Left/Right edges meet tightly at x=±0.2mm (0.4mm parting line) when closed at x_off_mm=0.0."""
     _, bmesh, Matrix, _ = _require_bpy()
     bm = bmesh.new()
 
-    # Unified 16-station contour from top crest (z=120) down seamlessly into flared battery boot (z=-10)
-    # (z, y_front, y_back, x_half_bulge)
+    # (z, y_front, y_back, x_half_bulge) — station 0 closes tightly to X=0.2mm across top spine!
     stations = [
-        (barrel_z + 27.5, -36.0, 36.0,  7.5),
-        (barrel_z + 24.0, -44.0, 44.0, 15.0),
-        (barrel_z + 15.0, -48.0, 47.0, 19.8),
-        (barrel_z + 2.0,  -49.0, 48.0, 21.0),
-        (barrel_z - 12.0, -47.0, 46.0, 19.8),
-        (barrel_z - 22.0, -41.0, 41.0, 17.6),
-        (barrel_z - 30.0, -24.0, 34.0, 15.8),
-        (barrel_z - 39.0, -14.0, 32.0, 15.4),  # smooth concave trigger neck!
-        (barrel_z - 52.0,  -8.0, 34.0, 16.0),
-        (barrel_z - 66.0,  -3.0, 36.0, 16.4),
-        (barrel_z - 80.0,   0.0, 38.0, 16.2),
-        (barrel_z - 92.0,  -3.0, 42.0, 17.8),
-        (barrel_z - 101.0, -16.0, 46.0, 20.4), # flared battery boot!
-        (barrel_z - 107.0, -28.0, 48.0, 21.5),
+        (barrel_z + 30.0, -38.0, 38.0,  0.2),
+        (barrel_z + 28.2, -45.0, 44.0, 14.0),
+        (barrel_z + 24.0, -49.0, 46.0, 22.8),
+        (barrel_z + 14.0, -51.0, 48.0, 28.8),
+        (barrel_z + 0.0,  -52.0, 49.0, 30.2),  # OD 60.4 mm motor barrel!
+        (barrel_z - 15.0, -50.0, 47.0, 28.6),
+        (barrel_z - 25.0, -43.0, 42.0, 24.2),
+        (barrel_z - 32.0, -18.0, 36.0, 20.0),  # barrel-to-grip transition
+        (barrel_z - 42.0, -12.0, 35.0, 19.0),  # trigger neck
+        (barrel_z - 56.0, -10.0, 36.0, 19.0),  # mid pistol grip
+        (barrel_z - 70.0, -9.0,  37.0, 19.0),  # lower pistol grip
+        (barrel_z - 84.0, -14.0, 41.0, 21.4),  # start shoe flare
+        (barrel_z - 94.0, -30.0, 50.0, 29.0),  # mid flare
+        (barrel_z - 104.0, -44.0, 58.0, 36.2), # shoe shoulder
+        (barrel_z - 114.0, -48.0, 60.0, 38.0), # exact 76x108 mm battery shoe!
     ]
-    nu = 12
+    nu = 14
     grid = []
     for iz, (zs, yf, yb, xb) in enumerate(stations):
         row = []
         for iu in range(nu + 1):
             u = iu / float(nu)
             yp = yf + u * (yb - yf)
-            # Crowned organic cross-section (flat split plane on edges u=0/1, rounded bulge center)
-            arch = math.sin(u * math.pi) ** 0.78
-            # Taper front & back edges of upper barrel slightly for real industrial curvature
-            if iz <= 5:
-                v_norm = abs(u - 0.5) * 2.0
-                arch *= (1.0 - 0.14 * v_norm * v_norm)
-            xp = -open_sign * (2.5 + xb * arch)
+            if iz >= 12:
+                # Flat-topped superellipse matches the rectangular 76x108mm battery dock all the way to corners!
+                arch = min(1.0, (math.sin(u * math.pi) / 0.22) ** 0.35)
+            else:
+                exp = 0.58 if iz == 11 else 0.72
+                arch = math.sin(u * math.pi) ** exp
+                if iz <= 6:
+                    v_norm = abs(u - 0.5) * 2.0
+                    arch *= (1.0 - 0.08 * v_norm * v_norm)
+            xp = -open_sign * (0.0 + xb * arch)
             row.append(bm.verts.new(((x_off_mm + xp) * MM, yp * MM, zs * MM)))
         grid.append(row)
 
@@ -437,60 +554,26 @@ def make_sculpted_drill_clamshell(
             bm.faces.new((grid[iz][iu], grid[iz][iu + 1], grid[iz + 1][iu + 1], grid[iz + 1][iu]))
 
     shell = _finish_mesh(name, bm, col, mat_shell, smooth=True)
-    sol = shell.modifiers.new("Solidify", type="SOLIDIFY")
-    sol.thickness = 0.0026
-    sol.offset = 0.0
+    # Apply Subsurf with PRESERVE_CORNERS BEFORE Solidify so seam edges stay flush at X=0!
     sub = shell.modifiers.new("Subsurf", type="SUBSURF")
-    sub.levels = 2
-    sub.render_levels = 2
+    sub.levels = 1
+    sub.render_levels = 1
+    if hasattr(sub, "boundary_smooth"):
+        sub.boundary_smooth = "PRESERVE_CORNERS"
+    sol = shell.modifiers.new("Solidify", type="SOLIDIFY")
+    sol.thickness = 0.0024
+    sol.offset = -1.0
 
-    # Diagonal branching internal triangular gusset ribs & screw boss towers (interior face!)
+    # Short interior stiffening ribs & screw bosses strictly inside cavity wall (ZERO exterior pierce-through!)
     bm_r = bmesh.new()
-    rx = -open_sign * 7.8
-    for ry in (-26.0, -6.0, 14.0):
-        for ang_d in (0.60, -0.60):
-            _add_box_bm(bm_r, x_off_mm + rx, ry, barrel_z + 2.0, 4.2, 1.25, 34.0, rot_mat=Matrix.Rotation(ang_d, 3, "X"))
-    grip_rm = Matrix.Rotation(0.18, 3, "X")
-    for rz in (22.0, 38.0, 54.0):
-        _add_box_bm(bm_r, x_off_mm - open_sign * 6.8, 17.0, rz, 4.0, 21.0, 1.2, rot_mat=grip_rm)
-    for by, bz in ((-32.0, barrel_z + 14.0), (30.0, barrel_z + 14.0), (30.0, barrel_z - 14.0), (22.0, 18.0), (30.0, -8.0)):
-        _add_cyl_bm(bm_r, x_off_mm - open_sign * 6.0, by, bz, 2.8, 2.3, 8.0, segs=16, axis="X")
+    rx = -open_sign * 14.0
+    for ry in (-24.0, -4.0, 14.0):
+        _add_box_bm(bm_r, x_off_mm + rx, ry, barrel_z, 1.8, 1.1, 14.0)
+    for by, bz in ((-32.0, barrel_z + 14.0), (28.0, barrel_z + 14.0), (22.0, 32.0), (36.0, -8.0)):
+        bx_boss = -open_sign * (10.0 if bz > 60 else (8.0 if bz > 10 else 20.0))
+        _add_cyl_bm(bm_r, x_off_mm + bx_boss, by, bz, 2.2, 1.9, 3.5, segs=14, axis="X")
     ribs = _finish_mesh(f"{name}_InnerRibs", bm_r, col, mat_shell, smooth=False, edge_split_deg=34.0)
-
-    # Flush curved dark TPE overmold inlay hugging the outer rear grip spine
-    bm_g = bmesh.new()
-    g_stations = [
-        (barrel_z - 38.0, 13.0, 32.5, 16.5),
-        (barrel_z - 54.0, 15.0, 35.0, 17.4),
-        (barrel_z - 70.0, 18.0, 37.0, 17.6),
-        (barrel_z - 86.0, 20.0, 39.5, 18.2),
-    ]
-    g_grid = []
-    for zs, yf, yb, xb in g_stations:
-        row = []
-        for iu in range(7):
-            u = iu / 6.0
-            yp = yf + u * (yb - yf)
-            arch = math.sin(u * math.pi) ** 0.7
-            xp = -open_sign * (1.8 + xb * arch)
-            row.append(bm_g.verts.new(((x_off_mm + xp) * MM, yp * MM, zs * MM)))
-        g_grid.append(row)
-    for iz in range(len(g_grid) - 1):
-        for iu in range(6):
-            bm_g.faces.new((g_grid[iz][iu], g_grid[iz][iu + 1], g_grid[iz + 1][iu + 1], g_grid[iz + 1][iu]))
-    grip = _finish_mesh(f"{name}_Overmold", bm_g, col, mat_grip, smooth=True)
-    gsol = grip.modifiers.new("Solidify", type="SOLIDIFY")
-    gsol.thickness = 0.0018
-    gsub = grip.modifiers.new("Subsurf", type="SUBSURF")
-    gsub.levels = 1
-    gsub.render_levels = 1
-
-    # Rear barrel cooling vent louver slats (tucked cleanly inside mid-rear barrel wall!)
-    bm_v = bmesh.new()
-    for vi in range(4):
-        _add_box_bm(bm_v, x_off_mm - open_sign * 14.5, 4.0 + vi * 4.2, barrel_z + 2.0, 0.9, 1.8, 16.0)
-    vents = _finish_mesh(f"{name}_VentLouvers", bm_v, col, mat_grip, smooth=False)
-    return [shell, ribs, grip, vents]
+    return [shell, ribs]
 
 
 def make_class_a_sedan_ghost_body(name: str, col, mat_ghost):
@@ -537,6 +620,12 @@ def make_class_a_sedan_ghost_body(name: str, col, mat_ghost):
     for i in range(len(rings) - 1):
         for k in range(m - 1):
             bm.faces.new((rings[i][k], rings[i][k + 1], rings[i + 1][k + 1], rings[i + 1][k]))
+        # Temporary bottom floor quad so shell is a watertight manifold during boolean cuts!
+        bm.faces.new((rings[i][m - 1], rings[i][0], rings[i + 1][0], rings[i + 1][m - 1]))
+    # Temporary front/rear end caps for clean EXACT booleans
+    bm.faces.new(tuple(reversed(rings[0])))
+    bm.faces.new(tuple(rings[-1]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     shell = _finish_mesh(name, bm, col, mat_ghost, smooth=True)
     sub = shell.modifiers.new("Subsurf", type="SUBSURF")
     sub.levels = 2
@@ -545,20 +634,35 @@ def make_class_a_sedan_ghost_body(name: str, col, mat_ghost):
     shell.data = bpy.data.meshes.new_from_object(shell.evaluated_get(deps))
     shell.modifiers.remove(sub)
 
-    # Sequential disjoint cutouts: 4 circular wheel arches + front/rear greenhouse side windows
+    # Sequential disjoint cutouts on watertight manifold: 4 circular wheel arches + 4 side windows
     for idx, (sx, sy) in enumerate([(-880.0, -1380.0), (880.0, -1380.0), (-880.0, 1380.0), (880.0, 1380.0)]):
         cbm = bmesh.new()
-        _add_cyl_bm(cbm, sx, sy, 360.0, 395.0, 395.0, 440.0, segs=36, axis="X")
-        _safe_boolean_diff(shell, cbm, col, f"{name}_Arch_{idx}", min_face_ratio=0.55)
+        _add_cyl_bm(cbm, sx, sy, 360.0, 390.0, 390.0, 700.0, segs=40, axis="X")
+        _safe_boolean_diff(shell, cbm, col, f"{name}_Arch_{idx}", min_face_ratio=0.20)
     for side in (-1.0, 1.0):
-        # Front door window opening
         cbm_fw = bmesh.new()
-        _add_box_bm(cbm_fw, side * 820.0, -210.0, 1140.0, 360.0, 720.0, 340.0)
-        _safe_boolean_diff(shell, cbm_fw, col, f"{name}_WinF_{side:+.0f}", min_face_ratio=0.55)
-        # Rear door window opening (leaving real curved B-pillar between y=150..250!)
+        _add_box_bm(cbm_fw, side * 820.0, -210.0, 1140.0, 480.0, 720.0, 340.0)
+        _safe_boolean_diff(shell, cbm_fw, col, f"{name}_WinF_{side:+.0f}", min_face_ratio=0.20)
         cbm_rw = bmesh.new()
-        _add_box_bm(cbm_rw, side * 820.0, 620.0, 1145.0, 360.0, 680.0, 330.0)
-        _safe_boolean_diff(shell, cbm_rw, col, f"{name}_WinR_{side:+.0f}", min_face_ratio=0.55)
+        _add_box_bm(cbm_rw, side * 820.0, 620.0, 1145.0, 480.0, 680.0, 330.0)
+        _safe_boolean_diff(shell, cbm_rw, col, f"{name}_WinR_{side:+.0f}", min_face_ratio=0.20)
+
+    # Remove temporary bottom floor faces AND boolean interior wheel-well tub / window-recess side caps!
+    bm_clean = bmesh.new()
+    bm_clean.from_mesh(shell.data)
+    del_faces = []
+    for f in bm_clean.faces:
+        c = f.calc_center_median()
+        if f.normal.z < -0.85 and c.z < 0.22:
+            del_faces.append(f)
+        elif abs(c.x) < 0.85 and c.z < 0.78 and (abs(c.y + 1.38) < 0.43 or abs(c.y - 1.38) < 0.43):
+            del_faces.append(f)
+        elif abs(c.x) < 0.78 and 0.90 < c.z < 1.34 and -0.60 < c.y < 1.00:
+            del_faces.append(f)
+    if del_faces:
+        bmesh.ops.delete(bm_clean, geom=del_faces, context="FACES")
+        bm_clean.to_mesh(shell.data)
+    bm_clean.free()
 
     if hasattr(shell, "visible_shadow"):
         shell.visible_shadow = False

@@ -73,3 +73,25 @@ Every complex exploded view MUST pick one of these 3 signature studio presets vi
   4. **Telescoping Optical Barrels & 5-Layer LCD Stacks** (`add_telescoping_optical_barrel`, `add_multi_layer_lcd_display_stack`): Engraved bezels, notched stamped retainer clip rings, champagne cam barrels, helicoid grooves, AR meniscus lenses & stepped diffuser/prism sheets.
   5. **Ghost Shell & Radial Wheel/Brake Assemblies** (`make_ghost_shell_material`, `add_radial_wheel_brake_assembly`): Clearcoat Fresnel shell framing dense cores with 4-corner radial explosions.
 - **Domino-Nesting Compression**: Set `compression_mode="tight_editorial"` (`intra_gap_mm * 0.58`, `inter_group_multiplier <= 1.55`) with **`20–32°` 3/4 pitch, `85–115 mm` telephoto**, filling **`75–88%`** of frame cleanly with zero cropped edges.
+
+---
+
+## 6. `v5.1.0` Mandatory Assemble-First (`t = 0 → t = 1`) Containment & Pivot-Explosion Pipeline
+
+**NEVER construct exploded-view parts directly at hardcoded floating coordinates.** Direct-exploded authoring creates physically impossible products (e.g., an 18V `76×108 mm` battery pack mating against a `43×76 mm` handle boot, or a `50×68 mm` MOSFET cradle inside a `34×44 mm` grip).
+
+### Required 5-Step Execution Contract
+1. **Build Intact Product at `t = 0`**: Place every outer shell, internal board, motor, lens barrel, battery cell, radiator, wheel, brake, and fastener at its exact closed `t = 0` engineering coordinates inside named `subassembly_groups`.
+2. **Run Automated `t = 0` Containment Gate (`exploded_view_engine.py`)**:
+   - `extract_blender_subassembly_aabbs_mm(groups)` collects real evaluated world-space AABBs in `mm`.
+   - `verify_assembled_t0_containment(enclosure_zones, parts_aabb, disallowed_overlaps, tolerance_mm=0.5)` verifies strict 3-axis cavity containment (`enclosure_overflow`), mating footprint parity (`mating_footprint_mismatch`, e.g. flared battery shoe `76×108 mm` vs slide-on pack `76×108 mm`), and pairwise interference (`internal_collision`).
+   - Raise `RuntimeError` immediately if `not containment["ok"]` — never hide collisions or rescale meshes during explosion.
+3. **Render Assembled Proof (`*_assembled_t0.png`)**: Call `create_subassembly_pivots(groups, col)` and `set_explosion_factor(..., t=0.0)`. Visually verify closed parting lines, zero pierce-throughs, concentric wheel/lens bores, and proper enclosure coverage.
+4. **Programmatically Explode (`t = 0 → t = 1`)**: Shift ONLY `Empty` pivot locations via `set_explosion_factor(..., explosion_vectors_mm, t=1.0)`. Re-fit studio lighting and camera bounds cleanly to `t = 1` and render `*_exploded.png`.
+5. **Reassembly Proof**: Because every `t = 1` mesh is mathematically identical to `t = 0` shifted by a pure translation vector, every exploded part reassembles cleanly back into the verified physical product.
+
+### Geometry Reliability Patterns (`v5.1.0`)
+- **Flared Battery Shoes**: Use flat-topped superellipse cross-sections at the base of pistol grips so clamshell skirts match rectangular `76×108 mm` slide-on battery docks all the way to the 4 corners, and build lower battery cases as full-height hollow cups enclosing all cells at `t = 0`.
+- **Zero-Boolean Radial Camera Faceplates**: Bridge a 64-vertex circular lens bore directly to a 64-vertex ray-cast outer outline with clean quads (zero n-gon boolean wipeouts) and attach ALL generated dial sub-objects (`Mode_Dial_*`) to the owning shell pivot.
+- **Manifold-Closed Automotive Ghost Shells**: Cap bottom floors and front/rear ends before running `EXACT` wheel-arch and window booleans, then delete temporary floor faces AND interior wheel-well tub / window-recess side caps afterward so tires never suffer grey translucent veils.
+- **Correct Disassembly Order**: Explode outer fascias **farther** than internal heat exchangers (e.g., `front_bumper: -760 mm` ahead of `headlamps: -480 mm` ahead of `radiator_module: -320 mm`) so zero pipes clip bumpers.

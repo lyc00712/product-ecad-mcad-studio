@@ -1,8 +1,22 @@
-# Validation & Verification Report: `product-ecad-mcad-studio` (v5.0.0)
+# Validation & Verification Report: `product-ecad-mcad-studio` (v5.1.0)
 
-- **Skill Package Path**: `product-ecad-mcad-studio/` (`v5.0.0` pure open-standard skill package; `103` lines / `22,929` B `SKILL.md`, `31` references, `26` `<=350`-token Cortico Experience Cards, `61` curated open-licensed gallery images, `26` JSON assets, `52` Python scripts)
+- **Skill Package Path**: `product-ecad-mcad-studio/` (`v5.1.0` pure open-standard skill package; `103` lines / `23,315` B `SKILL.md`, `31` references, `27` `<=350`-token Cortico Experience Cards, `61` curated open-licensed gallery images, `26` JSON assets, `52` Python scripts)
 - **Specification Target**: [Agent Skills Open Specification](https://agentskills.io/specification)
-- **Verification Environment**: Windows 11, Python 3.12, Pillow, Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `v1.2`–`v5.0` = all `pass`)
+- **Verification Environment**: Windows 11, Python 3.12, Pillow, Blender 5.3.1, Cortico Self-Evolution (`evo` ledger: `v1.2`–`v5.1` = all `pass`)
+
+## -16. `v5.1.0` Mandatory Assemble-First (`t = 0 → t = 1`) Physical Containment Gate & Kinematic Explosion Summary
+
+- **Root Cause Self-Audit**: v4.0–v5.0 flagship scripts built exploded views directly at hardcoded floating coordinates, allowing physically impossible proportions (e.g., drill `72×106 mm` battery & `50×68 mm` cradle vs `43×76 mm` boot / `33 mm` grip).
+- **Permanent Engine & Skill Enforcement**:
+  - Added pure-Python `verify_assembled_t0_containment(enclosure_zones, parts_aabb, disallowed_overlaps, tolerance_mm)` + Blender helpers (`extract_blender_subassembly_aabbs_mm`, `create_subassembly_pivots`, `set_explosion_factor`) + `--self-test` in `scripts/3d_scripts/exploded_view_engine.py`.
+  - Strengthened Core Operating Rule #2 in `SKILL.md` (`v5.1.0`, `23,315` B), updated `references/exploded-view-3d-modeling.md` & `references/industrial-grade-disassembly-standards.md`, and added 27th Cortico Experience Card `assemble-first-t0-to-exploded.md` (`320/350` tokens).
+- **Rebuilt Flagships (`docs/images/v5_1/`, `1280×960` optimized from `1600×1200` Cycles `96 spp`, ALL `t0_containment_ok = true / 0 errors`)**:
+  - **Pro Brushless Drill** (`174` meshes, `10` strata, `PASS WITH MINOR NOTES`): Flared `76×108 mm` shoe mated `1:1` to fully enclosed 5-cell 18V battery pack, closed `0.4 mm` parting seam, smooth curved trigger guard, recessed rear cap, visible aluminum MOSFET fins at `t = 1`.
+  - **Compact Digital Camera** (`PASS WITH MINOR NOTES`, planner-approved): Zero-boolean 64-quad radial faceplate with crisp circular bore, sharp `KAIRO / Optik-Tessar` graphics, green coated optics, framed flash/VF windows, rear-shell-attached single mode dial, clean right backplate curve.
+  - **EV Sports Fastback Coupe** (`239` meshes, `9` strata, `PASS WITH MINOR NOTES`): Manifold-closed ghost shell booleans, seated cobalt roof on A/B/C pillars (`Pillar_B` trimmed cleanly under cant rail), EV-authentic front dual-motor e-axle + finned SiC inverter + 800V orange HV cables, physically ordered explosion (`front_bumper -760` → `headlamps -480` → `radiator -320`).
+- **Automated Suites (`v5.1.0`)**: `dev_tests/validate_skill.py` **157 / 157 PASS** (`0` failures); `dev_tests/test_scripts.py` **36 / 36 PASS** (`0` failures, incl. new `v51_assemble_first_containment_gate` and all 5 live network checks).
+
+---
 
 ## -15. `v5.0.0` Industrial-Grade OEM Disassembly Architecture & 7 Mandatory Realism Layers Summary
 

@@ -42,3 +42,13 @@ All builders import `bpy`/`bmesh` lazily and pass `python industrial_cad_kit.py 
 - **Zero Protruding Fastener/Grip Spikes**: Always measure radial/lateral offsets against the inner loft station bulge so TPE grip bands, screw wells, louver slits, and belt clips sit **flush inside** shell curvature.
 - **Keep Sheet-Metal Gauge Thin**: Deep-drawn consumer-electronics chassis cages should stay `0.48–0.60 mm` thick with `2.0–2.6 mm` flange depth so they read as stamped steel rather than CNC billet slabs.
 - **Seat Headlamps & Bumpers Outside Ghost Shells**: High-contrast opaque parts (LED projector headlamps, DRL blades, side mirrors) must clear transparent Fresnel edges cleanly without double-wall dimming.
+
+---
+
+## 4. `v5.1.0` Mandatory Assemble-First (`t = 0 → t = 1`) Physical Fit Gate
+
+Every industrial-grade exploded view MUST pass the pure-Python `verify_assembled_t0_containment(...)` gate in `scripts/3d_scripts/exploded_view_engine.py` **before** any pivot is displaced to `t = 1`:
+- **Zero Direct-Exploded Authoring**: Always assemble closed clamshells (`0.4 mm` parting seam, `Subsurf(PRESERVE_CORNERS)` before `Solidify`), retracted optics, enclosed 5-cell battery cups, EV dual-motor/inverter bays, seated roofs, and arch-centered wheels at `t = 0`.
+- **Two-Render Proof Contract**: Ship paired `*_assembled_t0.png` + `*_exploded.png` renders produced from the **exact same meshes** via `create_subassembly_pivots` + `set_explosion_factor(t=0.0 -> 1.0)`.
+- **Mating Footprint Rule**: Slide-on accessories (e.g., 18V battery packs) must match their flared housing shoe footprint `1:1` (`<= 3–5 mm` tolerance along mating axes) and internal assemblies (motor, trigger switch, MOSFET heatsink, BMS, cells) must maintain positive wall clearance inside declared cavities (`0` overflow, `0` illegal overlap).
+- **Automated Regression Test**: Run `python scripts/3d_scripts/exploded_view_engine.py --self-test` to verify the gate rejects oversized batteries/cradles (`enclosure_overflow` + `mating_footprint_mismatch`) and accepts properly proportioned flared-shoe designs (`0 errors`).

@@ -869,6 +869,33 @@ def test_textures_and_bridges(tmp: Path) -> List[Dict[str, Any]]:
         "spec": d_ick.get("spec"),
     })
 
+    # v5.1.0 Mandatory Assemble-First (t=0) Containment Gate & Kinematic Explosion
+    p_eve = run_script("3d_scripts/exploded_view_engine.py", ["--self-test"])
+    d_eve = json.loads(p_eve.stdout) if p_eve.returncode == 0 and p_eve.stdout.strip() else {}
+    v51_card = SKILL_DIR / "assets" / "experience_cards" / "assemble-first-t0-to-exploded.md"
+    flagship_scripts = [
+        SKILL_DIR / "scripts" / "3d_scripts" / "build_pro_drill_exploded_v40.py",
+        SKILL_DIR / "scripts" / "3d_scripts" / "build_compact_camera_exploded_v40.py",
+        SKILL_DIR / "scripts" / "3d_scripts" / "build_ev_chassis_ghost_exploded_v40.py",
+    ]
+    flagships_use_t0 = all(
+        ("verify_assembled_t0_containment" in s.read_text(encoding="utf-8") and "set_explosion_factor" in s.read_text(encoding="utf-8"))
+        for s in flagship_scripts
+    )
+    cases.append({
+        "test": "v51_assemble_first_containment_gate",
+        "passed": (
+            p_eve.returncode == 0
+            and d_eve.get("ok") is True
+            and {"enclosure_overflow", "mating_footprint_mismatch"}.issubset(set(d_eve.get("broken_drill_caught_types") or []))
+            and d_eve.get("flared_shoe_drill_ok") is True
+            and v51_card.is_file()
+            and flagships_use_t0
+        ),
+        "broken_drill_caught_types": d_eve.get("broken_drill_caught_types"),
+        "flagships_use_t0": flagships_use_t0,
+    })
+
     return cases
 
 
